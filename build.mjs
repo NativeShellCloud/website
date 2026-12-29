@@ -726,6 +726,13 @@ const homeWatch = (c) => homeProduct(c, 'watch', true, scopeFigure(c));
 // the way to its own page. The words are c.ecosystem; a project's id is its key.
 const ecoTag = (c, version) => (!version ? '' : `<span class="tag">${esc(/^\d/.test(version) ? version : c.ecosystem[version])}</span>`);
 
+const featureIcon = (d) => `<svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const FEATURE_ICONS = {
+  deploy: featureIcon('M16 21V6M10 12l6-6 6 6M6 20v5h20v-5'),
+  farm: featureIcon('M4 7h16v11H4zM9 23h6M12 18v5M23 11h5v14h-5z'),
+  watch: featureIcon('M3 17h6l3-9 6 17 3-8h8'),
+};
+
 function ecosystem(c, lang) {
   const e = c.ecosystem;
   const up = lang === 'zh-CN' ? '../../' : '../';
@@ -743,10 +750,13 @@ function ecosystem(c, lang) {
               </div>
             </li>`;
   };
-  // nshc is one project with many parts: they lead to their own pages of this site.
+  // The features of nshc that have a page of their own: tiles like the projects', but links.
   const parts = `
-          <div class="map__parts">${MENU.map(([key, list]) => `
-            <div><h3>${esc(c.docs.categories[key])}</h3><p>${list.map((g) => `<a href="../${PRODUCTS.includes(g) ? g : `docs/${g}`}/">${esc(PRODUCTS.includes(g) ? c.products[g].name : c.docs.guides[g][0])}</a>`).join('')}</p></div>`).join('')}
+          <div class="map__category">
+            <h3>${esc(c.menu.features)}</h3>
+            <ul class="map__features">${PRODUCTS.map((k) => `
+            <li><a class="tile" href="../${k}/">${FEATURE_ICONS[k]}<b>${esc(c.products[k].name)}</b><span>${esc(c.products[k].h1)}</span></a></li>`).join('')}
+            </ul>
           </div>`;
   const main = `
   <section class="hero hero--page">

@@ -172,7 +172,7 @@ A migration that fails before the switch is rolled back by nshc; after the new e
 
 `ecosystem/` is a map of the NativeShellCloud organization, after the CNCF landscape, in three areas:
 
-- **Cloud for NSH**: nshc, with its parts.
+- **Cloud for NSH**: nshc, and its features that have a page: Deploy, Farm and Watch.
 - **NSH for Cloud**: what is built with NSH for cloud work. The apps Petal and GrepDash, the libraries nsh-graph and nsh-o11y.
 - **Tools for NSH apps**: nsh-otel, nsh-chaos and nsh-platform-rokid, which help to develop any NSH app.
 
