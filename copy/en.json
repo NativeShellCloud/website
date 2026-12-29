@@ -1,14 +1,11 @@
 {
   "title": "Native Shell Cloud — The cloud for Native Shell",
-  "description": "The cloud for Native Shell: deploy the backend, test on real devices and watch it in production from one command line, in your own cloud account.",
+  "description": "Deploy the backend of a Native Shell app, run its tests on devices and check that it is up. The resources are in your own cloud account.",
   "skip": "Skip to content",
   "nav": {
     "menu": "Menu",
-    "how": "Deploy",
-    "migration": "Migration",
     "security": "Security",
     "status": "Status",
-    "roadmap": "Roadmap",
     "nsh": "Native Shell",
     "system": "System",
     "light": "Light",
@@ -16,18 +13,11 @@
     "theme": "Theme",
     "otherLang": "简体中文",
     "github": "GitHub",
-    "guide": "Guide"
+    "ecosystem": "Ecosystem",
+    "record": "Test record"
   },
   "badge": "Proof of concept",
-  "slogan": "The cloud for Native Shell",
-  "yourAccount": "your own account",
   "start": "Get started",
-  "how": "How to deploy",
-  "stats": [
-    "deploy targets",
-    "file defines the whole backend",
-    "lines of app code change when you switch clouds"
-  ],
   "timeline": {
     "bar": "Cloudflare → AWS",
     "tag": "Measured",
@@ -51,7 +41,7 @@
   },
   "cmd": {
     "title": "One command, a different --target",
-    "lead": "cloud.ts stays the same; --target says where the backend is built. nshc creates the resources, deploys the entry, waits until it answers, and returns an address. Leave --target out and the first deploy takes the first of the three that can run what cloud.ts declares; nshc alone, in the project directory, is the same as nshc deploy.",
+    "lead": "--target says where the backend is built; cloud.ts stays the same. nshc creates the resources, deploys the entry, waits until it answers and prints its address. Without --target, the first deploy takes the first of the three that can run your cloud.ts.",
     "rows": [
       [
         "Cloudflare",
@@ -78,8 +68,8 @@
     "more": "Read the deploy guide"
   },
   "project": {
-    "title": "The whole backend is one file",
-    "lead": "Which cloud is a command line argument, not code. Accounts, regions and resource names stay out of the repository.",
+    "title": "One file declares the backend",
+    "lead": "You name the cloud on the command line. Accounts, regions and resource names stay out of the repository.",
     "files": [
       [
         "App.tsx",
@@ -97,16 +87,11 @@
         "cloud.members.json",
         "The member list, reviewed and versioned with the code"
       ]
-    ],
-    "points": [
-      "Static parsing: nshc parses cloud.ts and never runs project code.",
-      "Plain TypeScript client: only fetch, crypto and nsh Storage, so it runs on every nsh target.",
-      "Zero changes, checked: the digests of these files are compared before and after a migration."
     ]
   },
   "clouds": {
-    "title": "Each platform's native services, one protocol",
-    "lead": "The app talks to one address. Behind it is a Worker on Cloudflare, a Lambda on AWS, or the same entry program in a container. Routes, status codes and error codes are identical, with no gateway in between.",
+    "title": "One API on three targets",
+    "lead": "The app calls one address. On Cloudflare a Worker answers there, on AWS a Lambda, and on your own server the entry program in a container. Routes, status codes and error codes are the same.",
     "path": {
       "app": "Your app",
       "appSub": "Any nsh build",
@@ -167,165 +152,90 @@
     "more": "What is behind each feature"
   },
   "clients": {
-    "title": "One client, every nsh target",
-    "lead": "One nsh test signs in by code, adds, changes and deletes a todo, keeps the session across a restart, and signs out. It ran on each host below.",
     "ran": "3 passed",
-    "notRun": "not run",
-    "note": "The first five talked to the generated Worker on one machine. Linux, Windows and Android ran through nshc farm, against the entry program on a database file. These are development hosts; packaged installers are untested. Tokens are kept in nsh Storage, not the system keychain."
+    "note": "The first five called the generated Worker on one machine. Linux, Windows and Android ran through nshc farm, against the entry program on a database file. Tokens are kept in nsh Storage, not in the system keychain."
   },
   "migrate": {
-    "title": "Fails before the switch? Automatic rollback",
-    "lead": "There is one write end at any moment. The source keeps serving until the new end is ready and answering; only then do writes stop, data copy, checks run and the switch happen. If any step before the switch fails, nshc closes the new end and the source goes on taking writes.",
+    "title": "Move a running app to another cloud",
+    "lead": "The source takes writes until the new end answers. Then writes stop while nshc copies the data, compares it and switches. If a step before the switch fails, nshc closes the new end and reopens the source.",
     "steps": [
       {
         "title": "Plan",
-        "body": "Check the model, members, capacity and the way back.",
-        "fail": "Nothing is written or created."
+        "body": "Check the model, the members and the size of the data."
       },
       {
         "title": "Prepare",
-        "body": "Create an empty target, closed to writes. Deploy its entry and see it answer.",
-        "fail": "The source was never frozen."
+        "body": "Create an empty target, closed to writes. Deploy its entry and see it answer."
       },
       {
         "title": "Freeze",
-        "body": "Stop writes in the source database itself, wait for writes in flight, prove a write is refused.",
-        "fail": "No proof, no copy."
+        "body": "Stop writes in the source database, wait for those in flight, and send one test write that must be refused."
       },
       {
         "title": "Copy",
-        "body": "Read by stable id, normalize, import into the empty target.",
-        "fail": "A batch can run again."
+        "body": "Read by stable id, normalize, import into the empty target."
       },
       {
         "title": "Verify",
-        "body": "Compare every field and every user's set. Two probe users write on the real target, then are removed.",
-        "fail": "Target isolated, source reopened."
+        "body": "Compare every field and every user's set. Two probe users write on the real target, then are removed."
       },
       {
         "title": "Switch",
-        "body": "One confirmation. The old end stays closed, the new one opens, the address is repointed.",
-        "fail": "No automatic way back once the target took a write."
+        "body": "Ask once more, close the old end, open the new one and repoint the address."
       },
       {
         "title": "Retain",
-        "body": "Keep the old end's data, closed. Every request there answers 409 moved with the new address.",
-        "fail": "Deleting it asks again."
+        "body": "Keep the old end's data, closed. Every request there answers 409 moved with the new address."
       }
-    ],
-    "tableTitle": "Equal row counts do not mean correct data",
-    "tableLead": "Both migrations start and end with 3 rows. Counting rows misses a deleted record coming back, a new one lost, and wrong state or ownership. So every field is compared, by stable id, per user.",
-    "cols": [
-      "Todo",
-      "Owner",
-      "Leaving Cloudflare",
-      "After use on AWS",
-      "Back on Cloudflare"
-    ],
-    "rows": [
-      [
-        "T1  Ship the first NSH app",
-        "A",
-        "open",
-        "done",
-        "done"
-      ],
-      [
-        "T2  A temporary task",
-        "A",
-        "open",
-        "deleted",
-        "absent"
-      ],
-      [
-        "T3  B's shopping list",
-        "B",
-        "open",
-        "open",
-        "only B sees it"
-      ],
-      [
-        "T4  Check the data after moving back",
-        "A",
-        "absent",
-        "open",
-        "open"
-      ]
     ]
   },
   "security": {
-    "title": "Security rules you can verify from outside",
-    "lead": "Acceptance tests call the API directly as anonymous, A and B, bypassing the app. An admin query is not proof of a permission.",
+    "title": "Security rules, and how to check them",
+    "lead": "The tests call the API as three callers: anonymous, member A and member B.",
     "cards": [
       {
         "title": "Sign-in",
-        "body": "A 6-digit code, 10 minutes, 5 attempts, one sign-in per code. Attempts count per sign-in, so a stranger's guesses do not void your code, and requests are limited per network and mailbox. Only hashes of codes and tokens are stored."
+        "body": "A 6-digit code lasts 10 minutes, allows 5 attempts and signs in once. Attempts count per sign-in, so a stranger's guesses do not void your code. Requests for codes are limited per network and per mailbox. Codes and tokens are stored as hashes."
       },
       {
-        "title": "No way to list members",
-        "body": "Asking for a code answers the same for members and strangers, and every answer is held for 1.5 seconds. Before that fix a member took about 800 ms and a stranger 4 ms."
+        "title": "Strangers cannot tell who is a member",
+        "body": "A request for a code gets the same answer for a member and for a stranger, after at least 1.5 seconds. Before that wait was added, a member took about 800 ms and a stranger 4 ms."
       },
       {
-        "title": "Rows stay with their owner",
-        "body": "On AWS, connecting as the request role and running SQL directly still reads, changes and deletes zero rows of another user. Removing a member ends their access on the next request."
+        "title": "A record belongs to one member",
+        "body": "On PostgreSQL, SQL run directly with the entry's role reads, changes and deletes zero rows of another member. Once a removal is deployed, that member's next request is refused."
       },
       {
         "title": "One writer",
-        "body": "The write state lives in the database: open, frozen, import, probe, moved. After a crash nshc reads both ends before doing anything, and never reopens a source whose target took writes."
+        "body": "Each database records whether it takes writes: open, frozen, import, probe or moved. After a crash nshc reads both ends first. It never reopens a source whose target took writes."
       }
     ]
   },
   "status": {
     "title": "Verified and not verified",
-    "lead": "Native Shell Cloud is a proof of concept and runs on local stand-ins by default. The left column was also run on real accounts, unless an item says one machine only.",
+    "lead": "The left column ran on real accounts, except where an item says one machine only.",
     "doneTitle": "Run for real",
     "openTitle": "Not yet"
   },
-  "roadmap": {
-    "title": "Next: a hosted service",
-    "lead": "Today you bring your own cloud accounts. The hosted form removes accounts, mail domains and certificates, and keeps the exit: one command moves you back to your own account. Design only, for now.",
-    "phases": [
-      {
-        "title": "Seams (done)",
-        "body": "Clouds are adapters behind one interface, state behind another. nshc conformance checks any entry over HTTP; both entries pass all 36 checks."
-      },
-      {
-        "title": "Entry router",
-        "body": "The hostname always points at one router. A switch flips a pointer: no DNS change and no gap."
-      },
-      {
-        "title": "Hosted mail",
-        "body": "Both ends send codes through one sending service. No mail domain to set up."
-      },
-      {
-        "title": "Hosted targets",
-        "body": "nshc deploy --target nsh with no cloud account, and migrations in and out."
-      }
-    ]
-  },
   "closing": {
-    "title": [
-      "Start with ",
-      "one command"
-    ],
-    "body": "Build nshc and have a backend running on your machine in two minutes. No cloud account needed.",
+    "title": "Run a backend on your machine",
+    "body": "Build nshc, create the Todo app and start it with nshc dev. You need no cloud account for this.",
     "copy": "Copy",
     "copied": "Copied",
     "failed": "Select and copy"
   },
   "footer": {
-    "line": "Native Shell Cloud is a proof of concept for Native Shell apps.",
-    "docs": "The design, the protocol and the test record are in the repository's docs folder.",
+    "line": "Backends, device tests and uptime checks for Native Shell apps.",
     "independent": "Native Shell Cloud is an independent project built around NSH. It is not a Longbridge product.",
     "cols": [
-      "Product",
+      "Features",
       "Docs",
-      "More"
+      "Project"
     ]
   },
   "probe": {
-    "title": "Try to get in without signing in",
-    "lead": "These requests go from your browser to this site's backend with no token, or a made-up one. Each should be refused, and the answers show here.",
+    "title": "Call this site's backend without a token",
+    "lead": "Your browser sends five requests, with no token or a made-up one, and shows each answer next to the one the protocol asks for.",
     "run": "Send the 5 requests",
     "again": "Send again",
     "expect": "expected",
@@ -339,11 +249,10 @@
       "Read with a token nobody was issued",
       "Delete someone’s row by guessing an id"
     ],
-    "note": "The same checks, and 25 more with a sign-in, are in nshc conformance."
+    "note": "nshc conformance sends these too, and 28 more checks with a sign-in."
   },
   "conform": {
-    "title": "The protocol can be checked from outside",
-    "lead": "nshc conformance uses HTTP only, so it runs against any entry. This is its output for this site on 2026-12-27, not signed in."
+    "lead": "What nshc conformance printed for this site on 2026-12-30, not signed in. It uses HTTP only and runs against any entry."
   },
   "tree": {
     "here": "this page"
@@ -353,9 +262,7 @@
     "overview": "Overview",
     "prev": "Previous",
     "next": "Next",
-    "all": "All documentation",
     "crumbs": "Where this page is",
-    "home": "Read the docs",
     "labels": {
       "Terminal": "Terminal",
       "Output": "Output",
@@ -363,29 +270,29 @@
       "Project": "Project",
       "Any error": "Any error",
       "A record": "A record",
-      "A failed comparison": "A failed comparison"
+      "A failed comparison": "A failed comparison",
+      "Address": "Address"
     },
     "index": {
       "title": "Documentation — Native Shell Cloud",
-      "description": "The documentation of Native Shell Cloud, one document for each service: Auth, Data, Storage, Hosting, API, Deploy, Migration, Farm and Watch.",
+      "description": "The documentation of Native Shell Cloud: build a backend, put it online, update installed apps, test and watch it.",
       "h1": "Documentation",
-      "lead": "Each service has a document of its own: what it is, how to start, the reference and the limits. The commands in them were really run, most on local stand-ins. What ran on one machine only, or never for real, is marked.",
-      "statusTitle": "What to know first",
+      "lead": "The documents are in the order a backend goes through: a first run on your machine, building it, putting it online, then testing and watching it.",
+      "statusTitle": "Before you start",
       "status": [
-        "Native Shell is the framework; Native Shell Cloud is where what it builds gets deployed. Neither needs the other: an nsh app runs without this project, and a backend made here runs on any of three kinds of target. What the project adds is the short path from an app to a backend: `nshc init` in an app's directory, `nshc dev` to run it, `nshc` to deploy it.",
-        "Native Shell Cloud is a proof of concept. There is no released binary: you build `nshc` from the repository.",
-        "Without an environment switch every target is a stand-in on your machine and no cloud account is touched. How to use a real account is in [Deploy](doc:deploy).",
-        "A model has two field types, `string` and `boolean`, and one access rule: a row belongs to the member who created it.",
-        "What was verified, and what was not, is listed on the [Deploy page](home:deploy/#status)."
-      ],
-      "services": "Which service of Cloudflare, AWS and the container target is behind each feature."
+        "Native Shell is the framework your app is written in. Native Shell Cloud gives that app a backend. An nsh app also runs without it.",
+        "This is a proof of concept without a released binary: you build `nshc` from the repository.",
+        "Targets are stand-ins on your machine until you set an environment switch. [Deploy](doc:deploy) says how to use a real account.",
+        "A model has two field types, `string` and `boolean`, and one access rule: a record belongs to the member who created it.",
+        "We ran the commands in these documents. A page says so when something ran on one machine only or never on a real account. The [Deploy page](home:deploy/#status) has the list."
+      ]
     },
     "categories": {
       "begin": "Start here",
-      "backend": "Backend",
-      "operate": "Deploy and move",
-      "quality": "Test and monitor",
-      "tools": "Developer tools"
+      "build": "Build the backend",
+      "ship": "Deploy and update",
+      "check": "Test and watch",
+      "lookup": "Reference"
     },
     "guides": {
       "start": [
@@ -406,11 +313,11 @@
       ],
       "hosting": [
         "Hosting",
-        "The app's web files, at the same address as the API."
+        "The app's web files, on the same address as the API."
       ],
       "protocol": [
         "API",
-        "The HTTP interface in front of all of them, the same on every cloud."
+        "The HTTP routes, status codes and error codes, the same on every cloud."
       ],
       "deploy": [
         "Deploy",
@@ -426,7 +333,7 @@
       ],
       "watch": [
         "Watch",
-        "Tells you when the app is down."
+        "Checks from outside whether the app is up."
       ],
       "cloud-ts": [
         "cloud.ts",
@@ -438,7 +345,11 @@
       ],
       "cli": [
         "nshc command line",
-        "Every command, and where it is documented."
+        "The list of commands, and the ones for work on your machine."
+      ],
+      "package": [
+        "Package",
+        "Gives installed apps new code without a new install."
       ]
     },
     "or": "or",
@@ -495,7 +406,7 @@
     "pages": {
       "start": {
         "h1": "Getting started",
-        "lead": "Build `nshc`, create a project, deploy it on your machine, sign in and write a record. It takes a few minutes and no cloud account.",
+        "lead": "Build `nshc`, create a project, deploy it on your machine, sign in and write a record. You need no cloud account.",
         "sections": [
           {
             "id": "need",
@@ -548,7 +459,7 @@
               ],
               [
                 "p",
-                "`--owner` becomes the first entry of `cloud.members.json`. Sign-in is by invitation: only addresses in that file are sent a code."
+                "`--owner` becomes the first entry of `cloud.members.json`. Only addresses in that file are sent a code, unless the app has [open sign-up](doc:auth/members#open)."
               ],
               [
                 "p",
@@ -697,7 +608,7 @@
       },
       "start/services": {
         "h1": "Services and clouds",
-        "lead": "Pick the features your app needs and declare them in `cloud.ts`. You never name a cloud service: each cloud brings its own, and the app's code stays the same.",
+        "lead": "Declare the features your app needs in `cloud.ts`. Each cloud provides them with its own services, and you do not name those in the code.",
         "sections": [
           {
             "id": "map",
@@ -760,7 +671,7 @@
               [
                 "list",
                 [
-                  "Functions: your own code on the server. The backend runs only what `cloud.ts` can declare.",
+                  "Functions: your own code on the server.",
                   "Queues, scheduled jobs and live updates.",
                   "Sign-in with a password, Google, Apple or GitHub.",
                   "Records or files shared between members, or open to the public. Only a site is public."
@@ -772,7 +683,7 @@
       },
       "auth": {
         "h1": "What is Auth?",
-        "lead": "Members sign in with a six-digit code sent to their mailbox. One line of `cloud.ts` declares it; the backend makes the codes, keeps the sessions and checks the member list.",
+        "lead": "Members sign in with a six-digit code sent to their mailbox. You declare it with one line of `cloud.ts`; the backend makes the codes, keeps the sessions and checks who is a member.",
         "sections": [
           {
             "id": "what",
@@ -782,7 +693,7 @@
                 "list",
                 [
                   "Members sign in with a 6-digit code sent by mail. There is no password to store or reset.",
-                  "It is by invitation. Only the addresses in `cloud.members.json` get in.",
+                  "Only the addresses in `cloud.members.json` get in. On Cloudflare you can [open sign-up](doc:auth/members#open) to anyone with a mailbox.",
                   "A sign-in lasts 30 days on a device. Removing the member ends it at once.",
                   "The rules are the same on every cloud, and checked by the same tests."
                 ]
@@ -840,7 +751,7 @@
       },
       "auth/start": {
         "h1": "Getting started",
-        "lead": "Declare sign-in, add a member and call it from the app. With `nshc dev` this needs no mail and no cloud account.",
+        "lead": "Declare sign-in, add a member and call it from the app. `nshc dev` sends no mail and needs no cloud account.",
         "sections": [
           {
             "id": "declare",
@@ -852,11 +763,11 @@
               ],
               [
                 "p",
-                "`auth` is required and `auth.emailOTP()` is the only method. It takes no options."
+                "`auth` is required, and `auth.emailOTP()` is the only method."
               ],
               [
                 "p",
-                "There is no open sign-up. Only the addresses in `cloud.members.json` can sign in:"
+                "The addresses in `cloud.members.json` can sign in. To let anyone sign in, see [open sign-up](doc:auth/members#open)."
               ],
               [
                 "code",
@@ -890,7 +801,7 @@
       },
       "auth/members": {
         "h1": "Managing members",
-        "lead": "`cloud.members.json` says who may sign in. Changing it touches no target: the next `nshc deploy` brings the target in line.",
+        "lead": "`cloud.members.json` says who may sign in. A change to it takes effect with the next `nshc deploy`.",
         "sections": [
           {
             "id": "add",
@@ -921,7 +832,39 @@
             "blocks": [
               [
                 "p",
-                "Keep the list in a file elsewhere and pass `--members-file <path>`. `gen`, `deploy`, `dev`, `migrate`, `members` and `watch enable` take it."
+                "Keep the list in a file elsewhere and pass `--members-file <path>`. `gen`, `deploy`, `dev`, `migrate`, `members`, `farm` and `watch enable` take it."
+              ]
+            ]
+          },
+          {
+            "id": "open",
+            "title": "Open sign-up",
+            "blocks": [
+              [
+                "p",
+                "With `signup: 'open'`, anyone who receives mail at an address can sign in with it. The address becomes a member when its first code is verified."
+              ],
+              [
+                "code",
+                "auth.open"
+              ],
+              [
+                "p",
+                "Only Cloudflare can run it today. `check`, `deploy` and `migrate` refuse the other targets before anything is made:"
+              ],
+              [
+                "code",
+                "auth.openOut"
+              ],
+              [
+                "list",
+                [
+                  "The routes and the client calls stay the same.",
+                  "The members file still says who is invited. A deploy disables nobody for not being in it, and a member you disabled stays out.",
+                  "One network can ask for 20 codes an hour, where an invited app allows 100.",
+                  "At most 500 codes a day go to addresses that are not members yet. Past that `start` still answers 200, no mail is sent, and the entry logs it.",
+                  "When you go back to `auth.emailOTP()`, the file is the whole list again. The next deploy asks before it disables everyone else."
+                ]
               ]
             ]
           }
@@ -929,7 +872,7 @@
       },
       "auth/reference": {
         "h1": "Reference",
-        "lead": "Everything about Auth in one place: the declaration, the client calls, the HTTP routes and the command.",
+        "lead": "The declaration, the client calls, the HTTP routes and the command of Auth.",
         "sections": [
           {
             "id": "cloud-ts",
@@ -944,7 +887,11 @@
                 [
                   [
                     "`auth: auth.emailOTP()`",
-                    "Required. It takes no options and is the only way to sign in."
+                    "Required. The addresses in `cloud.members.json` can sign in. The same as `{ signup: 'members' }`."
+                  ],
+                  [
+                    "`auth: auth.emailOTP({ signup: 'open' })`",
+                    "Anyone who receives mail at an address can sign in with it. Cloudflare only. See [open sign-up](doc:auth/members#open)."
                   ]
                 ]
               ]
@@ -1001,7 +948,7 @@
                 ],
                 [
                   [
-                    "The same answer whether or not the address is a member. Mail goes to members only."
+                    "The same answer whether or not the address is a member. `flow` is a random id of 16 to 64 characters that the client sends again with the code. Without [open sign-up](doc:auth/members#open), mail goes to members only."
                   ],
                   [
                     "The token is 43 URL-safe characters. `expires_at` is 30 days ahead."
@@ -1075,14 +1022,14 @@
                 [
                   "A code lasts 10 minutes, works once, and dies after 5 wrong attempts.",
                   "Attempts are counted per sign-in. Someone else who guesses at your address does not void the code you are waiting for.",
-                  "In an hour a network gets 5 codes for one mailbox, and a mailbox 20 in all. Past that the answer is `429 rate_limited`, the same for members and strangers.",
+                  "In an hour one network gets 5 codes for one mailbox and 100 in all, or 20 in all with [open sign-up](doc:auth/members#open). One mailbox gets 20 from everywhere. Past that the answer is `429 rate_limited`, the same for members and strangers.",
                   "Only hashes of codes and session tokens are stored.",
                   "Membership is checked on every request, so removing a member and deploying ends their access at once."
                 ]
               ],
               [
                 "p",
-                "A successful sign-in resets the count of mails."
+                "A successful sign-in resets the two counts of that mailbox."
               ]
             ]
           },
@@ -1093,7 +1040,7 @@
               [
                 "list",
                 [
-                  "Open sign-up. An address has to be in the list, and the list deployed.",
+                  "Open sign-up on AWS or in a container.",
                   "A password, or signing in with Google, Apple or GitHub.",
                   "Permissions by role. One `owner` has to stay in the list; beyond that a role does nothing."
                 ]
@@ -1206,7 +1153,7 @@
       },
       "data/databases": {
         "h1": "Choosing a database",
-        "lead": "Cloudflare has D1 and a container has your PostgreSQL. On AWS there are two, and one rule in `cloud.ts` can decide for you.",
+        "lead": "Cloudflare has D1 and a container has your PostgreSQL. On AWS you choose between two, unless a rule in `cloud.ts` needs PostgreSQL.",
         "sections": [
           {
             "id": "aws",
@@ -1263,7 +1210,7 @@
       },
       "data/changes": {
         "h1": "Changing a deployed model",
-        "lead": "Before the first deploy anything may change. After it the model can only grow.",
+        "lead": "Before the first deploy you can change anything. After it you can only add.",
         "sections": [
           {
             "id": "rules",
@@ -1370,7 +1317,7 @@
       },
       "data/reference": {
         "h1": "Reference",
-        "lead": "Everything about Data in one place: collections and fields in `cloud.ts`, the client calls and the HTTP routes.",
+        "lead": "Collections and fields in `cloud.ts`, the client calls and the HTTP routes of Data.",
         "sections": [
           {
             "id": "collections",
@@ -1801,7 +1748,7 @@
       },
       "storage/reference": {
         "h1": "Reference",
-        "lead": "Everything about Storage in one place: the declaration, the client calls and the HTTP routes.",
+        "lead": "The declaration, the client calls and the HTTP routes of Storage.",
         "sections": [
           {
             "id": "cloud-ts",
@@ -1941,7 +1888,7 @@
       },
       "hosting": {
         "h1": "What is Hosting?",
-        "lead": "Hosting serves a directory of built web files at the same address as the API. Use it for the web build of your app, or for a site and nothing else.",
+        "lead": "Hosting serves a directory of built web files on the same address as the API: the web build of your app, or a site on its own.",
         "sections": [
           {
             "id": "what",
@@ -2626,6 +2573,7 @@
                 "list",
                 [
                   "[Migration](doc:migration): moves a deployed app to another target.",
+                  "[Package](doc:package): gives installed apps new code.",
                   "[Watch](doc:watch): tells you when a deployed app is down.",
                   "[Services and clouds](doc:start/services): the cloud service behind each feature."
                 ]
@@ -2698,7 +2646,7 @@
       },
       "deploy/cloudflare": {
         "h1": "Deploying to Cloudflare",
-        "lead": "A generated Worker and a D1 database. Nothing runs all the time, which makes it a good place to start.",
+        "lead": "A generated Worker and a D1 database. Nothing runs while nobody uses the app.",
         "sections": [
           {
             "id": "need",
@@ -2766,7 +2714,7 @@
       },
       "deploy/aws": {
         "h1": "Deploying to AWS",
-        "lead": "A Lambda with a public address, and DynamoDB or RDS PostgreSQL behind it. DynamoDB is what a new target gets unless you or `cloud.ts` ask for PostgreSQL.",
+        "lead": "A Lambda with a public address, and DynamoDB or RDS PostgreSQL behind it. A new target gets DynamoDB unless you or `cloud.ts` ask for PostgreSQL.",
         "sections": [
           {
             "id": "need",
@@ -2875,7 +2823,7 @@
       },
       "deploy/docker": {
         "h1": "Deploying to a container",
-        "lead": "For every place `nshc` does not know by name: a server of your own, or any host that runs a container next to a PostgreSQL database. In commands this target is `docker`: today nshc builds and runs the container through the docker command. Kubernetes is planned and not built.",
+        "lead": "For a server of your own, or any host that runs a container next to a PostgreSQL database. The target is called `docker`, because nshc builds and runs the container with the docker command. Kubernetes is planned and not built.",
         "sections": [
           {
             "id": "need",
@@ -3012,6 +2960,12 @@
                   ],
                   [
                     "See [Conventions](doc:cli#conventions)."
+                  ],
+                  [
+                    "Also set up the package registry at this address. See [Package](doc:package/start)."
+                  ],
+                  [
+                    "Deploy the backend, then give this build to installed apps. See [Package](doc:package/push#release)."
                   ]
                 ]
               ]
@@ -3169,7 +3123,7 @@
       },
       "deploy/limits": {
         "h1": "Limits",
-        "lead": "This is a proof of concept. Know these before you put anything real on it.",
+        "lead": "Read these before you put real data on a target.",
         "sections": [
           {
             "id": "limits",
@@ -3178,7 +3132,7 @@
               [
                 "list",
                 [
-                  "No per-IP rate limiting is configured on any cloud.",
+                  "Requests for sign-in codes are [limited](doc:auth/limits#rules) per network and per mailbox. The other routes have no rate limit.",
                   "On AWS with PostgreSQL, the database accepts connections from the internet on 5432, guarded by a password and verified TLS only. Its URL sits in the function's environment.",
                   "An RDS instance bills by the hour while it exists. Take it down when you are done trying.",
                   "The list of targets is in `.nshc/` on the machine that deployed. Another clone of the repository does not have it."
@@ -3194,7 +3148,7 @@
       },
       "migration": {
         "h1": "What is Migration?",
-        "lead": "`nshc migrate --to <kind>` creates a new target of another kind, copies the members and the data, proves the copy is complete, and makes the new target the write end. Until that proof the source keeps the data and can take writes again.",
+        "lead": "`nshc migrate --to <kind>` creates a target of another kind, copies the members and the data, compares the copy with the source, and makes the new target the write end. Until the switch the source keeps the data and can take writes again.",
         "sections": [
           {
             "id": "phases",
@@ -3256,7 +3210,7 @@
             "blocks": [
               [
                 "p",
-                "Counting rows would miss a deleted record coming back or a record landing with the wrong owner. The comparison is by id: every record must exist on the target with the same fields, owner, request id, request hash and both timestamps, the target must hold no record the source lacks, and the users and their identities must match."
+                "nshc compares by id. Every record has to be on the target with the same fields, owner, request id, request hash and both timestamps. The target must hold no record the source lacks, and the users and their identities have to match."
               ]
             ]
           },
@@ -3301,7 +3255,7 @@
       },
       "migration/start": {
         "h1": "Getting started",
-        "lead": "Look at the plan first. It creates nothing and says what is in the way.",
+        "lead": "Look at the plan first. It creates nothing and names what is in the way.",
         "sections": [
           {
             "id": "before",
@@ -3644,9 +3598,6 @@
                   ],
                   [
                     "For demonstrations: withhold one record from the copy, so Verify fails and rolls back."
-                  ],
-                  [
-                    "Ignored. It was once needed to link identities by hand."
                   ]
                 ]
               ]
@@ -3825,7 +3776,7 @@
       },
       "farm/aws": {
         "h1": "What runs in your account",
-        "lead": "A machine for Linux or Windows, a phone of AWS Device Farm for Android, and a private bucket between them and you.",
+        "lead": "An EC2 machine for Linux or Windows, a phone of AWS Device Farm for Android, and a private bucket for the files.",
         "sections": [
           {
             "id": "made",
@@ -3919,7 +3870,7 @@
       },
       "watch": {
         "h1": "What is Watch?",
-        "lead": "`nshc watch` looks at the app from outside and says whether it is up: once, again and again from this machine, or day and night from AWS CloudWatch with a mail when it fails.",
+        "lead": "`nshc watch` checks from outside whether the app is up. Run it once, repeat it from this machine, or let AWS CloudWatch run it on a schedule and mail you when it fails.",
         "sections": [
           {
             "id": "checks",
@@ -4036,7 +3987,7 @@
       },
       "watch/cloudwatch": {
         "h1": "Checking from AWS CloudWatch",
-        "lead": "The same checks run in your AWS account, also while your machine is off. It works for an app on any cloud.",
+        "lead": "The same checks run in your AWS account, also while your machine is off. The app can be on any cloud.",
         "sections": [
           {
             "id": "enable",
@@ -4288,7 +4239,7 @@
       },
       "cloud-ts": {
         "h1": "cloud.ts reference",
-        "lead": "`cloud.ts` declares the backend. This document is the language itself. What each declaration means is in the document of its service.",
+        "lead": "`cloud.ts` declares the backend. This document is about the language. What a declaration does is in the document of its service.",
         "sections": [
           {
             "id": "file",
@@ -4371,7 +4322,7 @@
                 [
                   [
                     "`auth`",
-                    "`auth.emailOTP()`, with no arguments. It is the only sign-in method. See [Auth](doc:auth/reference).",
+                    "`auth.emailOTP()`, or `auth.emailOTP({ signup: 'open' })`. See [Auth](doc:auth/reference).",
                     "Yes"
                   ],
                   [
@@ -4397,7 +4348,7 @@
       },
       "cloud-ts/targets": {
         "h1": "Which targets can run it",
-        "lead": "Not every cloud can do everything. `nshc check` says which can run your `cloud.ts`, before anything is made.",
+        "lead": "`nshc check` says which clouds can run your `cloud.ts`, before anything is made.",
         "sections": [
           {
             "id": "check",
@@ -4430,6 +4381,11 @@
                     "yes",
                     "yes",
                     "yes"
+                  ],
+                  [
+                    "yes",
+                    "no",
+                    "no"
                   ],
                   [
                     "yes",
@@ -4469,7 +4425,7 @@
       },
       "client": {
         "h1": "The generated client",
-        "lead": "`nshc` generates one TypeScript file from `cloud.ts`. It exports `auth`, `db` and `CloudError`, and `files` when the app has a [storage](doc:storage). It is the only thing your app needs to import.",
+        "lead": "`nshc` generates one TypeScript file from `cloud.ts`. It exports `auth`, `db` and `CloudError`, and `files` when the app has a [storage](doc:storage).",
         "sections": [
           {
             "id": "generate",
@@ -4503,7 +4459,7 @@
               ],
               [
                 "p",
-                "A collection's types are named after it in PascalCase: `todos` gives `Todos`, `audit_notes` gives `AuditNotes`. In the `Create` type, fields with a default — booleans, and strings whose `min` is `0` — are optional (`?`); all other strings are required."
+                "A collection's types are named after it in PascalCase: `todos` gives `Todos`, `audit_notes` gives `AuditNotes`. In the `Create` type, booleans and strings whose `min` is `0` have a default and are optional (`?`). Other strings are required."
               ],
               [
                 "p",
@@ -4560,11 +4516,11 @@
             "blocks": [
               [
                 "p",
-                "One app test signs in with a code, adds, checks off and deletes a todo, restarts with the session still there, and signs out. It passed over HTTP against the generated Worker on the headless engine, macOS, the terminal host, the web (headless Chrome) and the iOS simulator."
+                "One app test signs in with a code, adds, checks off and deletes a todo, restarts with the session still there, and signs out. It passed against the generated Worker on the headless engine, macOS, the terminal host, the web (headless Chrome) and the iOS simulator. [Farm](doc:farm) ran it on Linux, Windows and an Android phone, against the entry program."
               ],
               [
                 "p",
-                "Not run: Android, Windows, Linux, and installers built with `nsh package`."
+                "Of the installers `nsh package` makes, the web and terminal ones signed in and showed the todos. The iOS simulator and macOS ones were only seen to start. The Android, Windows and Linux ones were not tried."
               ]
             ]
           }
@@ -4665,13 +4621,14 @@
                     "Treat like `network`."
                   ],
                   [
-                    "Too many codes were asked for in the last hour, for this mailbox or from this network."
+                    "Too many codes were asked for in the last hour, for this mailbox or from this network.",
+                    "Ask the user to try again in an hour."
                   ]
                 ]
               ],
               [
                 "p",
-                "The Todo template maps these codes to messages in one table at the top of `App.tsx`; it is a reasonable place to start."
+                "The Todo template maps these codes to messages in a table at the top of `App.tsx`. You can start from it."
               ]
             ]
           }
@@ -4679,7 +4636,7 @@
       },
       "cli": {
         "h1": "The nshc command line",
-        "lead": "Commands that belong to one service are in the document of that service. This one has the list of all of them, and the ones every project uses.",
+        "lead": "All commands, with the document each belongs to, and the conventions they share.",
         "sections": [
           {
             "id": "commands",
@@ -4764,6 +4721,11 @@
                     "[Deploy](doc:deploy/reference#entry-role)"
                   ],
                   [
+                    "`nshc package`",
+                    "Puts signed app packages in the registry and lists them",
+                    "[Package](doc:package/reference)"
+                  ],
+                  [
                     "`nshc migrate`",
                     "Moves the app to another target",
                     "[Migration](doc:migration)"
@@ -4802,10 +4764,10 @@
                     "Run in that project directory. It must come before the command name."
                   ],
                   [
-                    "Read the member list from this file, not from `cloud.members.json` in the project. Accepted by `gen`, `deploy`, `dev`, `migrate` and `members`. Use it to keep real addresses out of the repository."
+                    "Read the member list from this file in place of `cloud.members.json`. Accepted by `gen`, `deploy`, `dev`, `migrate`, `members`, `farm` and `watch enable`. Use it to keep real addresses out of the repository."
                   ],
                   [
-                    "Answer yes to every confirmation. Accepted by `deploy`, `migrate` and `destroy`."
+                    "Answer yes to every confirmation. Accepted by `deploy`, `migrate`, `destroy` and `watch enable`."
                   ],
                   [
                     "Print the usage text."
@@ -4828,7 +4790,7 @@
       },
       "cli/local": {
         "h1": "On your machine",
-        "lead": "The commands every project uses while it is being written. None of them touches a cloud account.",
+        "lead": "The commands for work on your machine. None of them touches a cloud account.",
         "sections": [
           {
             "id": "init",
@@ -5057,8 +5019,296 @@
             ]
           }
         ]
+      },
+      "package": {
+        "h1": "What is Package?",
+        "lead": "An installed nsh app can take new TSX, images and fonts without a new install. `nsh` makes and signs the packages. `nshc` keeps them in a package registry in your own Cloudflare account and gives installed apps the build you choose.",
+        "sections": [
+          {
+            "id": "what",
+            "title": "What it does",
+            "blocks": [
+              [
+                "code",
+                "package.loop"
+              ],
+              [
+                "list",
+                [
+                  "The registry is a private R2 bucket and a Worker, both named `nshc-packages`. The apps of one account share it.",
+                  "A pushed build reaches nobody until you deploy with `--package`.",
+                  "The app runs new code from its next start. If that code hits a fatal error in its first 10 seconds, nsh goes back to the code before it.",
+                  "nshc checks signatures and never needs a signing key."
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "where",
+            "title": "Where it works",
+            "blocks": [
+              [
+                "p",
+                "The registry is on Cloudflare, wherever the backend is. A migration does not touch it. An app without a `cloud.ts` can use it too."
+              ],
+              [
+                "p",
+                "Terminal and web apps do not use it: `nsh package --target tui` leaves the updater out, and you update a web app by [deploying it](doc:hosting)."
+              ]
+            ]
+          },
+          {
+            "id": "real",
+            "title": "What was run for real",
+            "blocks": [
+              [
+                "list",
+                [
+                  "On 2026-12-30, on macOS with nsh 0.11.0 and a real Cloudflare account: the registry was made in 20 seconds, two builds were pushed and released, and the second was stopped. An app packaged as build 12 downloaded build 13 and ran it from the next start.",
+                  "Against a local Worker, an app stopped 8 seconds into its first run of an update went back to build 12.",
+                  "Not run: a phone, a Linux or a Windows app, more than one app, and a release together with a real backend."
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "related",
+            "title": "Related services",
+            "blocks": [
+              [
+                "list",
+                [
+                  "[Deploy](doc:deploy): the same command puts the backend online first.",
+                  "[Hosting](doc:hosting): how a web build is updated."
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "package/start": {
+        "h1": "Setting it up",
+        "lead": "You do this once: make the keys, make the registry, and ship a build that asks for updates.",
+        "sections": [
+          {
+            "id": "keys",
+            "title": "Make the keys",
+            "blocks": [
+              [
+                "code",
+                "package.keys"
+              ],
+              [
+                "p",
+                "Keep the `*.secret` files out of version control, and the root key offline. The public halves go into `nsh.json`:"
+              ],
+              [
+                "code",
+                "package.manifest"
+              ]
+            ]
+          },
+          {
+            "id": "registry",
+            "title": "Make the registry",
+            "blocks": [
+              [
+                "code",
+                "package.origin"
+              ],
+              [
+                "p",
+                "This deploys the backend as usual, then makes the bucket, the Worker and the hostname. It writes `cloud.package.json` and `updates.ts`. Commit both. For the next app of the account, give the same address."
+              ],
+              [
+                "p",
+                "The token needs Workers Scripts, Workers R2 Storage, and the DNS of the zone, all to edit."
+              ],
+              [
+                "note",
+                "Every app you ship carries this address, and you cannot change it in the ones already installed. Use a hostname under your own domain, in a zone of the same Cloudflare account. nshc refuses one that a Worker already answers on or that has DNS records."
+              ]
+            ]
+          },
+          {
+            "id": "app",
+            "title": "Ask for updates in the app",
+            "blocks": [
+              [
+                "p",
+                "Call `getUpdate()` from `updates.ts` once the app is up, build the app with `nsh package`, and ship it. Only apps built this way take updates."
+              ]
+            ]
+          }
+        ]
+      },
+      "package/push": {
+        "h1": "Pushing and releasing a build",
+        "lead": "Push a signed build, look at the list, then release it with a deploy.",
+        "sections": [
+          {
+            "id": "push",
+            "title": "Push",
+            "blocks": [
+              [
+                "code",
+                "package.push"
+              ],
+              [
+                "p",
+                "nshc checks these before it uploads anything. `--dry-run` stops after them:"
+              ],
+              [
+                "list",
+                [
+                  "The manifest's signature against `publicKey`, and the package's against `roots`.",
+                  "Every file the manifest names, by size and SHA-256, and that no `*.secret` is in the directory.",
+                  "That `updates.ts` asks at the address in `cloud.package.json`.",
+                  "That the build is higher than every build apps were given. An app takes only a newer one."
+                ]
+              ],
+              [
+                "p",
+                "You can push a build again until it is released. In CI, sign in a job that has the keys and no Cloudflare token, and push in another that has the token and no keys."
+              ]
+            ]
+          },
+          {
+            "id": "release",
+            "title": "Release",
+            "blocks": [
+              [
+                "code",
+                "package.release"
+              ],
+              [
+                "steps",
+                [
+                  "nshc checks that the build is in the registry and signed with the key in `nsh.json`, and that this `cloud.ts` still declares every collection and field the build was pushed with. Otherwise it deploys nothing.",
+                  "It deploys the backend. If that fails, no app is told of the build.",
+                  "It asks once more and fetches the files from the public address. Apps are given the build when the files arrive as they were pushed."
+                ]
+              ],
+              [
+                "p",
+                "If the last step fails, apps keep what they had. Run the command again to go on."
+              ]
+            ]
+          },
+          {
+            "id": "stop",
+            "title": "Stop a bad build",
+            "blocks": [
+              [
+                "code",
+                "package.stop"
+              ],
+              [
+                "p",
+                "Name a build that was released before. Apps that have not taken the bad one get this one, or keep it. Apps that took the bad one keep it, because nsh does not go back to an older build. Fix the code, raise the build number and release again."
+              ]
+            ]
+          }
+        ]
+      },
+      "package/reference": {
+        "h1": "Reference",
+        "lead": "The commands of Package, and the address apps ask.",
+        "sections": [
+          {
+            "id": "commands",
+            "title": "Commands",
+            "blocks": [
+              [
+                "ref",
+                "cli.package",
+                [
+                  "Command",
+                  "What it does"
+                ],
+                [
+                  [
+                    "Deploys, and sets up the registry at this address. Writes `cloud.package.json` and `updates.ts`."
+                  ],
+                  [
+                    "Checks a signed package and uploads it. `--dry-run` checks only. `nsh publish` and `nsh update-manifest` make `<dist>`."
+                  ],
+                  [
+                    "Lists the builds in the registry, and the one apps are given."
+                  ],
+                  [
+                    "Deploys the backend, then gives this build to installed apps."
+                  ]
+                ]
+              ],
+              [
+                "p",
+                "Set `NSHC_CF_REMOTE=1`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for them."
+              ]
+            ]
+          },
+          {
+            "id": "address",
+            "title": "The address",
+            "blocks": [
+              [
+                "code",
+                "package.address"
+              ],
+              [
+                "ref",
+                "package.address",
+                [
+                  "Part",
+                  "Meaning"
+                ],
+                [
+                  [
+                    "The app."
+                  ],
+                  [
+                    "The build it runs now."
+                  ],
+                  [
+                    "The version of its nsh. The Worker gives it the newest released build that this version can run."
+                  ],
+                  [
+                    "A number from 0 to 99 that each installation draws once. It has no effect yet."
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "package/limits": {
+        "h1": "Limits",
+        "lead": "What Package does not do.",
+        "sections": [
+          {
+            "id": "limits",
+            "title": "Limits",
+            "blocks": [
+              [
+                "list",
+                [
+                  "A release goes to every user. You cannot release to a part of them.",
+                  "Packages are signed, not encrypted. Whoever knows the address can download them.",
+                  "Somebody with the release key, the update key and the Cloudflare token can put code into every installed app. With the token alone they can hold updates back or give out an older signed one.",
+                  "One Worker answers for all apps of the account. When it does not answer, apps run on with the code they have.",
+                  "A check for updates is two requests. Cloudflare's free plan has 100,000 a day for all Workers of the account."
+                ]
+              ],
+              [
+                "p",
+                "The full text is [docs/packages.md](repo:docs/packages.md)."
+              ]
+            ]
+          }
+        ]
       }
-    }
+    },
+    "onPage": "On this page"
   },
   "pillar": {
     "targets": "Targets",
@@ -5067,48 +5317,65 @@
     "rules": "Rules"
   },
   "products": {
-    "nav": "Products",
-    "title": "Products",
+    "title": "Features",
     "more": "Learn more",
     "docs": "Read the docs",
     "deploy": {
       "name": "Deploy",
-      "status": "Available",
-      "line": "Deploy your backend to Cloudflare, AWS or a container on your own server, and switch clouds without changing your app.",
+      "line": "Puts the backend on Cloudflare, AWS or a container on your own server, and moves it between them.",
       "title": "Deploy · Native Shell Cloud",
-      "description": "Deploy the backend of a Native Shell app to Cloudflare, AWS or a container on your own server from one file, and switch clouds without changing the app.",
-      "h1": "Deploy your backend to Cloudflare, AWS or a container",
-      "lead": "Describe sign-in and data once. Deploy ships it to your own Cloudflare or AWS account, or to a container on your own server, and moves it between them when your needs change.",
+      "description": "Deploy the backend of a Native Shell app to Cloudflare, AWS or a container on your own server from one file, and move it between them.",
+      "h1": "Deploy the backend",
+      "lead": "One cloud.ts, on Cloudflare, AWS or a container.",
       "sections": [
         {
-          "title": "Develop locally, for free",
-          "lead": "Run the whole backend on your machine with nshc dev. No cloud account, no bill.",
+          "title": "Run it on your machine first",
+          "lead": "nshc dev runs the backend on a local database, without a cloud account.",
           "rows": [
             [
-              "Same code",
-              "The entry that runs in the cloud, on a local database."
+              "Entry",
+              "The generated Worker or the entry function, the same code a deploy puts in the cloud."
             ],
             [
-              "Easy sign-in",
-              "One fixed code for every member, available on your machine only."
+              "Sign-in",
+              "The code is 123456 for every member. No mail is sent."
+            ]
+          ]
+        },
+        {
+          "title": "Update installed apps",
+          "lead": "An installed app can take new TSX, images and fonts without a new install. nshc keeps the signed packages in a private R2 bucket in your Cloudflare account, with a Worker in front.",
+          "rows": [
+            [
+              "Signing",
+              "You sign with nsh. nshc checks the signatures and never needs a signing key."
+            ],
+            [
+              "Order",
+              "nshc deploys the backend first. If that fails, apps are not told of the build."
+            ],
+            [
+              "Tried",
+              "One macOS app and a real Cloudflare account. No phone, Linux or Windows app yet."
             ]
           ]
         }
       ],
       "open": [
         "Larger databases: at most 10,000 records were moved to DynamoDB, about 75 seconds without writes, and 2,000 to D1",
-        "Queues and functions: only what every target passes is promised",
+        "Package updates on phones, Linux and Windows",
+        "Queues and functions",
         "Azure and Kubernetes"
       ],
       "cta": {
-        "title": "Write once, deploy to clouds",
-        "body": "Install nshc and run a backend on your machine. No cloud account needed."
+        "title": "Run a backend on your machine",
+        "body": "Build nshc, then run nshc init and nshc dev."
       },
       "facts": [
         [
           "28",
           "s",
-          "Without writes while a small Todo app really moved from Cloudflare to AWS"
+          "Without writes while a small Todo app moved from Cloudflare to AWS"
         ],
         [
           "1",
@@ -5163,21 +5430,21 @@
         "nshc deploys the Lambda itself during a migration, and the source takes writes until it answers",
         "A migration with files: 2,000 records and about 40 MB of files from AWS (DynamoDB, S3) to Cloudflare (D1, R2) and back, contents identical",
         "Sessions stay behind by default. With nshc migrate --keep-sessions, one sign-in stayed good from AWS to Cloudflare and back",
-        "The packaged web and terminal apps sign in and read todos, with the backend on one machine only"
+        "The packaged web and terminal apps sign in and read todos, with the backend on one machine only",
+        "The package registry on a real Cloudflare account: an installed macOS app downloaded a new build and ran it from the next start"
       ]
     },
     "farm": {
       "name": "Farm",
-      "status": "New",
-      "line": "Run your app's tests on Linux, Windows and real Android phones, in your own AWS account.",
+      "line": "Runs the app's tests on Linux, Windows and real Android phones in your own AWS account.",
       "title": "Farm · Native Shell Cloud",
       "description": "Run a Native Shell app's tests on Linux, Windows and real Android phones in your own AWS account, with one command.",
-      "h1": "Test your app on every device",
-      "lead": "Farm runs your app's tests on Linux, Windows and real Android phones in your own AWS account. One command, one result per device.",
+      "h1": "Test on many devices",
+      "lead": "One command runs your nsh tests on Linux, Windows and Android.",
       "sections": [
         {
-          "title": "One command for every device",
-          "lead": "Use the tests you already wrote for nsh test. Farm sends them to each device and reports back.",
+          "title": "Name the devices",
+          "lead": "The same test files run on each device, one device after another.",
           "rows": [
             [
               "Your machine",
@@ -5185,53 +5452,53 @@
             ],
             [
               "Linux and Windows",
-              "On-demand virtual machines on AWS EC2, removed after each run."
+              "An EC2 virtual machine for each, deleted after the run."
             ],
             [
               "Android",
-              "Real phones on AWS Device Farm."
+              "A real phone of AWS Device Farm."
             ]
           ]
         },
         {
-          "title": "A fresh backend for every run",
-          "lead": "Each device gets its own backend, built from your cloud.ts with your members and no data. Tests never touch your live data.",
+          "title": "A backend for each device",
+          "lead": "Farm builds it from your cloud.ts, with your members and no records. A test cannot reach your live data.",
           "rows": [
             [
-              "Nothing to deploy",
-              "No public endpoint to set up or take down."
+              "Address",
+              "The backend listens next to the device. It has no public address."
             ],
             [
-              "Simple sign-in",
-              "Tests sign in with a fixed code that only works on that machine."
+              "Sign-in",
+              "The code is 123456, or the one you pass with --code."
             ],
             [
-              "Your code, untouched",
-              "Farm works on a copy. Your project directory is never modified."
+              "Your project",
+              "Farm copies the sources and writes nothing to your directory."
             ]
           ]
         },
         {
-          "title": "Runs in your account, cleans up after itself",
-          "lead": "Start on your own machine at no cost. Turn on AWS when you need devices you don't have.",
+          "title": "What runs in your AWS account",
+          "lead": "NSHC_AWS_REMOTE=1 turns the AWS devices on, and AWS bills you for them. Without it the devices run on your machine.",
           "rows": [
             [
-              "No shared keys",
-              "Remote machines never receive your AWS credentials. They use links that expire in an hour."
+              "Credentials",
+              "The remote machines get none. They use four addresses that expire after an hour."
             ],
             [
-              "No leftovers",
-              "Machines are removed after every run, even when you cancel."
+              "Machines",
+              "They are deleted after the run, also when you cancel it."
             ],
             [
-              "Private",
-              "Files stay in a private bucket and expire after one day."
+              "Files",
+              "They are in a private bucket and expire after a day."
             ]
           ]
         },
         {
-          "title": "Results in minutes",
-          "lead": "Measured with a Todo app and three end-to-end tests. Times include starting the machine.",
+          "title": "How long a run takes",
+          "lead": "The Todo app with three end-to-end tests, measured on 2026-12-24. The time includes starting the machine.",
           "rows": [
             [
               "Linux",
@@ -5258,14 +5525,14 @@
         "Apps with Rust crates, and apps without a cloud.ts"
       ],
       "cta": {
-        "title": "Run your first farm",
-        "body": "Start on your own machine with nshc farm. Headless, web and terminal runs need no AWS account."
+        "title": "Start on your own machine",
+        "body": "nshc farm runs the tests headless. Web and terminal need no AWS account either."
       },
       "facts": [
         [
           "1",
           "command",
-          "For every device you name"
+          "Runs the tests on the devices you name"
         ],
         [
           "7",
@@ -5338,16 +5605,15 @@
     },
     "watch": {
       "name": "Watch",
-      "status": "New",
-      "line": "Checks from outside that your app is up, on your machine or around the clock from your own AWS account.",
+      "line": "Checks from outside that the app is up, from your machine or from AWS CloudWatch in your account.",
       "title": "Watch · Native Shell Cloud",
-      "description": "Check that a Native Shell app is up: from your machine with one command, or around the clock with CloudWatch in your own AWS account.",
-      "h1": "Know when your app is down",
-      "lead": "Watch looks at your app from outside: the backend answers and takes writes, strangers are refused, the page opens. Run it on your machine first, then leave it to CloudWatch in your own AWS account.",
+      "description": "Check that a Native Shell app is up, from your machine or on a schedule from CloudWatch in your own AWS account.",
+      "h1": "Uptime checks",
+      "lead": "Requests from outside, on demand or from AWS CloudWatch.",
       "sections": [
         {
-          "title": "Three checks, one command",
-          "lead": "Nothing to configure and no test to write. Watch sends requests without a session and stores nothing.",
+          "title": "What it checks",
+          "lead": "The requests carry no session and store nothing.",
           "rows": [
             [
               "Backend",
@@ -5364,26 +5630,26 @@
           ]
         },
         {
-          "title": "Around the clock, in your account",
-          "lead": "One command hands the same checks to AWS CloudWatch, whichever cloud your app runs on.",
+          "title": "Run it from AWS CloudWatch",
+          "lead": "nshc watch enable sets up the same checks in your AWS account. The app can be on any cloud.",
           "rows": [
             [
-              "Cost first",
-              "The region and the monthly cost are printed before anything is made. Nothing is made without your yes."
+              "Cost",
+              "nshc prints the region and the monthly cost, then asks before it makes anything."
             ],
             [
-              "Alerts",
-              "Two failures in a row set off an alarm, addressed to the first owner or to an address you choose."
+              "Alarm",
+              "Two failures in a row set it off. The mail goes to the first owner or to an address you choose."
             ],
             [
-              "Easy to remove",
-              "One command deletes all of it."
+              "Removal",
+              "nshc watch disable deletes all of it."
             ]
           ]
         },
         {
-          "title": "Every request, while you develop",
-          "lead": "On your machine, GrepDash shows the requests your backend answers next to the checks. No cloud account needed.",
+          "title": "See the requests in GrepDash",
+          "lead": "On your machine, GrepDash shows the requests your backend answered next to the checks.",
           "rows": [
             [
               "Requests",
@@ -5394,8 +5660,8 @@
               "One every 30 seconds while nshc dev --watch runs."
             ],
             [
-              "Private",
-              "Record ids, parameters, bodies and who asked are not recorded."
+              "Not recorded",
+              "Record ids, parameters, bodies and who sent the request."
             ]
           ]
         }
@@ -5407,8 +5673,8 @@
         "Proof that the alert mail arrives: the alarm was seen, the mail not yet"
       ],
       "cta": {
-        "title": "Check your first app",
-        "body": "Start your app with nshc dev, then run nshc watch. No cloud account needed."
+        "title": "Check an app on your machine",
+        "body": "Start it with nshc dev, then run nshc watch in another terminal."
       },
       "facts": [
         [
@@ -5422,9 +5688,9 @@
           "Between checks from CloudWatch, or any time from 1 minute to 1 hour"
         ],
         [
-          "0",
-          "lines",
-          "Of app code changed to be watched"
+          "2",
+          "failures",
+          "In a row set off the CloudWatch alarm"
         ]
       ],
       "board": {
@@ -5468,35 +5734,22 @@
     },
     "about": "More about {name}"
   },
-  "menu": {
-    "products": "Products",
-    "resources": "Resources",
-    "platform": "Platform",
-    "tools": "Tools",
-    "project": "Project",
-    "multicloud": "Multi-cloud deploy",
-    "cli": "nshc CLI",
-    "client": "Typed client",
-    "record": "Test record",
-    "build": "Build a backend",
-    "ecosystem": "Ecosystem"
-  },
   "hero": {
     "title": [
       "The cloud for",
       "Native Shell"
     ],
-    "lead": "Deploy the backend, test on real devices and watch it in production, all from one command line. Everything runs in your own cloud account."
+    "lead": "Deploy the backend, test on devices and check that the app is up, in your own cloud account."
   },
   "ecosystem": {
     "title": "Ecosystem · Native Shell Cloud",
     "description": "The apps, libraries and tools of the Native Shell Cloud organization: Petal, GrepDash, nsh-graph, nsh-o11y, nsh-otel, nsh-chaos and nsh-platform-rokid.",
     "name": "Ecosystem",
     "h1": "Apps, libraries and tools for Native Shell",
-    "lead": "Beside nshc, the Native Shell Cloud organization publishes two apps built with Native Shell, the libraries they are made of, and tools for testing an app and running it on one more device. Each has a repository of its own, and its own releases.",
+    "lead": "The Native Shell Cloud organization also publishes two apps built with Native Shell, the libraries behind them, a tool for testing apps and a platform for one more device. You can use each without nshc.",
     "home": {
       "title": "Apps, libraries and tools",
-      "lead": "What else the Native Shell Cloud organization publishes. Each is used without nshc.",
+      "lead": "Other projects of the Native Shell Cloud organization. You can use each without nshc.",
       "more": "See all"
     },
     "early": "Early",
@@ -5521,7 +5774,7 @@
       ],
       "tools": [
         "Tools",
-        "For testing an app before users find the fault, and for running it on a device Native Shell does not come with.",
+        "nsh-chaos tests an app under faults. nsh-platform-rokid runs apps on a device that Native Shell does not come with.",
         "nsh-chaos tests an app under faults by seed; nsh-platform-rokid runs apps on Rokid Glasses."
       ]
     },
@@ -5670,5 +5923,10 @@
         ]
       }
     }
+  },
+  "menu": {
+    "features": "Features",
+    "resources": "Resources",
+    "project": "Project"
   }
 }

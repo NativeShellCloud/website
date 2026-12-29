@@ -1,6 +1,6 @@
 # Native Shell Cloud website
 
-The home page, the product pages (`deploy/`, `farm/`, `watch/`), the ecosystem page (`ecosystem/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
+The home page, the feature pages (`deploy/`, `farm/`, `watch/`), the ecosystem page (`ecosystem/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
 It is served at <https://nativeshell.cloud>.
 
 ```sh
@@ -16,11 +16,11 @@ history up to then came with it. What the pages say about nshc is checked agains
 |---|---|
 | `build.mjs` | The page templates, the measured data and the code samples; writes `dist/` |
 | `docs.mjs` | What the docs show that is not prose: commands, code, output as printed, and the code columns of tables |
-| `copy/en.json`, `copy/zh-CN.json` | Every word on the page. Same keys in both, or the build fails |
+| `copy/en.json`, `copy/zh-CN.json` | Every word on the page. Same keys in both, or the build fails. It also fails for words no page shows, so delete them with the part that used them |
 | `ecosystem.mjs` | The organization's other projects: names, versions, install commands and links |
 | `services.json` | What `cloud.ts` declares and the service behind it on each cloud. Written by `nshc services --json > services.json` from the lists `nshc deploy` decides by. Write it again when nshc learns a service or a cloud |
 | `assets/site.css` | Tokens and styles |
-| `assets/hero.js` | The home page's pictures as one material, in WebGL: the mark in the hero, a picture for each product, the branches under the last words. Without it the page shows the flat mark, boxes and lines |
+| `assets/hero.js` | The home page's pictures as one material, in WebGL: the mark in the hero, a picture for each feature, the branches under the last words. Without it the page shows the flat mark, boxes and lines |
 | `assets/site.js` | Theme switch, copy button, the timeline's readout, the narrow screen's menu, the docs sidebar's marker. The page reads without it |
 | `cloud.ts`, `cloud.members.json` | The site as an nshc project; `cloud/history/` is the model history nshc writes |
 
@@ -28,8 +28,12 @@ history up to then came with it. What the pages say about nshc is checked agains
 
 ## The docs
 
-The docs are laid out like a cloud's own documentation: **one document for each service, and a service only in its own
-document**. `docs/` is the catalogue, the services by category. A document is a directory with a sidebar of its own:
+The sidebar lists every document on every page, in the order a backend goes through: start, build it, deploy and update
+it, test and watch it, and the reference. The document being read shows its pages there, and the page its sections on the
+right ("On this page"). `docs/` lists the same documents with a line on each. nsh.dev lists all pages of its docs in
+one sidebar, by task; ours are grouped by document, because each service here comes with the same set of pages.
+
+There is **one document for each service, and a service only in its own document**:
 
 | Page | What it holds |
 |---|---|
@@ -39,7 +43,7 @@ document**. `docs/` is the catalogue, the services by category. A document is a 
 | `reference/` | Everything of this service in one place: `cloud.ts`, client calls, HTTP routes, commands |
 | `limits/` | Sizes, and what it does not do |
 
-`CATEGORIES` and `GUIDES` in `docs.mjs` are the order, also of the sidebars. Something new about a service goes in that
+`CATEGORIES` and `GUIDES` in `docs.mjs` are the order of the sidebar, the index and the pager. Something new about a service goes in that
 service's document, and other documents link to it. Only what several services share is in `protocol/` (error codes,
 write states), `cloud-ts/` (the syntax), `client/` and `cli/` (the list of all commands). The table of every service on
 every cloud is `start/services/`.
@@ -47,12 +51,12 @@ every cloud is `start/services/`.
 The words are under `docs` in the two copy files; a page is a list of sections, and a section a list of blocks
 (`docBlock` in `build.mjs` names the kinds). A `code` or `ref` block points by key into `docs.mjs`, so a command, an
 output or a flag is written once for both languages. The build fails when the two languages differ in section ids,
-samples or tables, when a table's words and code rows differ in number, or when a link names a page or a section that
-does not exist. `guide/`, the deploy guide until 2026-12-25, leads to `docs/deploy/`.
+samples or tables, when a table's words and code rows differ in number, when a row and its headings do, or when a link
+names a page or a section that does not exist. `guide/`, the deploy guide until 2026-12-25, leads to `docs/deploy/`.
 
 - The features are called Auth, Data, Storage and Hosting. Do not borrow the words nsh.dev has for its UI parts
   (elements, primitives, base): these are not UI.
-- The product names come from `services.json`, never from the copy; `docs.products` only translates them. When nshc
+- The names of the features come from `services.json`, never from the copy; `docs.products` only translates them. When nshc
   learns a new service, the build fails until `FEATURES` in `docs.mjs` names a page about it.
 - The row "Run for real" and the list "What was run for real" say what ran on a real account. Take it from `docs/verification.md`.
 
@@ -89,16 +93,30 @@ read as one family:
   (end of `assets/site.css`), so it looks the same without WebGL.
 - Beside a longer list, the code stays in view (sticky) on a wide, tall window.
 - Small text uses `--faint`, which keeps 4.5:1 on every ground. Do not lighten it.
-- In the words of the home page and the product pages, a flag is set as code by `say()` in `build.mjs`.
-- **Show the real thing.** The hero is the record of a real migration: one cell for each write sent during the
+- In the words of the home page and the feature pages, a flag is set as code by `say()` in `build.mjs`.
+- **Show the real thing.** The Deploy page has the record of a real migration: one cell for each write sent during the
   Cloudflare to AWS run of 2026-12-22, coloured by the answer it got. The data is `PROBE` in `build.mjs`, taken from
   that run's log. Replace it only with another measured run.
 - **Specifics over adjectives.** Every claim is in `docs/verification.md`. Change that file first, then the copy.
   The "Not yet" list is part of the page; keep it honest.
-- The mark is NSH's arch and bead, doubled: two arches for two clouds, the bead under the second.
+- The mark is a cloud with a command prompt in it.
+
+## The navigation
+
+Three entries open a panel as wide as the page (`drop()` in `build.mjs`): Features, Resources, Ecosystem. Features uses
+the categories of the docs (`MENU`), so the menu and the sidebar sort things the same way. A docs page has only "Docs"
+beside the logo, as its sidebar is the navigation.
+
+Deploy, Farm and Watch are called features. They are commands of `nshc` that work in the visitor's own account, so do not
+call them products, and do not call any of this a platform: that name is kept for a hosted service that does not exist yet.
+The code still says `PRODUCTS` for the three that have a page. Such a page opens with a heading of a few words and one
+line under it.
 
 ## Writing
 
+- Say what a thing does, with its number, command or file. No slogans, no "easy", "simple" or "free", no "new" tags, and
+  no "not X, but Y". A heading names what the section shows.
+- Say once per page that something needs no cloud account or is a proof of concept.
 - English and Chinese are written together. Numbers, commands and code stay in `build.mjs`.
 - "Native Shell Cloud" is the product; `nshc` is the command, in code only.
 - Chinese headings do not end with "。".
@@ -117,15 +135,14 @@ the path of a request asks it which cloud answers, and the security section send
 
 ## The hero
 
-The hero is for the platform, not for one product: Deploy, Farm and Watch each have a page, and more products may come.
-Its words say what the platform is for, and its picture is the mark, which no new product changes. A new product goes
-into the sections under it.
+The hero is for the whole project, not for one feature. Its words say what nshc does, and its picture is the mark, which
+no new feature changes. A new feature goes into the sections under it.
 
 `assets/hero.js` draws the mark as liquid glass: the same shape as `LOGO`, the dot field bent through it, a few drops that
 leave it and come back, and a cursor that blinks. When `LOGO` changes, change `sdBody()` and `sdPrompt()` with it.
 
-The other pictures use the same pieces (`KIT`): one for each product, and the branches at the end of the page. Each
-product has a picture of its own kind, which says how that product works:
+The other pictures use the same pieces (`KIT`): one for each feature, and the branches at the end of the page. Each
+feature has a picture of its own kind, which says how it works:
 
 - **Deploy**, `PATH`: from the app through the fixed entry to a cloud. A solid cloud is a target nshc deploys to today;
   Container is the `docker` target. The page asks its own `/api/health` which cloud answered and marks that one.
@@ -139,14 +156,14 @@ plain version stays in the page for browsers without WebGL.
 
 The mark is a cloud with a command prompt in it (`LOGO` in `build.mjs`, `assets/favicon.svg`).
 
-## The home page and the product pages
+## The home page and the feature pages
 
-The home page belongs to no product. Under the cards it has one section a product (`homeProduct()` in `build.mjs`), named
-after it: the thing itself, three numbers, and a link to its page. Detail goes on the product's page: the commands, `cloud.ts`, the table of clouds, the migration and the security
-checks are on Deploy (`deployBands()`). Every product page ends with what was run for real and what was not (`done` and
-`open` of the product in `copy/`).
+The home page belongs to no feature. Under the cards it has one section a feature (`homeProduct()` in `build.mjs`), named
+after it: the thing itself, three numbers, and a link to its page. Detail goes on the feature's page: the commands, `cloud.ts`, the table of clouds, the migration and the security
+checks are on Deploy (`deployBands()`). Every feature page ends with what was run for real and what was not (`done` and
+`open` of the feature in `copy/`).
 
-A new product is a key in `PRODUCTS`, its words in both languages, and one more `homeProduct()`.
+A new feature with a page is a key in `PRODUCTS`, its words in both languages, and one more `homeProduct()`.
 
 A migration that fails before the switch is rolled back by nshc; after the new end has taken a write, nothing is. Say
 "automatic rollback" only for the first.
@@ -155,7 +172,7 @@ A migration that fails before the switch is rolled back by nshc; after the new e
 
 `ecosystem/` lists what the NativeShellCloud organization publishes beside nshc, a band a group: apps (Petal, GrepDash),
 libraries (nsh-graph, nsh-o11y, nsh-otel) and tools (nsh-chaos, nsh-platform-rokid). The home page has a card a group,
-and the navigation a panel that links to each project by its key.
+and a project's id on the page is its key, so `ecosystem/#petal` leads to it.
 
 - A new project is an entry in `GROUPS` in `ecosystem.mjs` and its words under `ecosystem.projects` in both languages;
   the build fails when the two differ.

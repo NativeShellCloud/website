@@ -2,34 +2,36 @@
 // code columns of reference tables. The same in every language; the words
 // around them are in copy/<lang>.json under "docs".
 //
-// The commands were run on local stand-ins on 2026-12-24 and 25, the ones with
+// The commands were run on local stand-ins between 2026-12-24 and 30, the ones with
 // a _REMOTE switch on real accounts (docs/verification.md), and every output is as printed, shortened only where "..." says so. When nshc
-// changes, run them again and paste what comes back.
+// changes, run them again and paste what comes back. The account check (cli.setupOut) ran against a stand-in for the aws command.
 
-// One document a service, the way a cloud's own documentation is laid out: the
-// index lists the services by category, and each has a document with a sidebar
-// of its own. What belongs to one service is written in its document only.
+// One document a service. The sidebar lists every document, in the order a backend
+// goes through: a first run, building it, putting it online and keeping it up to
+// date, testing it, and what is looked up. The document being read shows its pages.
+// What belongs to one service is written in its document only.
 // A page is '<document>' for the first ("What is ...?") or '<document>/<page>'.
 export const CATEGORIES = [
   ['begin', ['start']],
-  ['backend', ['auth', 'data', 'storage', 'hosting', 'protocol']],
-  ['operate', ['deploy', 'migration']],
-  ['quality', ['farm', 'watch']],
-  ['tools', ['cloud-ts', 'client', 'cli']],
+  ['build', ['cloud-ts', 'auth', 'data', 'storage', 'hosting', 'client']],
+  ['ship', ['deploy', 'package', 'migration']],
+  ['check', ['farm', 'watch']],
+  ['lookup', ['protocol', 'cli']],
 ];
 export const GUIDES = {
   start: ['services'],
+  'cloud-ts': ['targets'],
   auth: ['start', 'members', 'reference', 'limits'],
   data: ['start', 'databases', 'changes', 'reference', 'limits'],
   storage: ['start', 'reference', 'limits'],
   hosting: ['start', 'reference', 'limits'],
-  protocol: ['start', 'browsers', 'conformance', 'reference'],
+  client: ['errors'],
   deploy: ['start', 'cloudflare', 'aws', 'docker', 'previews', 'reference', 'limits'],
+  package: ['start', 'push', 'reference', 'limits'],
   migration: ['start', 'entry', 'failure', 'after', 'reference', 'limits'],
   farm: ['start', 'aws', 'reference', 'limits'],
   watch: ['start', 'cloudwatch', 'grepdash', 'reference', 'limits'],
-  'cloud-ts': ['targets'],
-  client: ['errors'],
+  protocol: ['start', 'browsers', 'conformance', 'reference'],
   cli: ['local', 'files'],
 };
 export const pagesOf = (guide) => [guide, ...GUIDES[guide].map((p) => `${guide}/${p}`)];
@@ -116,7 +118,7 @@ nshc serve: Worker of cf-01 (cf) on http://127.0.0.1:8787/api/`],
 API=http://127.0.0.1:8787/api
 
 curl -s $API/health
-# {"ok":true,"write_state":"open"}
+# {"ok":true,"write_state":"open","mail":{"state":"ok"}}
 
 curl -s -X POST $API/auth/start \\
   -H 'content-type: application/json' -d '{"email":"you@example.com"}'
@@ -136,9 +138,9 @@ curl -s $API/auth/me -H "authorization: Bearer $TOKEN"
 
 curl -s $API/todos -H "authorization: Bearer $TOKEN"`, true],
 
-  'start.writeOut': ['Output', 'plain', `{"id":"35b52c79-3f47-4c5c-b00c-b79806787607","title":"Read the docs","done":false,"request_id":"first-write-1","created_at":1798043552967,"updated_at":1798043552967}
+  'start.writeOut': ['Output', 'plain', `{"id":"ed6f0e7c-5b3c-4ee8-beb0-40276a156b9a","title":"Read the docs","done":false,"request_id":"first-write-1","created_at":1798561690283,"updated_at":1798561690283}
 
-{"items":[{"id":"35b52c79-3f47-4c5c-b00c-b79806787607","title":"Read the docs","done":false,"request_id":"first-write-1","created_at":1798043552967,"updated_at":1798043552967}]}`],
+{"items":[{"id":"ed6f0e7c-5b3c-4ee8-beb0-40276a156b9a","title":"Read the docs","done":false,"request_id":"first-write-1","created_at":1798561690283,"updated_at":1798561690283}],"next":null}`],
 
   'start.conformance': ['Terminal', 'sh', `nshc conformance http://127.0.0.1:8787 --email you@example.com --code 123456 --write`, true],
 
@@ -149,10 +151,10 @@ curl -s $API/todos -H "authorization: Bearer $TOKEN"`, true],
 ✓ signout answers 200 {ok}
 ✓ the token is dead after signout
 
-32 passed, 0 failed, 0 not run`],
+39 passed, 0 failed, 0 not run`],
 
   'start.next': ['Terminal', 'sh', `nshc migrate --to aws --dry-run     # the plan; creates nothing
-nshc migrate --to aws               # to PostgreSQL in a local container
+nshc migrate --to aws               # to DynamoDB in a local container
 nshc status
 nshc serve                          # the same API, now from the other entry`, true],
 
@@ -183,6 +185,14 @@ export default app({
   auth: auth.emailOTP(),
   todos: collection({ title: field.string().min(1).max(200) }).owner()
 })`],
+
+  'auth.open': ['cloud.ts', 'ts', `auth: auth.emailOTP({ signup: 'open' })`],
+
+  'auth.openOut': ['nshc check', 'plain', `✓ cloud.ts compiled · model eab173c46c89 · 1 collection(s)
+✗ aws/dynamodb: missing auth.signup (auth.emailOTP({ signup: 'open' })) — adapter has not passed the contract test
+✗ docker: missing auth.signup (auth.emailOTP({ signup: 'open' })) — adapter has not passed the contract test
+✓ cf: all required capabilities available
+migration blocked; nothing was written`],
 
   'auth.members': ['Terminal', 'sh', `nshc members add b@example.com
 nshc deploy                      # the list takes effect with a deploy`, true],
@@ -287,8 +297,8 @@ error: cloud.ts:2:45: collection name "session" is reserved: /api/session is a b
   'cloud.check': ['Terminal', 'sh', `nshc check
 nshc check --targets aws,docker`, true],
 
-  'cloud.checkOut': ['Output', 'plain', `✓ cloud.ts compiled · model 3d9a234d5fc5 · 3 collection(s)
-✗ cf: missing data.owner.database (audit_notes.owner({ enforce: 'database' }) at cloud.ts:21:3) — D1 has no row-level security; isolation on CF is enforced by the generated Worker only
+  'cloud.checkOut': ['Output', 'plain', `✓ cloud.ts compiled · model 72f7bd775006 · 2 collection(s)
+✗ cf: missing data.owner.database (audit_notes.owner({ enforce: 'database' }) at cloud.ts:6:3) — D1 has no row-level security; isolation on CF is enforced by the generated Worker only
 ✓ aws/postgres: all required capabilities available
 ✓ docker: all required capabilities available
 migration blocked; nothing was written`],
@@ -366,6 +376,7 @@ const user = await auth.currentUser()`],
 
 export interface User { email: string }
 export interface ListOptions { after?: string; limit?: number }
+export interface ListPage<T> { items: T[]; next: string | null }
 export interface SessionStorage {
   getItem(key: string): Promise<string | null> | string | null
   setItem(key: string, value: string): Promise<void> | void
@@ -398,6 +409,7 @@ export type TodosUpdate = Partial<TodosCreate>
 export const db: {
   todos: {
     list(opts?: ListOptions): Promise<Todos[]>
+    page(opts?: ListOptions): Promise<ListPage<Todos>>
     create(v: TodosCreate): Promise<Todos>
     update(id: string, v: TodosUpdate): Promise<Todos>
     delete(id: string): Promise<void>
@@ -474,7 +486,10 @@ Next: nshc dev      (run it on this machine)
 ✓ generated/cloud.ts
 ✓ generated/model.json
 ✓ generated/nsh-cloud.d.ts`],
-  'cli.deploy': ['Synopsis', 'sh', `nshc deploy [--target cf|aws|docker] [--preview [<label>]] [--yes] [--entry <origin>] [--members-file <path>]`],
+  'cli.deploy': ['Synopsis', 'sh', `nshc deploy [--target cf|aws|aws/dynamodb|aws/postgres|docker] [--preview [<label>]] [--yes]
+            [--entry <origin>] [--members-file <path>]
+nshc deploy --package-origin <origin>
+nshc deploy --package <build>`],
   'cli.previewOut': ['Output', 'plain', `$ nshc deploy --preview pr-12 --yes
 LOCAL SIMULATION — no cloud account is used
 Target       cf-02  D1 (local SQLite stand-in)  · new preview pr-12
@@ -520,15 +535,17 @@ Invite       b@example.com
 ✓ Members synced from cloud.members.json`],
   'cli.setup': ['Synopsis', 'sh', `nshc setup [cf|aws|docker] [--policy] [--json]`],
   'cli.setupOut': ['Output', 'plain', `$ nshc setup aws
-aws  arn:aws:iam::000000000000:user/deployer · ap-east-1
+aws/dynamodb  arn:aws:iam::000000000000:user/deployer · ap-east-1
+  · NSHC_AWS_REMOTE            not set: aws targets are local stand-ins. The account is checked below all the same
   ✓ Credentials                account 000000000000, region ap-east-1
-  ✓ Default VPC                vpc-0a1b2c3d
-  ✓ RDS database               3 of 3 actions allowed
-  ✓ EC2 security group         5 of 5 actions allowed
+  ✓ DynamoDB table             11 of 11 actions allowed
   ✓ Lambda function            9 of 9 actions allowed
   ✗ IAM role of the function   not allowed: iam:CreateRole, iam:PassRole
   ✓ CloudWatch log group       1 of 1 actions allowed
+  ✓ S3 bucket                  5 of 5 actions allowed
+  ✓ S3 objects                 3 of 3 actions allowed
   · Sign-in mail               NSHC_MAIL_FROM is not set: the entry cannot mail sign-in codes
+...
 error: 1 thing(s) missing; nothing was created or changed`],
   'cli.status': ['Synopsis', 'sh', `nshc status`],
   'cli.statusOut': ['Output', 'plain', `Write end   aws-02
@@ -557,7 +574,8 @@ Delete cf-01? This cannot be undone. [y/N] y
 nshc api --as <email> [--target <name>] [--json] <collection> list
 nshc api --as <email> [--request-id <id>] <collection> add key=value ...
 nshc api --as <email> <collection> set <id> key=value ...
-nshc api --as <email> <collection> rm <id>`],
+nshc api --as <email> <collection> rm <id>
+nshc api --as <email> <storage> list | add <file> | get <id> [<path>] | rm <id>`],
   'cli.apiOut': ['Output', 'plain', `$ nshc api --as you@example.com signin
 ✓ you@example.com signed in on cf-01
 $ nshc api --as you@example.com todos add title="Write the docs"
@@ -573,6 +591,8 @@ nshc -C <project> conformance <origin> --token <token> [--collection <name>] [--
   'cli.files': ['Project', 'plain', `cloud.ts                 you write it
 cloud.members.json       you write it, or nshc members does
 .nsh_version             optional: pins the nsh version nshc farm installs on remote hosts
+cloud.package.json       the address of the package registry; commit it
+updates.ts               written with it: what the app calls for updates; commit it
 cloud/history/           one file per model that was generated; commit it
 generated/               rewritten by nshc gen and nshc deploy; not committed
 .nshc/state.json         targets, the write end, migrations, the endpoint; not committed
@@ -586,12 +606,12 @@ content-type: application/json
 
 {"error":"moved","location":"https://todo.example.com"}`],
   'protocol.record': ['A record', 'plain', `{
-  "id": "35b52c79-3f47-4c5c-b00c-b79806787607",
+  "id": "ed6f0e7c-5b3c-4ee8-beb0-40276a156b9a",
   "title": "Read the docs",
   "done": true,
   "request_id": "first-write-1",
-  "created_at": 1798043552967,
-  "updated_at": 1798043552987
+  "created_at": 1798561690283,
+  "updated_at": 1798562064659
 }`],
   'protocol.session': ['Terminal', 'sh', `API=http://127.0.0.1:8787/api
 AUTH="authorization: Bearer $TOKEN"
@@ -617,7 +637,7 @@ curl -s -X POST $API/todos -H "$AUTH" -H "$JSON" \\
 # 400  {"error":"invalid","detail":"title: length 0 outside [1, 200] code points"}
 
 curl -s "$API/todos?limit=1" -H "$AUTH"
-# 200  {"items":[ ... ]}
+# 200  {"items":[ ... ],"next":null}
 
 curl -s -X DELETE $API/todos/$ID -H "$AUTH"
 # 200  {"ok":true}
@@ -654,10 +674,11 @@ Sessions     not copied · members sign in again (--keep-sessions copies them)
 Active       aws-01    http://127.0.0.1:8787/t/aws-01/
 Old end      cf-01 closed · every request answers 409 moved → http://127.0.0.1:8787/t/aws-01/
 Retain       cf-01 kept read-only; migration credentials revoked (simulated)`],
-  'migrate.blocked': ['nshc migrate --to aws --dry-run', 'plain', `Source       cf-01     D1 (local SQLite stand-in)
-Target       aws-01    PostgreSQL (local postgres:16 stand-in)
-Source code  unchanged  sha256:24a087fc5c8d
-Identities   1 active member(s) · same mailbox signs in on aws
+  'migrate.blocked': ['nshc migrate --to aws --dry-run', 'plain', `LOCAL SIMULATION — no cloud account is used
+Source       cf-01     D1 (local SQLite stand-in)
+Target       aws-01    DynamoDB (local stand-in)
+Source code  unchanged  sha256:8058a6dd6b1b
+Identities   1 active member(s) · same mailbox signs in on aws/dynamodb
 Data         1 records · 1 users · ~1 KB
 ✗ cloud.members.json is out of sync with members on cf-01; run \`nshc deploy --target cf\` first
 Writes       cf-01 stays writable
@@ -691,6 +712,26 @@ NSHC_CF_REMOTE=1 NSHC_MAIL_FROM=login@example.com nshc deploy --target cf`, true
 export NSHC_SMTP_URL=smtp://user:...@mail.example.com:587
 
 NSHC_MAIL_FROM=login@example.com nshc deploy --target docker`, true],
+
+  // ---- package: docs/packages.md, run on 2026-12-30 ----
+  'package.loop': ['Terminal', 'sh', `nshc deploy --package-origin https://updates.example.com   # once: make the registry
+nshc package push dist                                     # put a package in, for nobody yet
+nshc package list
+nshc deploy --package 13                                   # deploy the backend, then give build 13 to installed apps`, true],
+  'package.keys': ['Terminal', 'sh', `nsh keygen keys/root && nsh keygen keys/release && nsh keygen keys/update
+nsh certify --root keys/root.secret --key keys/release.pub --apps 'com.example.*' -o keys/release.cert`, true],
+  'package.manifest': ['nsh.json', 'plain', `"updater": {
+  "publicKey": "<keys/update.pub>",
+  "packages": { "roots": ["<keys/root.pub>"], "source": "runtime" }
+}`],
+  'package.origin': ['Terminal', 'sh', `NSHC_CF_REMOTE=1 nshc deploy --package-origin https://updates.example.com`, true],
+  'package.push': ['Terminal', 'sh', `# raise "build" in nsh.json first, here to 13
+nsh publish --key keys/release.secret --cert keys/release.cert -o dist/app-13.nshpkg
+nsh update-manifest --package dist/app-13.nshpkg --notes CHANGES.md --key keys/update.secret -o dist
+NSHC_CF_REMOTE=1 nshc package push dist`, true],
+  'package.release': ['Terminal', 'sh', `NSHC_CF_REMOTE=1 nshc deploy --package 13`, true],
+  'package.stop': ['Terminal', 'sh', `NSHC_CF_REMOTE=1 nshc deploy --package 12    # build 13 is bad: stop giving it out`, true],
+  'package.address': ['Address', 'plain', `/v1/<app id>/<build>/<runtime>/<group>/latest.json`],
 
   // ---- farm ----
   'farm.test': ['App.test.tsx', 'ts', FARM_TEST],
@@ -730,7 +771,7 @@ export const REF = {
   ],
   'cloud.string': [['field.string()'], ['.max(n)'], ['.min(n)'], ['.trim()']],
   'cloud.caps': [
-    ['auth.email_otp', 'auth.emailOTP()'], ['data.owner.app', '.owner()'], ['data.owner.database', ".owner({ enforce: 'database' })"],
+    ['auth.email_otp', 'auth.emailOTP()'], ['auth.signup', "auth.emailOTP({ signup: 'open' })"], ['data.owner.app', '.owner()'], ['data.owner.database', ".owner({ enforce: 'database' })"],
     ['field.string', 'field.string()'], ['field.boolean', 'field.boolean()'], ['storage.files', 'storage()'], ['hosting.static', 'site.static()'],
   ],
   // build a backend
@@ -757,13 +798,15 @@ export const REF = {
   'cli.dev': [['--addr <host:port>'], ['--code <6 digits>'], ['--target cf|aws'], ['--members-file <path>'], ['--watch'], ['--greptime <url>|off']],
   'cli.check': [['--targets <kinds>']],
   'cli.gen': [['--endpoint <origin>'], ['--endpoint ""']],
-  'cli.deploy': [['--target cf|aws|docker'], ['--preview [<label>]'], ['--yes'], ['--entry <origin>'], ['--members-file <path>']],
+  'cli.deploy': [['--target <kind>'], ['--preview [<label>]'], ['--yes'], ['--entry <origin>'], ['--members-file <path>'], ['--package-origin <origin>'], ['--package <build>']],
+  'cli.package': [['nshc deploy --package-origin <origin>'], ['nshc package push <dist> [--dry-run]'], ['nshc package list'], ['nshc deploy --package <build>']],
+  'package.address': [['<app id>'], ['<build>'], ['<runtime>'], ['<group>']],
   'cli.members': [['list'], ['add <email>'], ['remove <email>'], ['--role member|owner']],
   'cli.migrate': [
     ['--to cf|aws|docker'], ['--dry-run'], ['--keep-sessions'], ['--entry-cmd <cmd>'], ['--entry-check <origin>'], ['--switch-cmd <cmd>'],
-    ['--entry <origin>'], ['--abort'], ['--yes'], ['--members-file <path>'], ['--simulate-drop'], ['--link'],
+    ['--entry <origin>'], ['--abort'], ['--yes'], ['--members-file <path>'], ['--simulate-drop'],
   ],
-  'cli.setup': [['cf', 'aws', 'docker'], ['--policy'], ['--json']],
+  'cli.setup': [['cf|aws|docker'], ['--policy'], ['--json']],
   'cli.destroy': [['<target>'], ['--write-end'], ['--yes']],
   'cli.api': [['--as <email>'], ['--target <name>'], ['--json'], ['--request-id <id>'], ['key=value']],
   'cli.entryRole': [['--target <name>']],
