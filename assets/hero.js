@@ -583,13 +583,15 @@ function scene(host, frag, homes, order, set) {
 
   host.prepend(canvas);
 
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let still = reduced.matches;
   const ptr = [0, 0, 0];
-  let dpr = 1, seen = false, queued = 0;
+  let dpr = 1, seen = false, queued = 0, lost = false;
   const t0 = performance.now();
 
   const draw = () => {
     queued = 0;
+    if (lost || !canvas.width || !canvas.height) return;
     const o = canvas.getBoundingClientRect();
     gl.viewport(0, 0, canvas.width, canvas.height);
     put('uRes', canvas.width, canvas.height);
@@ -603,9 +605,9 @@ function scene(host, frag, homes, order, set) {
       return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!still && seen) ask();
+    if (!still && seen && !document.hidden) ask();
   };
-  const ask = () => { if (!queued) queued = requestAnimationFrame(draw); };
+  const ask = () => { if (!queued && !lost && !document.hidden) queued = requestAnimationFrame(draw); };
   const size = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -617,6 +619,9 @@ function scene(host, frag, homes, order, set) {
   new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (seen) ask(); }).observe(canvas);
   new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   if (homes) new MutationObserver(ask).observe(homes, { attributes: true, attributeFilter: ['data-home'] });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && seen) ask(); });
+  reduced.addEventListener('change', () => { still = reduced.matches; if (seen) ask(); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; canvas.remove(); host.dataset.glLost = '1'; });
   host.addEventListener('pointermove', (ev) => {
     const r = canvas.getBoundingClientRect();
     ptr[0] = ev.clientX - r.left; ptr[1] = ev.clientY - r.top; ptr[2] = 1;
@@ -627,20 +632,43 @@ function scene(host, frag, homes, order, set) {
 }
 
 // Each picture takes the place of the plain one only once it can be drawn.
-function picture(el, name, ...rest) {
-  try { if (el && scene(...rest)) el.classList.add(name); } catch {}
+// Below-the-fold scenes wait until they approach the viewport so initial paint
+// compiles only the hero shader.
+function picture(el, name, eager, ...rest) {
+  if (!el) return;
+  const start = () => {
+    try {
+      if (scene(...rest)) {
+        el.classList.add(name);
+        const host = rest[0];
+        new MutationObserver(() => {
+          if (host?.dataset.glLost) el.classList.remove(name);
+        }).observe(host, { attributes: true, attributeFilter: ['data-gl-lost'] });
+      }
+    } catch {}
+  };
+  if (eager || !('IntersectionObserver' in window)) {
+    start();
+    return;
+  }
+  const io = new IntersectionObserver(([en]) => {
+    if (!en.isIntersecting) return;
+    io.disconnect();
+    start();
+  }, { rootMargin: '300px 0px' });
+  io.observe(el);
 }
 const box = (put, { x, y, w, h }, seed) => { put('uBox', x, y, w, h); put('uSeed', seed); };
 
 const logo = document.querySelector('[data-mark]');
-picture(logo, 'mark--gl', logo?.closest('.hero'), HERO, null, [], (put, at) => box(put, at(logo), 2));
+picture(logo, 'mark--gl', true, logo?.closest('.hero'), HERO, null, [], (put, at) => box(put, at(logo), 2));
 
 const path = document.querySelector('[data-path]');
 if (path) {
   const [app, entry] = path.querySelectorAll(':scope > .path__node');
   const fork = path.querySelector('.path__link--fork');
   const names = [...path.querySelectorAll('.path__ends b')];
-  picture(path, 'path--gl', path, PATH, path, ['cf', 'aws', 'docker'], (put, at) => {
+  picture(path, 'path--gl', false, path, PATH, path, ['cf', 'aws', 'docker'], (put, at) => {
     const a = at(app), e = at(entry), f = at(fork), c = names.map(at);
     const s = c[0].w / 124, down = e.y >= a.y + a.h;
     const mid = (r) => [(r.x + r.w / 2) / s, (r.y + r.h / 2) / s];
@@ -659,7 +687,7 @@ const matrix = document.querySelector('[data-matrix]');
 if (matrix) {
   const key = (d, t) => matrix.querySelector(`[data-key="${d}.${t}"]`);
   const [first, right, below] = [key(0, 0), key(1, 0), key(0, 1)];
-  picture(matrix, 'matrix--gl', matrix, MATRIX, null, [], (put, at) => {
+  picture(matrix, 'matrix--gl', false, matrix, MATRIX, null, [], (put, at) => {
     const a = at(first), d = at(right), t = at(below), s = a.h / 62, turned = t.x > a.x + 1;
     put('uS', s);
     put('uSeed', 5);
@@ -672,7 +700,7 @@ if (matrix) {
 const scope = document.querySelector('[data-scope]');
 if (scope) {
   const screen = scope.querySelector('.scope__screen'), gauges = [...scope.querySelectorAll('b')];
-  picture(scope, 'scope--gl', scope, SCOPE, null, [], (put, at) => {
+  picture(scope, 'scope--gl', false, scope, SCOPE, null, [], (put, at) => {
     const a = at(screen), s = Math.min(1.15, a.h / 250);
     put('uS', s);
     put('uSeed', 11);
@@ -683,4 +711,4 @@ if (scope) {
 
 // This seed has dots on both sides of the trunk; most have them on one.
 const ground = document.querySelector('[data-ground]');
-picture(ground, 'ground--gl', ground, GROUND, null, [], (put, at) => box(put, at(ground.querySelector('.closing__tree')), 39));
+picture(ground, 'ground--gl', false, ground, GROUND, null, [], (put, at) => box(put, at(ground.querySelector('.closing__tree')), 39));
