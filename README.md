@@ -170,12 +170,17 @@ A migration that fails before the switch is rolled back by nshc; after the new e
 
 ## The ecosystem page
 
-`ecosystem/` is one page of cards for what the NativeShellCloud organization publishes beside nshc: apps (Petal, GrepDash),
-libraries (nsh-graph, nsh-o11y, nsh-otel) and tools (nsh-chaos, nsh-platform-rokid). A card says what the project is in two
-or three sentences and leads to the project's own page and to its repository. The home page has a card a group. A
-project's id on the page is its key, so `ecosystem/#petal` leads to it.
+`ecosystem/` is a map of the NativeShellCloud organization, after the CNCF landscape, in three areas:
 
-- A new project is an entry in `GROUPS` in `ecosystem.mjs` and its words under `ecosystem.projects` in both languages;
+- **Cloud for NSH**: nshc, with its parts.
+- **NSH for Cloud**: what is built with NSH for cloud work. The apps Petal and GrepDash, the libraries nsh-graph and nsh-o11y.
+- **Tools for NSH apps**: nsh-otel, nsh-chaos and nsh-platform-rokid, which help to develop any NSH app.
+
+A tile has the project's own icon, or two letters when it has none: do not draw a logo for a project. It opens a card (an
+HTML popover, no script) with two or three sentences, the project's own page and its repository. The home page has a card
+for each area but nshc's. A project's id on the page is its key, so `ecosystem/#petal` leads to it.
+
+- A new project is an entry in `AREAS` in `ecosystem.mjs` and its words under `ecosystem.projects` in both languages;
   the build fails when the two differ.
 - The version is the project's latest release. Change it when the project releases; a project without a release has
   no version, or `early` / `community`.

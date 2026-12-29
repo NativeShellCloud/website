@@ -5,7 +5,7 @@
 // commands and code stay in this file, the same in every language.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { GROUPS, ORG, PROJECTS } from './ecosystem.mjs';
+import { AREAS, CATEGORIES_OF, ORG, PROJECTS } from './ecosystem.mjs';
 import { CATEGORIES, CODE as DOC_CODE, FARM_OUT, FARM_TEST, FEATURES, PAGES as DOC_PAGES, REF as DOC_REF, pagesOf } from './docs.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -721,52 +721,68 @@ const homeFarm = (c) => homeProduct(c, 'farm', false, matrixFigure(c));
 const homeWatch = (c) => homeProduct(c, 'watch', true, scopeFigure(c));
 
 // ---- the ecosystem: ecosystem/ ---------------------------------------------
-// The organization's other projects (ecosystem.mjs) on one page: a group a row of
-// cards, a card what the project is and the way to its own page. The words are
-// c.ecosystem; a project's id is its key.
+// The organization's projects (ecosystem.mjs) as a map: an area a box, a category a
+// row of tiles. A tile opens a card (a popover, no script) with what the project is and
+// the way to its own page. The words are c.ecosystem; a project's id is its key.
 const ecoTag = (c, version) => (!version ? '' : `<span class="tag">${esc(/^\d/.test(version) ? version : c.ecosystem[version])}</span>`);
 
 function ecosystem(c, lang) {
   const e = c.ecosystem;
   const up = lang === 'zh-CN' ? '../../' : '../';
-  const link = (href, label) => `<a href="${href}" rel="noopener">${esc(label)}${OUT}</a>`;
-  const project = ([key, name, version, icon, page, repo]) => `
-        <article class="project" id="${key}">
-          <h3>${icon ? `<img src="${up}assets/${icon}" width="32" height="32" alt="">` : ''}<span>${esc(name)}</span>${ecoTag(c, version)}</h3>
-          <p>${esc(e.projects[key])}</p>
-          <p class="project__links">${page ? link(page, e.visit.replace('{name}', name)) : ''}${link(`${ORG}/${repo}`, 'GitHub')}</p>
-        </article>`;
+  const mark = (icon) => (icon.includes('.') ? `<img src="${up}assets/${icon}" width="44" height="44" alt="">` : `<i class="tile__letters" aria-hidden="true">${esc(icon)}</i>`);
+  const link = (href, label) => (/^https:/.test(href) ? `<a href="${href}" rel="noopener">${esc(label)}${OUT}</a>` : `<a href="../${href}">${esc(label)} →</a>`);
+  const project = ([key, name, version, icon, page, repo]) => {
+    const [short, about] = e.projects[key];
+    return `
+            <li id="${key}">
+              <button class="tile" type="button" popovertarget="about-${key}">${mark(icon)}<b>${esc(name)}</b><span>${esc(short)}</span></button>
+              <div class="about" id="about-${key}" popover role="dialog" aria-label="${esc(name)}">
+                <p class="about__name">${mark(icon)}<b>${esc(name)}</b>${ecoTag(c, version)}</p>
+                <p>${esc(about)}</p>
+                <p class="about__links">${page ? link(page, e.visit.replace('{name}', name)) : ''}${link(`${ORG}/${repo}`, 'GitHub')}</p>
+              </div>
+            </li>`;
+  };
+  // nshc is one project with many parts: they lead to their own pages of this site.
+  const parts = `
+          <div class="map__parts">${MENU.map(([key, list]) => `
+            <div><h3>${esc(c.docs.categories[key])}</h3><p>${list.map((g) => `<a href="../${PRODUCTS.includes(g) ? g : `docs/${g}`}/">${esc(PRODUCTS.includes(g) ? c.products[g].name : c.docs.guides[g][0])}</a>`).join('')}</p></div>`).join('')}
+          </div>`;
   const main = `
   <section class="hero hero--page">
     <div class="band__inner">
-      <p class="product__kicker"><b>${esc(e.name)}</b></p>
       <h1>${esc(e.h1)}</h1>
       <p class="hero__lead">${esc(e.lead)}</p>
     </div>
   </section>
   <section class="band">
-    <div class="band__inner">${GROUPS.map(([g, list]) => `
-      <div class="projects" id="${g}">
-        <h2>${esc(e.groups[g][0])}</h2>
-        <div class="projects__cards">${list.map(project).join('')}
+    <div class="band__inner map">${AREAS.map(([a, list]) => `
+      <section class="map__area map__area--${a}" id="${a}">
+        <header><h2>${esc(e.areas[a][0])}</h2><p>${esc(e.areas[a][1])}</p></header>
+        <div class="map__body">${list.map(([k, projects]) => `
+          <div class="map__category">
+            <h3>${esc(e.categories[k])}</h3>
+            <ul>${projects.map(project).join('')}
+            </ul>
+          </div>`).join('')}${a === 'cloud-for-nsh' ? parts : ''}
         </div>
-      </div>`).join('')}
+      </section>`).join('')}
     </div>
   </section>
 `;
   return frame(c, lang, 'ecosystem/', e.title, e.description, main);
 }
 
-// On the home page: a card a group, which leads to the group on the page above.
+// On the home page, which is nshc's: a card for each of the other areas of the map.
 const homeEcosystem = (c) => `
   <section class="band intro" id="ecosystem">
     <div class="band__inner">
       <h2>${esc(c.ecosystem.home.title)}</h2>
       <p class="lead">${esc(c.ecosystem.home.lead)}</p>
-      <div class="products">${GROUPS.map(([g, list]) => `
-        <a class="product" href="ecosystem/#${g}">
-          <span class="product__top"><b>${esc(c.ecosystem.groups[g][0])}</b><span class="tag tag--plain">${list.length}</span></span>
-          <span class="product__line">${esc(c.ecosystem.groups[g][1])}</span>
+      <div class="products products--two">${AREAS.filter(([a]) => a !== 'cloud-for-nsh').map(([a]) => `
+        <a class="product" href="ecosystem/#${a}">
+          <span class="product__top"><b>${esc(c.ecosystem.areas[a][0])}</b></span>
+          <span class="product__line">${esc(c.ecosystem.home[a])}</span>
           <span class="product__more">${esc(c.ecosystem.home.more)} →</span>
         </a>`).join('')}
       </div>
@@ -946,8 +962,8 @@ if (JSON.stringify(docOutline(copy.en)) !== JSON.stringify(docOutline(copy['zh-C
 for (const lang of ['en', 'zh-CN']) {
   const e = copy[lang].ecosystem;
   const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
-  if (!same(Object.keys(e.projects), PROJECTS.map(([key]) => key)) || !same(Object.keys(e.groups), GROUPS.map(([g]) => g))) {
-    console.error(`ecosystem: the projects or groups in copy/${lang}.json are not those of ecosystem.mjs`);
+  if (!same(Object.keys(e.projects), PROJECTS.map(([key]) => key)) || !same(Object.keys(e.areas), AREAS.map(([a]) => a)) || !same(Object.keys(e.categories), CATEGORIES_OF.map(([k]) => k))) {
+    console.error(`ecosystem: the projects, areas or categories in copy/${lang}.json are not those of ecosystem.mjs`);
     process.exit(1);
   }
 }

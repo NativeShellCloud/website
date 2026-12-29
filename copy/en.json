@@ -5743,41 +5743,75 @@
   },
   "ecosystem": {
     "title": "Ecosystem · Native Shell Cloud",
-    "description": "The apps, libraries and tools of the Native Shell Cloud organization: Petal, GrepDash, nsh-graph, nsh-o11y, nsh-otel, nsh-chaos and nsh-platform-rokid.",
-    "name": "Ecosystem",
-    "h1": "Apps, libraries and tools",
-    "lead": "Other projects of the Native Shell Cloud organization. You can use each without nshc.",
+    "description": "The projects of the Native Shell Cloud organization on one map: nshc, the cloud for NSH apps; Petal, GrepDash, nsh-graph and nsh-o11y, built with NSH for cloud work; and tools for any NSH app.",
+    "h1": "Ecosystem",
+    "lead": "Select a project to see what it is and open its page.",
     "home": {
-      "title": "Apps, libraries and tools",
+      "title": "Ecosystem",
       "lead": "Other projects of the Native Shell Cloud organization. You can use each without nshc.",
-      "more": "See all"
+      "more": "See the map",
+      "nsh-for-cloud": "Petal and GrepDash, two desktop apps, and the chart libraries they use, nsh-graph and nsh-o11y.",
+      "app-tools": "nsh-otel sends OpenTelemetry spans, nsh-chaos tests under faults, nsh-platform-rokid runs apps on Rokid Glasses."
     },
     "early": "Early",
     "community": "Community",
-    "groups": {
-      "apps": [
-        "Apps",
-        "Petal, a graph database IDE, and GrepDash, a desktop app for GreptimeDB."
+    "visit": "Open {name}",
+    "areas": {
+      "cloud-for-nsh": [
+        "Cloud for NSH",
+        "The cloud side of an NSH app, in your own account."
       ],
-      "libraries": [
-        "Libraries",
-        "nsh-graph draws graphs, nsh-o11y draws observability charts, nsh-otel sends OpenTelemetry spans."
+      "nsh-for-cloud": [
+        "NSH for Cloud",
+        "Built with NSH, for the people who run cloud services."
       ],
-      "tools": [
-        "Tools",
-        "nsh-chaos tests an app under faults by seed; nsh-platform-rokid runs apps on Rokid Glasses."
+      "app-tools": [
+        "Tools for NSH apps",
+        "For developing any NSH app."
       ]
     },
-    "projects": {
-      "petal": "A graph database IDE for Neo4j, Memgraph, Amazon Neptune, NebulaGraph, TigerGraph, HawDB, SPARQL endpoints and more. Search by phrase, keep queries and results in a notebook, and see them as a graph or a table.",
-      "grepdash": "A desktop app for GreptimeDB: metrics, logs, traces and alerts, with dashboards written in HCL. It also shows the checks of nshc watch. Unofficial, not a GreptimeDB product.",
-      "nsh-graph": "Draws interactive network graphs in a Native Shell app, with force-directed, hierarchical, circular and grid layouts. An optional Rust backend is for large graphs. Petal uses it.",
-      "nsh-o11y": "Charts for observability data: time series, logs, trace waterfalls, flame graphs and heatmaps. An optional Rust backend holds large series. GrepDash uses it.",
-      "nsh-otel": "Sends OpenTelemetry spans from a Native Shell app to any OTLP backend. It works with code that already uses @opentelemetry/api.",
-      "nsh-chaos": "Runs your app headless under network faults, lifecycle changes and user actions. Each run comes from a seed, so a failure can be replayed and cut down to the faults that cause it.",
-      "nsh-platform-rokid": "Runs Native Shell apps on Rokid Glasses, as AIUI agent pages. A community project, not an official Native Shell platform."
+    "categories": {
+      "backend": "Command line",
+      "apps": "Apps",
+      "libraries": "Libraries",
+      "telemetry": "Telemetry",
+      "testing": "Testing",
+      "devices": "Devices"
     },
-    "visit": "Open {name}"
+    "projects": {
+      "nshc": [
+        "Deploy, test and watch an app",
+        "Deploys the backend of an NSH app to Cloudflare, AWS or a container, runs its tests on devices and checks that it is up. The resources are in your own account."
+      ],
+      "petal": [
+        "Graph database IDE",
+        "A graph database IDE for Neo4j, Memgraph, Amazon Neptune, NebulaGraph, TigerGraph, HawDB, SPARQL endpoints and more. Search by phrase, keep queries and results in a notebook, and see them as a graph or a table."
+      ],
+      "grepdash": [
+        "GreptimeDB desktop app",
+        "A desktop app for GreptimeDB: metrics, logs, traces and alerts, with dashboards written in HCL. It also shows the checks of nshc watch. Unofficial, not a GreptimeDB product."
+      ],
+      "nsh-graph": [
+        "Network graphs",
+        "Draws interactive network graphs in a Native Shell app, with force-directed, hierarchical, circular and grid layouts. An optional Rust backend is for large graphs. Petal uses it."
+      ],
+      "nsh-o11y": [
+        "Observability charts",
+        "Charts for observability data: time series, logs, trace waterfalls, flame graphs and heatmaps. An optional Rust backend holds large series. GrepDash uses it."
+      ],
+      "nsh-otel": [
+        "OpenTelemetry spans",
+        "Sends OpenTelemetry spans from a Native Shell app to any OTLP backend. It works with code that already uses @opentelemetry/api."
+      ],
+      "nsh-chaos": [
+        "Fault testing",
+        "Runs your app headless under network faults, lifecycle changes and user actions. Each run comes from a seed, so a failure can be replayed and cut down to the faults that cause it."
+      ],
+      "nsh-platform-rokid": [
+        "Rokid Glasses",
+        "Runs Native Shell apps on Rokid Glasses, as AIUI agent pages. A community project, not an official Native Shell platform."
+      ]
+    }
   },
   "menu": {
     "features": "Features",

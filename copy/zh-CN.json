@@ -5743,41 +5743,75 @@
   },
   "ecosystem": {
     "title": "生态 · Native Shell Cloud",
-    "description": "Native Shell Cloud 组织下的应用、库和工具：Petal、GrepDash、nsh-graph、nsh-o11y、nsh-otel、nsh-chaos 和 nsh-platform-rokid。",
-    "name": "生态",
-    "h1": "应用、库和工具",
-    "lead": "Native Shell Cloud 组织的其他项目。不用 nshc 也能单独使用。",
+    "description": "Native Shell Cloud 组织的项目全景：nshc 是 NSH 应用的云；Petal、GrepDash、nsh-graph 和 nsh-o11y 用 NSH 构建，服务云上的工作；另有开发 NSH 应用的工具。",
+    "h1": "生态",
+    "lead": "点一个项目，查看介绍，打开它的页面。",
     "home": {
-      "title": "应用、库和工具",
+      "title": "生态",
       "lead": "Native Shell Cloud 组织的其他项目。不用 nshc 也能单独使用。",
-      "more": "查看全部"
+      "more": "查看全景图",
+      "nsh-for-cloud": "Petal 和 GrepDash 两个桌面应用，以及它们用的图表库 nsh-graph 和 nsh-o11y。",
+      "app-tools": "nsh-otel 发送 OpenTelemetry span，nsh-chaos 做故障测试，nsh-platform-rokid 让应用跑在 Rokid 眼镜上。"
     },
     "early": "早期",
     "community": "社区",
-    "groups": {
-      "apps": [
-        "应用",
-        "Petal 是图数据库 IDE，GrepDash 是 GreptimeDB 的桌面应用。"
+    "visit": "打开 {name}",
+    "areas": {
+      "cloud-for-nsh": [
+        "Cloud for NSH",
+        "NSH 应用的云端，在你自己的账号里。"
       ],
-      "libraries": [
-        "库",
-        "nsh-graph 画图谱，nsh-o11y 画可观测性图表，nsh-otel 发送 OpenTelemetry span。"
+      "nsh-for-cloud": [
+        "NSH for Cloud",
+        "用 NSH 构建，给使用云服务的人用。"
       ],
-      "tools": [
-        "工具",
-        "nsh-chaos 按种子注入故障来测试应用；nsh-platform-rokid 让应用跑在 Rokid 眼镜上。"
+      "app-tools": [
+        "NSH 应用工具",
+        "开发任何 NSH 应用都能用。"
       ]
     },
-    "projects": {
-      "petal": "图数据库 IDE，支持 Neo4j、Memgraph、Amazon Neptune、NebulaGraph、TigerGraph、HawDB、SPARQL 端点等。可以用短语搜索，把查询和结果存进笔记本，以图或表格查看。",
-      "grepdash": "GreptimeDB 的桌面应用：查看指标、日志、链路和告警，用 HCL 写仪表盘，也能显示 nshc watch 的检查结果。非官方，不是 GreptimeDB 的产品。",
-      "nsh-graph": "在 Native Shell 应用里画可交互的网络图，有力导向、层次、环形和网格四种布局。大图可以选用 Rust 后端。Petal 用的就是它。",
-      "nsh-o11y": "可观测性图表：时间序列、日志、链路瀑布图、火焰图和热力图。数据量大时可以选用 Rust 后端。GrepDash 用的就是它。",
-      "nsh-otel": "把 Native Shell 应用的 OpenTelemetry span 发到任何 OTLP 后端。已经使用 @opentelemetry/api 的代码可以直接用。",
-      "nsh-chaos": "在网络故障、生命周期变化和用户操作下，以无界面方式运行你的应用。每次运行由一个种子决定，失败可以重放，并精简到引发它的故障。",
-      "nsh-platform-rokid": "让 Native Shell 应用以 AIUI 智能体页面的形式跑在 Rokid 眼镜上。社区项目，不是 Native Shell 的官方平台。"
+    "categories": {
+      "backend": "命令行",
+      "apps": "应用",
+      "libraries": "库",
+      "telemetry": "遥测",
+      "testing": "测试",
+      "devices": "设备"
     },
-    "visit": "打开 {name}"
+    "projects": {
+      "nshc": [
+        "部署、测试和检查应用",
+        "把 NSH 应用的后端部署到 Cloudflare、AWS 或容器，在多种设备上运行测试，检查应用是否可用。资源都在你自己的账号里。"
+      ],
+      "petal": [
+        "图数据库 IDE",
+        "图数据库 IDE，支持 Neo4j、Memgraph、Amazon Neptune、NebulaGraph、TigerGraph、HawDB、SPARQL 端点等。可以用短语搜索，把查询和结果存进笔记本，以图或表格查看。"
+      ],
+      "grepdash": [
+        "GreptimeDB 桌面应用",
+        "GreptimeDB 的桌面应用：查看指标、日志、链路和告警，用 HCL 写仪表盘，也能显示 nshc watch 的检查结果。非官方，不是 GreptimeDB 的产品。"
+      ],
+      "nsh-graph": [
+        "网络图",
+        "在 Native Shell 应用里画可交互的网络图，有力导向、层次、环形和网格四种布局。大图可以选用 Rust 后端。Petal 用的就是它。"
+      ],
+      "nsh-o11y": [
+        "可观测性图表",
+        "可观测性图表：时间序列、日志、链路瀑布图、火焰图和热力图。数据量大时可以选用 Rust 后端。GrepDash 用的就是它。"
+      ],
+      "nsh-otel": [
+        "OpenTelemetry span",
+        "把 Native Shell 应用的 OpenTelemetry span 发到任何 OTLP 后端。已经使用 @opentelemetry/api 的代码可以直接用。"
+      ],
+      "nsh-chaos": [
+        "故障测试",
+        "在网络故障、生命周期变化和用户操作下，以无界面方式运行你的应用。每次运行由一个种子决定，失败可以重放，并精简到引发它的故障。"
+      ],
+      "nsh-platform-rokid": [
+        "Rokid 眼镜",
+        "让 Native Shell 应用以 AIUI 智能体页面的形式跑在 Rokid 眼镜上。社区项目，不是 Native Shell 的官方平台。"
+      ]
+    }
   },
   "menu": {
     "features": "功能",
