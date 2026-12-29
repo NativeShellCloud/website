@@ -7,20 +7,21 @@
 //             'community') or ''
 //   icon      a file in assets/, or ''
 //   code      [bar title, text] for a panel, or null
-//   links     [kind, address]; the kind is a key of ecosystem.links in the copy
+//   links     [kind, address] or [kind, address, zhAddress] for bilingual sites;
+//             the kind is a key of ecosystem.links in the copy
 const org = 'https://github.com/NativeShellCloud';
 const pages = 'https://nativeshellcloud.github.io';
 
 export const GROUPS = [
   ['apps', [
     ['petal', 'Petal', '0.3.0', 'petal.png', null, [
-      ['site', `${pages}/petal-site/`],
+      ['site', `${pages}/petal-site/`, `${pages}/petal-site/zh/`],
       ['download', `${org}/petal/releases/latest`],
       ['github', `${org}/petal`],
     ]],
     ['grepdash', 'GrepDash', '0.4.0', 'grepdash.png', null, [
-      ['site', `${pages}/grepdash-site/`],
-      ['docs', `${pages}/grepdash-site/docs/`],
+      ['site', `${pages}/grepdash-site/`, `${pages}/grepdash-site/zh/`],
+      ['docs', `${pages}/grepdash-site/docs/`, `${pages}/grepdash-site/docs/zh/`],
       ['download', `${org}/GrepDash/releases/latest`],
       ['github', `${org}/GrepDash`],
     ]],

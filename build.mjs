@@ -788,7 +788,8 @@ const ecoTag = (c, version) => (!version ? '' : `<span class="tag">${esc(/^\d/.t
 
 function ecosystem(c, lang) {
   const e = c.ecosystem;
-  const up = lang === 'zh-CN' ? '../../' : '../';
+  const zh = lang === 'zh-CN';
+  const up = zh ? '../../' : '../';
   const project = ([key, name, version, icon, code, links]) => {
     const p = e.projects[key];
     return `
@@ -796,7 +797,7 @@ function ecosystem(c, lang) {
         <div class="beside__say">
           <h3>${icon ? `<img src="${up}assets/${icon}" width="40" height="40" loading="lazy" decoding="async" alt="">` : ''}<span>${esc(name)}</span>${ecoTag(c, version)}</h3>
           <p class="lead">${esc(p.line)}</p>
-          <p class="pillar__more">${links.map(([kind, href]) => `<a href="${href}" rel="noopener">${esc(e.links[kind])}${OUT}</a>`).join('')}</p>
+          <p class="pillar__more">${links.map(([kind, href, zhHref]) => `<a href="${zh && zhHref ? zhHref : href}" rel="noopener">${esc(e.links[kind])}${OUT}</a>`).join('')}</p>
         </div>
         <div class="stack">${code ? codePanel(code[0], code[1], 'sh', c, true) : ''}${rowList(p.rows)}
         </div>
