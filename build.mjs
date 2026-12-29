@@ -5,6 +5,7 @@
 // commands and code stay in this file, the same in every language.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { GROUPS, PROJECTS } from './ecosystem.mjs';
 import { CATEGORIES, CODE as DOC_CODE, FARM_OUT, FARM_TEST, FEATURES, PAGES as DOC_PAGES, REF as DOC_REF, pagesOf } from './docs.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -113,7 +114,7 @@ function probe(c) {
 // A small highlighter: comments, strings, numbers, and a few words per language.
 function highlight(code, lang) {
   if (lang === 'plain' || lang === 'log') return esc(code);
-  const words = lang === 'ts' ? /^(import|from|export|default|const|let|for|if|break|try|catch|switch|case|throw|class|extends|interface|type|readonly|instanceof|await|true|false|null)$/ : /^(nshc|cd|go|make|git|curl|export|scripts\/demo\.sh)$/;
+  const words = lang === 'ts' ? /^(import|from|export|default|const|let|for|if|break|try|catch|switch|case|throw|class|extends|interface|type|readonly|instanceof|await|true|false|null)$/ : /^(nshc|nsh|nsh-chaos|cargo|bun|cd|go|make|git|curl|export|scripts\/demo\.sh)$/;
   const re = lang === 'ts'
     ? /(\/\/[^\n]*)|('[^'\n]*')|(\b\d+\b)|([A-Za-z_]\w*(?=\())|([A-Za-z_]\w*)/g
     : /(#[^\n]*)|('[^'\n]*')|(--[a-z-]+)|()([A-Za-z_][\w./-]*)/g;
@@ -254,7 +255,7 @@ function frame(c, lang, path, title, description, main) {
         [c.menu.build, [...BACKEND.map((g) => [`${at}docs/${g}/`, c.docs.guides[g][0]]), [`${at}docs/start/services/`, c.docs.pages['start/services'].h1]]],
         [c.docs.nav, [[`${at}docs/`, c.docs.overview], [`${at}docs/start/`, c.docs.guides.start[0]]]],
         [c.menu.project, [[`${GITHUB}/blob/main/docs/verification.md`, c.menu.record], [GITHUB, 'GitHub']]],
-      ])}
+      ])}${drop(c.menu.ecosystem, GROUPS.map(([g, list]) => [c.ecosystem.groups[g][0], list.map(([key, name]) => [`${at}ecosystem/#${key}`, name])]), section === 'ecosystem')}
     </nav>`}
     <div class="site-nav__end">
       <a class="icon-link" href="${GITHUB}" aria-label="${esc(c.nav.github)}">${OCTOCAT}</a>
@@ -268,6 +269,7 @@ function frame(c, lang, path, title, description, main) {
           <a href="${at}deploy/#security">${esc(c.nav.security)}</a>
           <a class="is-first" href="${at}docs/"${current('docs')}>${esc(c.docs.nav)}</a>
           <a href="${at}docs/deploy/">${esc(c.nav.guide)}</a>
+          <a class="is-first" href="${at}ecosystem/"${current('ecosystem')}>${esc(c.menu.ecosystem)}</a>
           <a class="is-first" href="${GITHUB}">GitHub</a>
           <a href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${esc(c.nav.otherLang)}</a>
         </nav>
@@ -298,6 +300,7 @@ function frame(c, lang, path, title, description, main) {
     </nav>
     <nav aria-label="${esc(c.footer.cols[2])}">
       <h2>${esc(c.footer.cols[2])}</h2>
+      <a href="${at}ecosystem/">${esc(c.menu.ecosystem)}</a>
       <a href="${GITHUB}">GitHub</a>
       <a href="https://nsh.dev">${esc(c.nav.nsh)}</a>
       <a href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${esc(c.nav.otherLang)}</a>
@@ -712,6 +715,62 @@ const homeDeploy = (c) => homeProduct(c, 'deploy', true, pathFigure(c));
 const homeFarm = (c) => homeProduct(c, 'farm', false, matrixFigure(c));
 const homeWatch = (c) => homeProduct(c, 'watch', true, scopeFigure(c));
 
+// ---- the ecosystem: ecosystem/ ---------------------------------------------
+// The organization's other projects (ecosystem.mjs), a band a group. The words
+// are c.ecosystem; a project's id is its key, which the navigation links to.
+const ecoTag = (c, version) => (!version ? '' : `<span class="tag">${esc(/^\d/.test(version) ? version : c.ecosystem[version])}</span>`);
+
+function ecosystem(c, lang) {
+  const e = c.ecosystem;
+  const up = lang === 'zh-CN' ? '../../' : '../';
+  const project = ([key, name, version, icon, code, links]) => {
+    const p = e.projects[key];
+    return `
+      <article class="beside project" id="${key}">
+        <div class="beside__say">
+          <h3>${icon ? `<img src="${up}assets/${icon}" width="40" height="40" alt="">` : ''}<span>${esc(name)}</span>${ecoTag(c, version)}</h3>
+          <p class="lead">${esc(p.line)}</p>
+          <p class="pillar__more">${links.map(([kind, href]) => `<a href="${href}" rel="noopener">${esc(e.links[kind])}${OUT}</a>`).join('')}</p>
+        </div>
+        <div class="stack">${code ? codePanel(code[0], code[1], 'sh', c, true) : ''}${rowList(p.rows)}
+        </div>
+      </article>`;
+  };
+  const main = `
+  <section class="hero hero--page">
+    <div class="band__inner">
+      <p class="product__kicker"><b>${esc(e.name)}</b></p>
+      <h1>${esc(e.h1)}</h1>
+      <p class="hero__lead">${esc(e.lead)}</p>
+    </div>
+  </section>
+${GROUPS.map(([g, list], i) => `
+  <section class="band${i % 2 === 0 ? ' band--tinted' : ''} projects" id="${g}">
+    <div class="band__inner">
+      <h2>${esc(e.groups[g][0])}</h2>
+      <p class="lead">${esc(e.groups[g][1])}</p>${list.map(project).join('')}
+    </div>
+  </section>`).join('\n')}
+`;
+  return frame(c, lang, 'ecosystem/', e.title, e.description, main);
+}
+
+// On the home page: a card a group, which leads to the group on the page above.
+const homeEcosystem = (c) => `
+  <section class="band intro" id="ecosystem">
+    <div class="band__inner">
+      <h2>${esc(c.ecosystem.home.title)}</h2>
+      <p class="lead">${esc(c.ecosystem.home.lead)}</p>
+      <div class="products">${GROUPS.map(([g, list]) => `
+        <a class="product" href="ecosystem/#${g}">
+          <span class="product__top"><b>${esc(c.ecosystem.groups[g][0])}</b><span class="tag tag--plain">${list.length}</span></span>
+          <span class="product__line">${esc(c.ecosystem.groups[g][2])}</span>
+          <span class="product__more">${esc(c.ecosystem.home.more)} →</span>
+        </a>`).join('')}
+      </div>
+    </div>
+  </section>`;
+
 // ---- the Deploy page: what the command does, on each cloud, and the proof ---
 const deployBands = (c) => `
   <section class="band band--tinted pillar" id="how">
@@ -834,6 +893,7 @@ function page(c, lang) {
 ${homeDeploy(c)}
 ${homeFarm(c)}
 ${homeWatch(c)}
+${homeEcosystem(c)}
 
   <section class="band closing" id="start" data-ground>
     <div class="band__inner">
@@ -881,6 +941,14 @@ if (JSON.stringify(docOutline(copy.en)) !== JSON.stringify(docOutline(copy['zh-C
   console.error('the docs in copy/en.json and copy/zh-CN.json differ in section ids, code samples or tables');
   process.exit(1);
 }
+for (const lang of ['en', 'zh-CN']) {
+  const e = copy[lang].ecosystem;
+  const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  if (!same(Object.keys(e.projects), PROJECTS.map(([key]) => key)) || !same(Object.keys(e.groups), GROUPS.map(([g]) => g))) {
+    console.error(`ecosystem: the projects or groups in copy/${lang}.json are not those of ecosystem.mjs`);
+    process.exit(1);
+  }
+}
 const sectionIds = Object.fromEntries(DOC_PAGES.map((s) => [s, copy.en.docs.pages[s].sections.map((x) => x.id)]));
 
 await rm(here('dist/docs/'), { recursive: true, force: true });
@@ -906,6 +974,10 @@ for (const [lang, root] of [['en', 'dist/'], ['zh-CN', 'dist/zh-CN/']]) {
     await mkdir(here(`${root}${key}/`), { recursive: true });
     await writeFile(here(`${root}${key}/index.html`), product(copy[lang], lang, key));
   }
+}
+for (const [lang, root] of [['en', 'dist/'], ['zh-CN', 'dist/zh-CN/']]) {
+  await mkdir(here(`${root}ecosystem/`), { recursive: true });
+  await writeFile(here(`${root}ecosystem/index.html`), ecosystem(copy[lang], lang));
 }
 for (const [lang, root] of [['en', 'dist/'], ['zh-CN', 'dist/zh-CN/']]) {
   for (const slug of ['', ...DOC_PAGES]) {

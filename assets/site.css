@@ -698,3 +698,12 @@ html.light { --glass: rgb(250 251 253 / 55%); --glass-line: rgb(40 48 66 / 14%);
 :is(.button, .site-nav__end .nav-btn):active { scale: 0.975; }
 .button:disabled { scale: none; }
 @media (prefers-reduced-motion: reduce) { .button, .site-nav__end .nav-btn { transition: none; } :is(.button, .site-nav__end .nav-btn):active { scale: none; } }
+
+/* The ecosystem page: a group a band, a project a row of it. */
+.projects .project { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); scroll-margin-top: var(--nav-height); }
+.project h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 600; letter-spacing: -0.02em; }
+.project h3 img { border-radius: 10px; }
+.project .lead { font-size: 1rem; }
+.project .pillar__more a { display: inline-flex; align-items: baseline; gap: 0.3rem; }
+.projects { scroll-margin-top: var(--nav-height); }
+.tag--plain::before { content: none; }

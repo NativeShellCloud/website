@@ -1,6 +1,6 @@
 # Native Shell Cloud website
 
-The home page, the product pages (`deploy/`, `farm/`, `watch/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
+The home page, the product pages (`deploy/`, `farm/`, `watch/`), the ecosystem page (`ecosystem/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
 It is served at <https://nativeshell.cloud>.
 
 ```sh
@@ -17,6 +17,7 @@ history up to then came with it. What the pages say about nshc is checked agains
 | `build.mjs` | The page templates, the measured data and the code samples; writes `dist/` |
 | `docs.mjs` | What the docs show that is not prose: commands, code, output as printed, and the code columns of tables |
 | `copy/en.json`, `copy/zh-CN.json` | Every word on the page. Same keys in both, or the build fails |
+| `ecosystem.mjs` | The organization's other projects: names, versions, install commands and links |
 | `services.json` | What `cloud.ts` declares and the service behind it on each cloud. Written by `nshc services --json > services.json` from the lists `nshc deploy` decides by. Write it again when nshc learns a service or a cloud |
 | `assets/site.css` | Tokens and styles |
 | `assets/hero.js` | The home page's pictures as one material, in WebGL: the mark in the hero, a picture for each product, the branches under the last words. Without it the page shows the flat mark, boxes and lines |
@@ -149,6 +150,21 @@ A new product is a key in `PRODUCTS`, its words in both languages, and one more 
 
 A migration that fails before the switch is rolled back by nshc; after the new end has taken a write, nothing is. Say
 "automatic rollback" only for the first.
+
+## The ecosystem page
+
+`ecosystem/` lists what the NativeShellCloud organization publishes beside nshc, a band a group: apps (Petal, GrepDash),
+libraries (nsh-graph, nsh-o11y, nsh-otel) and tools (nsh-chaos, nsh-platform-rokid). The home page has a card a group,
+and the navigation a panel that links to each project by its key.
+
+- A new project is an entry in `GROUPS` in `ecosystem.mjs` and its words under `ecosystem.projects` in both languages;
+  the build fails when the two differ.
+- The version is the project's latest release. Change it when the project releases; a project without a release has
+  no version, or `early` / `community`.
+- A row comes from the project's own README or release. The projects keep their own sites; this page links to them and
+  does not copy their docs.
+- Do not call a project open source here unless its repository has a licence that is. Petal and GrepDash have no
+  licence file as of 2026-12-30, so their rows name none.
 
 ## What each section has to show
 
