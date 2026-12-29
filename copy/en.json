@@ -5745,8 +5745,8 @@
     "title": "Ecosystem · Native Shell Cloud",
     "description": "The apps, libraries and tools of the Native Shell Cloud organization: Petal, GrepDash, nsh-graph, nsh-o11y, nsh-otel, nsh-chaos and nsh-platform-rokid.",
     "name": "Ecosystem",
-    "h1": "Apps, libraries and tools for Native Shell",
-    "lead": "The Native Shell Cloud organization also publishes two apps built with Native Shell, the libraries behind them, a tool for testing apps and a platform for one more device. You can use each without nshc.",
+    "h1": "Apps, libraries and tools",
+    "lead": "Other projects of the Native Shell Cloud organization. You can use each without nshc.",
     "home": {
       "title": "Apps, libraries and tools",
       "lead": "Other projects of the Native Shell Cloud organization. You can use each without nshc.",
@@ -5754,175 +5754,30 @@
     },
     "early": "Early",
     "community": "Community",
-    "links": {
-      "site": "Website",
-      "docs": "Docs",
-      "demo": "Live demo",
-      "download": "Download",
-      "github": "GitHub"
-    },
     "groups": {
       "apps": [
         "Apps",
-        "Desktop apps written in TSX and built with Native Shell. Each is one codebase for Windows, macOS, Linux and the browser.",
         "Petal, a graph database IDE, and GrepDash, a desktop app for GreptimeDB."
       ],
       "libraries": [
         "Libraries",
-        "Packages for a Native Shell app (nshm), added with nsh add. The two apps above are built from the first two.",
         "nsh-graph draws graphs, nsh-o11y draws observability charts, nsh-otel sends OpenTelemetry spans."
       ],
       "tools": [
         "Tools",
-        "nsh-chaos tests an app under faults. nsh-platform-rokid runs apps on a device that Native Shell does not come with.",
         "nsh-chaos tests an app under faults by seed; nsh-platform-rokid runs apps on Rokid Glasses."
       ]
     },
     "projects": {
-      "petal": {
-        "line": "A graph database IDE for Neo4j, Memgraph, Amazon Neptune, NebulaGraph, TigerGraph, HawDB, SPARQL endpoints and more.",
-        "rows": [
-          [
-            "Search",
-            "Phrases instead of queries: Person WORKS_AT Company finds people and the companies they work at."
-          ],
-          [
-            "Notebook",
-            "Keeps each query with its result as a graph, a table and raw rows."
-          ],
-          [
-            "Assistants",
-            "An assistant such as Claude Code works with you over MCP."
-          ],
-          [
-            "Runs on",
-            "Windows, macOS, Debian and Ubuntu, x86-64 and ARM64, and the web. The graph is drawn by nsh-graph."
-          ]
-        ]
-      },
-      "grepdash": {
-        "line": "A desktop app for GreptimeDB: dashboards written in HCL, metrics, logs and traces. Unofficial, not a GreptimeDB product.",
-        "rows": [
-          [
-            "Dashboards",
-            "Written in HCL and edited in the app, with ready-made ones to start from."
-          ],
-          [
-            "Signals",
-            "PromQL metrics, log search, trace waterfalls with a service map, client sessions and alerts."
-          ],
-          [
-            "With Watch",
-            "nshc watch dashboard prints a dashboard of your backend to paste into GrepDash."
-          ],
-          [
-            "Runs on",
-            "Windows, macOS, Linux and the browser. The charts are drawn by nsh-o11y."
-          ]
-        ]
-      },
-      "nsh-graph": {
-        "line": "An interactive network graph view, written in TSX with an optional Rust backend for large graphs.",
-        "rows": [
-          [
-            "Layouts",
-            "Force-directed, hierarchical, circular and grid. Switching layouts animates the nodes."
-          ],
-          [
-            "Size",
-            "The largest grid measured had 322,096 nodes and links with the Rust backend, and 96,840 in TypeScript."
-          ],
-          [
-            "Runs on",
-            "Every Native Shell platform: it draws on the native Canvas."
-          ],
-          [
-            "License",
-            "Apache-2.0. On crates.io."
-          ]
-        ]
-      },
-      "nsh-o11y": {
-        "line": "Observability charts: time series, logs, trace waterfalls, flame graphs and heatmaps.",
-        "rows": [
-          [
-            "Time series",
-            "A full view of 10 million samples costs about what 10 thousand do. Spikes one sample wide are never lost."
-          ],
-          [
-            "Live data",
-            "Append one sample or a batch. A window shows the latest stretch of time and follows it."
-          ],
-          [
-            "Rust backend",
-            "Optional. Samples live in Rust, past the 256 MB heap of the app's JavaScript."
-          ],
-          [
-            "License",
-            "Apache-2.0. On crates.io."
-          ]
-        ]
-      },
-      "nsh-otel": {
-        "line": "OpenTelemetry for Native Shell apps: spans sent over OTLP to any backend.",
-        "rows": [
-          [
-            "Standard API",
-            "App code and npm libraries instrumented with @opentelemetry/api work as they are."
-          ],
-          [
-            "Sessions",
-            "Every span carries session.id. Sampling is per session, so a session is exported whole or not at all."
-          ],
-          [
-            "Runs on",
-            "Tracing works on iOS, Android, macOS, Windows and Linux. Crashes, jank and taps are not recorded yet."
-          ],
-          [
-            "License",
-            "MIT. Not on crates.io yet."
-          ]
-        ]
-      },
-      "nsh-chaos": {
-        "line": "Deterministic simulation testing for Native Shell apps.",
-        "rows": [
-          [
-            "A seed",
-            "Expands to a scenario of network faults, lifecycle changes and user actions on virtual time. The app's real code runs it headless."
-          ],
-          [
-            "Oracles",
-            "Checks every networked app should pass: no retry storm, backoff between retries, no loading view without a timeout, no blank screen, no crash."
-          ],
-          [
-            "A failure",
-            "Is replayed to see that it reproduces, minimized to the faults that matter, and saved with a trace."
-          ],
-          [
-            "License",
-            "Apache-2.0. Built from source; no release yet."
-          ]
-        ]
-      },
-      "nsh-platform-rokid": {
-        "line": "Runs Native Shell apps on Rokid Glasses, as AIUI agent pages.",
-        "rows": [
-          [
-            "How",
-            "The app, the engine and this platform build into one WebAssembly module; a small JavaScript runtime draws each commit as an AIUI page."
-          ],
-          [
-            "Standing",
-            "A community platform, built on Native Shell's public extension points. Not an official Native Shell platform."
-          ],
-          [
-            "License",
-            "Apache-2.0. Added from GitHub; not on crates.io yet."
-          ]
-        ]
-      }
-    }
+      "petal": "A graph database IDE for Neo4j, Memgraph, Amazon Neptune, NebulaGraph, TigerGraph, HawDB, SPARQL endpoints and more. Search by phrase, keep queries and results in a notebook, and see them as a graph or a table.",
+      "grepdash": "A desktop app for GreptimeDB: metrics, logs, traces and alerts, with dashboards written in HCL. It also shows the checks of nshc watch. Unofficial, not a GreptimeDB product.",
+      "nsh-graph": "Draws interactive network graphs in a Native Shell app, with force-directed, hierarchical, circular and grid layouts. An optional Rust backend is for large graphs. Petal uses it.",
+      "nsh-o11y": "Charts for observability data: time series, logs, trace waterfalls, flame graphs and heatmaps. An optional Rust backend holds large series. GrepDash uses it.",
+      "nsh-otel": "Sends OpenTelemetry spans from a Native Shell app to any OTLP backend. It works with code that already uses @opentelemetry/api.",
+      "nsh-chaos": "Runs your app headless under network faults, lifecycle changes and user actions. Each run comes from a seed, so a failure can be replayed and cut down to the faults that cause it.",
+      "nsh-platform-rokid": "Runs Native Shell apps on Rokid Glasses, as AIUI agent pages. A community project, not an official Native Shell platform."
+    },
+    "visit": "Open {name}"
   },
   "menu": {
     "features": "Features",

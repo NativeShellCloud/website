@@ -5,7 +5,7 @@
 // commands and code stay in this file, the same in every language.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { GROUPS, PROJECTS } from './ecosystem.mjs';
+import { GROUPS, ORG, PROJECTS } from './ecosystem.mjs';
 import { CATEGORIES, CODE as DOC_CODE, FARM_OUT, FARM_TEST, FEATURES, PAGES as DOC_PAGES, REF as DOC_REF, pagesOf } from './docs.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -254,7 +254,8 @@ function frame(c, lang, path, title, description, main) {
         [c.docs.nav, [[`${at}docs/`, c.docs.overview], doc('start'), doc('start/services')]],
         [c.docs.categories.lookup, ['cloud-ts', 'client', 'protocol', 'cli'].map(doc)],
         [c.menu.project, [[`${at}deploy/#status`, c.nav.status], [`${GITHUB}/blob/main/docs/verification.md`, c.nav.record], [GITHUB, 'GitHub'], ['https://nsh.dev', c.nav.nsh]]],
-      ])}${drop(c.nav.ecosystem, GROUPS.map(([g, list]) => [c.ecosystem.groups[g][0], list.map(([key, name]) => [`${at}ecosystem/#${key}`, name])]), section === 'ecosystem')}
+      ])}
+      <a href="${at}ecosystem/"${current('ecosystem')}>${esc(c.nav.ecosystem)}</a>
     </nav>`}
     <div class="site-nav__end">
       <a class="icon-link" href="${GITHUB}" aria-label="${esc(c.nav.github)}">${OCTOCAT}</a>
@@ -720,26 +721,21 @@ const homeFarm = (c) => homeProduct(c, 'farm', false, matrixFigure(c));
 const homeWatch = (c) => homeProduct(c, 'watch', true, scopeFigure(c));
 
 // ---- the ecosystem: ecosystem/ ---------------------------------------------
-// The organization's other projects (ecosystem.mjs), a band a group. The words
-// are c.ecosystem; a project's id is its key, which the navigation links to.
+// The organization's other projects (ecosystem.mjs) on one page: a group a row of
+// cards, a card what the project is and the way to its own page. The words are
+// c.ecosystem; a project's id is its key.
 const ecoTag = (c, version) => (!version ? '' : `<span class="tag">${esc(/^\d/.test(version) ? version : c.ecosystem[version])}</span>`);
 
 function ecosystem(c, lang) {
   const e = c.ecosystem;
   const up = lang === 'zh-CN' ? '../../' : '../';
-  const project = ([key, name, version, icon, code, links]) => {
-    const p = e.projects[key];
-    return `
-      <article class="beside project" id="${key}">
-        <div class="beside__say">
-          <h3>${icon ? `<img src="${up}assets/${icon}" width="40" height="40" alt="">` : ''}<span>${esc(name)}</span>${ecoTag(c, version)}</h3>
-          <p class="lead">${esc(p.line)}</p>
-          <p class="pillar__more">${links.map(([kind, href]) => `<a href="${href}" rel="noopener">${esc(e.links[kind])}${OUT}</a>`).join('')}</p>
-        </div>
-        <div class="stack">${code ? codePanel(code[0], code[1], 'sh', c, true) : ''}${rowList(p.rows)}
-        </div>
-      </article>`;
-  };
+  const link = (href, label) => `<a href="${href}" rel="noopener">${esc(label)}${OUT}</a>`;
+  const project = ([key, name, version, icon, page, repo]) => `
+        <article class="project" id="${key}">
+          <h3>${icon ? `<img src="${up}assets/${icon}" width="32" height="32" alt="">` : ''}<span>${esc(name)}</span>${ecoTag(c, version)}</h3>
+          <p>${esc(e.projects[key])}</p>
+          <p class="project__links">${page ? link(page, e.visit.replace('{name}', name)) : ''}${link(`${ORG}/${repo}`, 'GitHub')}</p>
+        </article>`;
   const main = `
   <section class="hero hero--page">
     <div class="band__inner">
@@ -748,13 +744,15 @@ function ecosystem(c, lang) {
       <p class="hero__lead">${esc(e.lead)}</p>
     </div>
   </section>
-${GROUPS.map(([g, list], i) => `
-  <section class="band${i % 2 === 0 ? ' band--tinted' : ''} projects" id="${g}">
-    <div class="band__inner">
-      <h2>${esc(e.groups[g][0])}</h2>
-      <p class="lead">${esc(e.groups[g][1])}</p>${list.map(project).join('')}
+  <section class="band">
+    <div class="band__inner">${GROUPS.map(([g, list]) => `
+      <div class="projects" id="${g}">
+        <h2>${esc(e.groups[g][0])}</h2>
+        <div class="projects__cards">${list.map(project).join('')}
+        </div>
+      </div>`).join('')}
     </div>
-  </section>`).join('\n')}
+  </section>
 `;
   return frame(c, lang, 'ecosystem/', e.title, e.description, main);
 }
@@ -768,7 +766,7 @@ const homeEcosystem = (c) => `
       <div class="products">${GROUPS.map(([g, list]) => `
         <a class="product" href="ecosystem/#${g}">
           <span class="product__top"><b>${esc(c.ecosystem.groups[g][0])}</b><span class="tag tag--plain">${list.length}</span></span>
-          <span class="product__line">${esc(c.ecosystem.groups[g][2])}</span>
+          <span class="product__line">${esc(c.ecosystem.groups[g][1])}</span>
           <span class="product__more">${esc(c.ecosystem.home.more)} →</span>
         </a>`).join('')}
       </div>

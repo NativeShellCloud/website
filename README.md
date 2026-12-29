@@ -17,7 +17,7 @@ history up to then came with it. What the pages say about nshc is checked agains
 | `build.mjs` | The page templates, the measured data and the code samples; writes `dist/` |
 | `docs.mjs` | What the docs show that is not prose: commands, code, output as printed, and the code columns of tables |
 | `copy/en.json`, `copy/zh-CN.json` | Every word on the page. Same keys in both, or the build fails. It also fails for words no page shows, so delete them with the part that used them |
-| `ecosystem.mjs` | The organization's other projects: names, versions, install commands and links |
+| `ecosystem.mjs` | The organization's other projects: names, versions and links |
 | `services.json` | What `cloud.ts` declares and the service behind it on each cloud. Written by `nshc services --json > services.json` from the lists `nshc deploy` decides by. Write it again when nshc learns a service or a cloud |
 | `assets/site.css` | Tokens and styles |
 | `assets/hero.js` | The home page's pictures as one material, in WebGL: the mark in the hero, a picture for each feature, the branches under the last words. Without it the page shows the flat mark, boxes and lines |
@@ -103,7 +103,7 @@ read as one family:
 
 ## The navigation
 
-Three entries open a panel as wide as the page (`drop()` in `build.mjs`): Features, Resources, Ecosystem. Features uses
+Two entries open a panel as wide as the page (`drop()` in `build.mjs`): Features and Resources. Ecosystem is a link to its page. Features uses
 the categories of the docs (`MENU`), so the menu and the sidebar sort things the same way. A docs page has only "Docs"
 beside the logo, as its sidebar is the navigation.
 
@@ -170,18 +170,19 @@ A migration that fails before the switch is rolled back by nshc; after the new e
 
 ## The ecosystem page
 
-`ecosystem/` lists what the NativeShellCloud organization publishes beside nshc, a band a group: apps (Petal, GrepDash),
-libraries (nsh-graph, nsh-o11y, nsh-otel) and tools (nsh-chaos, nsh-platform-rokid). The home page has a card a group,
-and a project's id on the page is its key, so `ecosystem/#petal` leads to it.
+`ecosystem/` is one page of cards for what the NativeShellCloud organization publishes beside nshc: apps (Petal, GrepDash),
+libraries (nsh-graph, nsh-o11y, nsh-otel) and tools (nsh-chaos, nsh-platform-rokid). A card says what the project is in two
+or three sentences and leads to the project's own page and to its repository. The home page has a card a group. A
+project's id on the page is its key, so `ecosystem/#petal` leads to it.
 
 - A new project is an entry in `GROUPS` in `ecosystem.mjs` and its words under `ecosystem.projects` in both languages;
   the build fails when the two differ.
 - The version is the project's latest release. Change it when the project releases; a project without a release has
   no version, or `early` / `community`.
-- A row comes from the project's own README or release. The projects keep their own sites; this page links to them and
-  does not copy their docs.
+- A description comes from the project's own README or release. Features, install commands and docs stay on the project's
+  own site. A project without one has only the link to its repository.
 - Do not call a project open source here unless its repository has a licence that is. Petal and GrepDash have no
-  licence file as of 2026-12-30, so their rows name none.
+  licence file as of 2026-12-30, so their cards name none.
 
 ## What each section has to show
 
