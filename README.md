@@ -1,18 +1,23 @@
 # Native Shell Cloud website
 
 The home page, the product pages (`deploy/`, `farm/`, `watch/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
+It is served at <https://nativeshell.cloud>.
 
 ```sh
-node build.mjs      # writes dist/
-make -C .. site     # builds, then serves http://localhost:4322
+node build.mjs                                      # writes dist/
+python3 -m http.server 4322 --directory dist        # serves http://localhost:4322
 ```
+
+The site was the `website/` directory of [nshc](https://github.com/NativeShellCloud/nshc) until 2026-12-30, and its
+history up to then came with it. What the pages say about nshc is checked against that repository: `docs/` there, and
+`docs/verification.md` for what was run for real.
 
 | File | What |
 |---|---|
 | `build.mjs` | The page templates, the measured data and the code samples; writes `dist/` |
 | `docs.mjs` | What the docs show that is not prose: commands, code, output as printed, and the code columns of tables |
 | `copy/en.json`, `copy/zh-CN.json` | Every word on the page. Same keys in both, or the build fails |
-| `services.json` | What `cloud.ts` declares and the service behind it on each cloud. Written by `make services` from the lists `nshc deploy` decides by; a Go test fails when it is stale |
+| `services.json` | What `cloud.ts` declares and the service behind it on each cloud. Written by `nshc services --json > services.json` from the lists `nshc deploy` decides by. Write it again when nshc learns a service or a cloud |
 | `assets/site.css` | Tokens and styles |
 | `assets/hero.js` | The home page's pictures as one material, in WebGL: the mark in the hero, a picture for each product, the branches under the last words. Without it the page shows the flat mark, boxes and lines |
 | `assets/site.js` | Theme switch, copy button, the timeline's readout, the narrow screen's menu, the docs sidebar's marker. The page reads without it |
@@ -62,8 +67,8 @@ This directory is itself an nshc project (`cloud.ts`: a site and nothing else), 
 
 ```sh
 node build.mjs
-NSHC_CF_REMOTE=1 ../bin/nshc gen --endpoint https://<hostname>     # once: the public address
-NSHC_CF_REMOTE=1 ../bin/nshc deploy --target cf                    # first time and every update
+NSHC_CF_REMOTE=1 nshc gen --endpoint https://<hostname>     # once: the public address
+NSHC_CF_REMOTE=1 nshc deploy --target cf                    # first time and every update
 ```
 
 It needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The state of the deployment is in `.nshc/` (not

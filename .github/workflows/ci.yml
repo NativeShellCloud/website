@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The build itself fails when the two languages differ, or a link names a page that does not exist.
+      - name: Website builds
+        shell: bash
+        run: node build.mjs && test -f dist/index.html && test -f dist/zh-CN/index.html && test -f dist/404.html && test -f dist/assets/site.css && test -f dist/assets/site.js && test -f dist/assets/favicon.svg

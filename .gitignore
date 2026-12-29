@@ -1,0 +1,8 @@
+# build output
+dist/
+
+# the site as an nshc project: generated files, state and secrets
+generated/
+.nshc/
+.env
+.env.*
