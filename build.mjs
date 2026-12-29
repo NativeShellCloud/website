@@ -30,11 +30,10 @@ const PROBE = [[-3,'ok'],[-1,'ok'],[0,'ok'],[1,'ok'],[3,'ok'],[4,'ok'],[5,'ok'],
 const T0 = -3, T1 = 70;
 const LEGEND = [['ok', '0–28 s', '200'], ['frozen', '29–44 s', '409 frozen'], ['moved', '46–48 s', '409 moved'], ['gap', '50–55 s', '522'], ['relogin', '53 s →', '401']];
 const SWATCH = { ok: 'var(--t-ok)', frozen: 'var(--t-frozen)', moved: 'var(--t-moved)', gap: 'var(--t-gap)', relogin: 'var(--t-relogin)' };
-const STATS = ['3', '1', '0'];
 
-// The hosts the app test ran on (true) and the ones it has not (false). The
-// last three ran through `nshc farm`: EC2 machines and a Device Farm phone.
-const HOSTS = [['Headless engine', true], ['macOS', true], ['Terminal', true], ['Web', true], ['iOS simulator', true], ['Linux', true], ['Windows', true], ['Android', true]];
+// The hosts the app test passed on. The last three ran through `nshc farm`: EC2
+// machines and a Device Farm phone.
+const HOSTS = ['Headless engine', 'macOS', 'Terminal', 'Web', 'iOS simulator', 'Linux', 'Windows', 'Android'];
 
 // ---- code ----------------------------------------------------------------
 const CMD = `nshc init todo --owner you@example.com
@@ -60,9 +59,9 @@ export default app({
 })`;
 
 
-// `nshc conformance https://nativeshell.cloud`, 2026-12-27, as printed.
+// `nshc conformance https://nativeshell.cloud`, 2026-12-30, as printed.
 const CONFORMANCE = `$ nshc conformance https://nativeshell.cloud
-✓ health answers {ok, write_state} without a token
+✓ health answers {ok, write_state, mail} without a token
 ✓ no token is 401 unauthenticated
 ✓ an unknown token is 401 unauthenticated
 ✓ signing out an unknown token is 200
@@ -191,10 +190,11 @@ const BARS = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"
 
 // The frame every page shares. path is '' for the home page, and 'docs/' or
 // 'docs/<page>/' for the docs, any number of directories deep; links are relative, so the site works under any address.
+const OUT = '<svg viewBox="0 0 12 12" width="0.6em" height="0.6em" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 // One entry of the top navigation that opens a panel as wide as the page:
 // columns of [heading, [[href, label, current?], ...]].
 const CHEVRON = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const OUT = '<svg viewBox="0 0 12 12" width="0.6em" height="0.6em" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function drop(label, cols, here = false) {
   return `
       <details class="drop" name="site-drop" data-drop>
@@ -210,7 +210,9 @@ function drop(label, cols, here = false) {
       </details>`;
 }
 
-const BACKEND = CATEGORIES.find(([key]) => key === 'backend')[1];
+// What nshc does, in the categories of the docs: [category, documents]. Deploy, Farm
+// and Watch lead to their pages, the others to their documents.
+const MENU = [['ship', ['deploy', 'package', 'migration']], ['check', ['farm', 'watch']], ['build', ['auth', 'data', 'storage', 'hosting']]];
 
 function frame(c, lang, path, title, description, main) {
   const zh = lang === 'zh-CN';
@@ -222,7 +224,9 @@ function frame(c, lang, path, title, description, main) {
   const other = up + (zh ? '' : 'zh-CN/') + path;
   const current = (s) => (section === s ? ' aria-current="page"' : '');
   const inDocs = section === 'docs';
-  const products = PRODUCTS.map((k) => `
+  const feature = (g) => (PRODUCTS.includes(g) ? [`${at}${g}/`, c.products[g].name, section === g] : [`${at}docs/${g}/`, c.docs.guides[g][0]]);
+  const doc = (s) => [`${at}docs/${s}/`, s.includes('/') ? c.docs.pages[s].h1 : c.docs.guides[s][0]];
+  const pages = PRODUCTS.map((k) => `
       <a href="${at}${k}/"${current(k)}>${esc(c.products[k].name)}</a>`).join('');
   return `<!doctype html>
 <html lang="${lang}">
@@ -246,16 +250,11 @@ function frame(c, lang, path, title, description, main) {
 <header class="site-nav">
   <div class="site-nav__inner">
     <a class="brand" href="${home}" aria-label="Native Shell Cloud">${LOGO}<span>Native Shell Cloud</span></a>
-    ${inDocs ? `<a class="brand__sub" href="${at}docs/">${esc(c.docs.nav)}</a>` : ''}
-    ${inDocs ? '' : `<nav class="site-nav__links" aria-label="Native Shell Cloud">${drop(c.menu.products, [
-        [c.menu.products, PRODUCTS.map((k) => [`${at}${k}/`, c.products[k].name, section === k])],
-        [c.menu.platform, [[`${at}docs/deploy/`, c.menu.multicloud], [`${at}docs/migration/`, c.nav.migration], [`${at}docs/protocol/`, c.docs.guides.protocol[0]]]],
-        [c.menu.tools, [[`${at}docs/cli/`, c.menu.cli], [`${at}docs/client/`, c.menu.client], [`${at}docs/cloud-ts/`, 'cloud.ts'], ['https://nsh.dev', c.nav.nsh]]],
-      ], PRODUCTS.includes(section))}${drop(c.menu.resources, [
-        [c.menu.build, [...BACKEND.map((g) => [`${at}docs/${g}/`, c.docs.guides[g][0]]), [`${at}docs/start/services/`, c.docs.pages['start/services'].h1]]],
-        [c.docs.nav, [[`${at}docs/`, c.docs.overview], [`${at}docs/start/`, c.docs.guides.start[0]]]],
-        [c.menu.project, [[`${GITHUB}/blob/main/docs/verification.md`, c.menu.record], [GITHUB, 'GitHub']]],
-      ])}${drop(c.menu.ecosystem, GROUPS.map(([g, list]) => [c.ecosystem.groups[g][0], list.map(([key, name]) => [`${at}ecosystem/#${key}`, name])]), section === 'ecosystem')}
+    ${inDocs ? `<a class="brand__sub" href="${at}docs/">${esc(c.docs.nav)}</a>` : `<nav class="site-nav__links" aria-label="Native Shell Cloud">${drop(c.menu.features, MENU.map(([key, list]) => [c.docs.categories[key], list.map(feature)]), PRODUCTS.includes(section))}${drop(c.menu.resources, [
+        [c.docs.nav, [[`${at}docs/`, c.docs.overview], doc('start'), doc('start/services')]],
+        [c.docs.categories.lookup, ['cloud-ts', 'client', 'protocol', 'cli'].map(doc)],
+        [c.menu.project, [[`${at}deploy/#status`, c.nav.status], [`${GITHUB}/blob/main/docs/verification.md`, c.nav.record], [GITHUB, 'GitHub'], ['https://nsh.dev', c.nav.nsh]]],
+      ])}${drop(c.nav.ecosystem, GROUPS.map(([g, list]) => [c.ecosystem.groups[g][0], list.map(([key, name]) => [`${at}ecosystem/#${key}`, name])]), section === 'ecosystem')}
     </nav>`}
     <div class="site-nav__end">
       <a class="icon-link" href="${GITHUB}" aria-label="${esc(c.nav.github)}">${OCTOCAT}</a>
@@ -264,12 +263,9 @@ function frame(c, lang, path, title, description, main) {
       <a class="nav-btn nav-btn--primary" href="${at}docs/start/">${esc(c.start)}</a>
       <details class="nav-menu" data-menu>
         <summary aria-label="${esc(c.nav.menu)}">${BARS}</summary>
-        <nav aria-label="${esc(c.nav.menu)}">${products}
-          <a class="is-first" href="${at}deploy/#migration">${esc(c.nav.migration)}</a>
-          <a href="${at}deploy/#security">${esc(c.nav.security)}</a>
+        <nav aria-label="${esc(c.nav.menu)}">${pages}
           <a class="is-first" href="${at}docs/"${current('docs')}>${esc(c.docs.nav)}</a>
-          <a href="${at}docs/deploy/">${esc(c.nav.guide)}</a>
-          <a class="is-first" href="${at}ecosystem/"${current('ecosystem')}>${esc(c.menu.ecosystem)}</a>
+          <a href="${at}ecosystem/"${current('ecosystem')}>${esc(c.nav.ecosystem)}</a>
           <a class="is-first" href="${GITHUB}">GitHub</a>
           <a href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${esc(c.nav.otherLang)}</a>
         </nav>
@@ -285,25 +281,22 @@ function frame(c, lang, path, title, description, main) {
     <div class="footer__about">
       <a class="brand" href="${home}">${LOGO}<span>Native Shell Cloud</span></a>
       <p>${esc(c.footer.line)}</p>
-      <p>${esc(c.footer.docs)}</p>
     </div>
     <nav aria-label="${esc(c.footer.cols[0])}">
-      <h2>${esc(c.footer.cols[0])}</h2>${products}
-      <a href="${at}deploy/#migration">${esc(c.nav.migration)}</a>
-      <a href="${at}deploy/#security">${esc(c.nav.security)}</a>
-      <a href="${at}deploy/#status">${esc(c.nav.status)}</a>
+      <h2>${esc(c.footer.cols[0])}</h2>${pages}
+      <a href="${at}ecosystem/"${current('ecosystem')}>${esc(c.nav.ecosystem)}</a>
     </nav>
     <nav aria-label="${esc(c.footer.cols[1])}">
-      <h2>${esc(c.footer.cols[1])}</h2>
-      <a href="${at}docs/">${esc(c.docs.overview)}</a>${['start', 'deploy', 'migration', 'cloud-ts', 'client', 'cli', 'protocol'].map((g) => `
+      <h2>${esc(c.footer.cols[1])}</h2>${['start', 'cloud-ts', 'deploy', 'package', 'migration', 'protocol', 'cli'].map((g) => `
       <a href="${at}docs/${g}/">${esc(c.docs.guides[g][0])}</a>`).join('')}
     </nav>
     <nav aria-label="${esc(c.footer.cols[2])}">
       <h2>${esc(c.footer.cols[2])}</h2>
-      <a href="${at}ecosystem/">${esc(c.menu.ecosystem)}</a>
+      <a href="${at}deploy/#status">${esc(c.nav.status)}</a>
+      <a href="${at}deploy/#security">${esc(c.nav.security)}</a>
+      <a href="${GITHUB}/blob/main/docs/verification.md">${esc(c.nav.record)}</a>
       <a href="${GITHUB}">GitHub</a>
       <a href="https://nsh.dev">${esc(c.nav.nsh)}</a>
-      <a href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${esc(c.nav.otherLang)}</a>
     </nav>
   </div>
   <div class="footer__inner">
@@ -334,7 +327,7 @@ const rowList = (rows) => `
             <li><b>${esc(k)}</b><span>${say(v)}</span></li>`).join('')}
           </ul>`;
 
-// ---- the products: deploy/, farm/, watch/ ---------------------------------
+// ---- the features with a page of their own: deploy/, farm/, watch/ ---------------------------------
 // The words are c.products[key] (copy/<lang>.json). A section may have a panel
 // here, by its position: [file, code, language].
 const PRODUCTS = ['deploy', 'farm', 'watch'];
@@ -343,6 +336,7 @@ const PRODUCT_CODE = {
     ['Terminal', `nshc init todo --owner you@example.com
 cd todo
 nshc dev                       # http://127.0.0.1:8787, code 123456`, 'sh'],
+    ['Terminal', DOC_CODE['package.loop'][2], 'sh'],
   ],
   farm: [
     ['Terminal', FARM_OUT, 'log'],
@@ -359,7 +353,7 @@ nshc watch dashboard | pbcopy    # the dashboard, to paste into GrepDash`, 'sh']
   ],
 };
 const PRODUCT_LINKS = {
-  deploy: [['docs/start/', (c) => c.start], ['docs/deploy/', (c) => c.nav.guide]],
+  deploy: [['docs/deploy/', (c) => c.products.docs], ['docs/start/', (c) => c.start]],
   farm: [['docs/farm/', (c) => c.products.docs], ['docs/start/', (c) => c.start]],
   watch: [['docs/watch/', (c) => c.products.docs], ['docs/start/', (c) => c.start]],
 };
@@ -389,7 +383,7 @@ function product(c, lang, key) {
     <div class="band__inner">
       <div class="hero__split">
       <div>
-      <p class="product__kicker"><b>${esc(p.name)}</b><span class="tag">${esc(p.status)}</span></p>
+      <p class="product__kicker"><b>${esc(p.name)}</b></p>
       <h1>${esc(p.h1)}</h1>
       <p class="hero__lead">${say(p.lead)}</p>
       <div class="hero__actions">${PRODUCT_LINKS[key].map(([href, label], i) => `
@@ -469,7 +463,7 @@ function productCard(c, key, at) {
   const p = c.products[key];
   return `
         <a class="product" href="${at}${key}/">
-          <span class="product__top"><b>${esc(p.name)}</b><span class="tag">${esc(p.status)}</span></span>
+          <span class="product__top"><b>${esc(p.name)}</b></span>
           <span class="product__line">${esc(p.line)}</span>
           <span class="product__more">${esc(c.products.more)} →</span>
         </a>`;
@@ -538,15 +532,18 @@ function docBlock(block, c, r) {
   // A cell of sentences needs room; a cell of code or a word does not. On a
   // phone each row becomes a block and data-th labels its cells.
   const prose = (x) => x.replace(/<code>.*?<\/code>/g, '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '.').length > 40;
-  const tableOf = (cols, rows) => `
+  const tableOf = (cols, rows) => {
+    if (rows.some((cells) => cells.length !== cols.length)) throw new Error(`docs: a row under "${cols.join(' | ')}" does not have ${cols.length} cells`);
+    return `
         <div class="table-wrap">
           <table>
-            <thead><tr>${cols.map((x) => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>
+            <thead><tr>${cols.map((x) => `<th scope="col">${esc(x).replace(/`([^`]+)`/g, '<code>$1</code>')}</th>`).join('')}</tr></thead>
             <tbody>${rows.map((cells) => `
-              <tr>${cells.map((x, i) => `<td data-th="${esc(cols[i])}"${prose(x) ? ' class="is-prose"' : ''}>${x}</td>`).join('')}</tr>`).join('')}
+              <tr>${cells.map((x, i) => `<td data-th="${esc(cols[i].replaceAll('`', ''))}"${prose(x) ? ' class="is-prose"' : ''}>${x}</td>`).join('')}</tr>`).join('')}
             </tbody>
           </table>
         </div>`;
+  };
   switch (kind) {
     case 'p': return `
         <p>${r(a)}</p>`;
@@ -584,75 +581,82 @@ function docBlock(block, c, r) {
 // Plain text of a line that may hold code and links, for <meta>.
 const plain = (s) => s.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1');
 
-// slug is one of DOC_PAGES, or '' for the index. The index is the catalogue of
-// services; a page has the sidebar of its own document and of no other.
+// The sidebar: every document by category, and under the one being read its pages.
+// base leads to docs/ from the page.
+function docNav(c, slug, base) {
+  const d = c.docs;
+  const guide = slug.split('/')[0] || 'start';
+  const link = (s, label) => `<a href="${base}${s}/"${s === slug ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  return `
+      <nav class="docs__nav" aria-label="${esc(d.nav)}">${CATEGORIES.map(([key, guides]) => `
+        <p>${esc(d.categories[key])}</p>
+        <ul>${guides.map((g) => `
+          <li${g === guide ? ' class="is-open"' : ''}>${link(g, d.guides[g][0])}${g === guide ? `
+            <ul>${pagesOf(g).slice(1).map((s) => `<li>${link(s, d.pages[s].h1)}</li>`).join('')}</ul>` : ''}</li>`).join('')}
+        </ul>`).join('')}
+      </nav>`;
+}
+
+// The frame of a docs page: the sidebar (a menu on a narrow screen), the text, and what is on the page.
+const docFrame = (c, nav, [name, title], article, toc) => `
+  <div class="docs">
+    <aside class="docs__side">${nav}
+    </aside>
+    <article class="docs__main">
+      <details class="docs__menu">
+        <summary><span>${esc(name)}</span><b>${esc(title)}</b></summary>${nav}
+      </details>${article}
+    </article>${toc.length > 1 ? `
+    <nav class="docs__toc" aria-label="${esc(c.docs.onPage)}">
+      <p>${esc(c.docs.onPage)}</p>
+      <ul>${toc.map(([id, title]) => `<li><a href="#${id}">${esc(title)}</a></li>`).join('')}</ul>
+    </nav>` : ''}
+  </div>
+`;
+
+// slug is one of DOC_PAGES, or '' for the index, which lists the documents and what each is for.
 function docPage(c, lang, slug) {
   const d = c.docs;
   const guide = slug.split('/')[0];
   const base = '../'.repeat(slug.split('/').filter(Boolean).length) || './';
   const home = base === './' ? '../' : `../${base}`;
   const r = (s) => rich(s, home, base, slug);
-  const catalogue = () => CATEGORIES.map(([key, guides]) => `
-      <section>
-        <h2>${esc(d.categories[key])}</h2>
-        <div class="docs__index">${guides.map((g) => `
-          <a href="${g}/"><b>${esc(d.guides[g][0])}</b><span>${r(d.guides[g][1])}</span></a>`).join('')}${key === 'begin' ? `
-          <a href="start/services/"><b>${esc(d.pages['start/services'].h1)}</b><span>${r(d.index.services)}</span></a>` : ''}
-        </div>
-      </section>`).join('');
+  const nav = docNav(c, slug, base);
   if (!slug) {
-    const main = `
-  <div class="docs docs--index">
-    <article class="docs__main">
+    const article = `
       <h1>${esc(d.index.h1)}</h1>
-      <p class="docs__lead">${r(d.index.lead)}</p>${catalogue()}
-      <section>
-        <h2>${esc(d.index.statusTitle)}</h2>
+      <p class="docs__lead">${r(d.index.lead)}</p>${CATEGORIES.map(([key, guides]) => `
+      <section id="${key}">
+        <h2><a href="#${key}">${esc(d.categories[key])}</a></h2>
+        <div class="docs__index">${guides.map((g) => `
+          <a href="${g}/"><b>${esc(d.guides[g][0])}</b><span>${r(d.guides[g][1])}</span></a>`).join('')}
+        </div>
+      </section>`).join('')}
+      <section id="before">
+        <h2><a href="#before">${esc(d.index.statusTitle)}</a></h2>
         <ul>${d.index.status.map((x) => `<li>${r(x)}</li>`).join('')}</ul>
-      </section>
-    </article>
-  </div>
-`;
-    return frame(c, lang, 'docs/', d.index.title, d.index.description, main);
+      </section>`;
+    const toc = [...CATEGORIES.map(([key]) => [key, d.categories[key]]), ['before', d.index.statusTitle]];
+    return frame(c, lang, 'docs/', d.index.title, d.index.description, docFrame(c, nav, [d.nav, d.overview], article, toc));
   }
   const pg = d.pages[slug];
-  const pages = pagesOf(guide);
   const name = d.guides[guide][0];
-  const category = d.categories[CATEGORIES.find(([, guides]) => guides.includes(guide))[0]];
-  const nav = `
-      <nav class="docs__nav" aria-label="${esc(name)}">
-        <p>${esc(name)}</p>
-        <ul>${pages.map((s) => `
-          <li><a href="${base}${s}/"${s === slug ? ' aria-current="page"' : ''}>${esc(d.pages[s].h1)}</a>${s === slug && pg.sections.length > 1 ? `
-            <ul>${pg.sections.map((x) => `<li><a href="#${x.id}">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}
-        </ul>
-      </nav>`;
-  const i = pages.indexOf(slug);
-  const [prev, next] = [pages[i - 1], pages[i + 1]];
-  const main = `
-  <div class="docs">
-    <aside class="docs__side">
-      <a class="docs__all" href="${base}">← ${esc(d.all)}</a>${nav}
-    </aside>
-    <article class="docs__main">
-      <details class="docs__menu">
-        <summary><span>${esc(name)}</span><b>${esc(pg.h1)}</b></summary>${nav}
-      </details>
-      <nav class="docs__crumbs" aria-label="${esc(d.crumbs)}"><a href="${base}">${esc(d.nav)}</a><span>${esc(category)}</span>${slug === guide ? `<span>${esc(name)}</span>` : `<a href="${base}${guide}/">${esc(name)}</a>`}</nav>
+  const category = CATEGORIES.find(([, guides]) => guides.includes(guide))[0];
+  // The pager follows the sidebar, from one document into the next.
+  const i = DOC_PAGES.indexOf(slug);
+  const turn = (s, label, cls = '') => `
+        <a${cls} href="${base}${s}/"><small>${label}</small><b>${esc(s.split('/')[0] === guide ? d.pages[s].h1 : s.includes('/') ? `${d.guides[s.split('/')[0]][0]} · ${d.pages[s].h1}` : d.guides[s][0])}</b></a>`;
+  const [prev, next] = [DOC_PAGES[i - 1], DOC_PAGES[i + 1]];
+  const article = `
+      <nav class="docs__crumbs" aria-label="${esc(d.crumbs)}"><a href="${base}#${category}">${esc(d.categories[category])}</a>${slug === guide ? '' : `<a href="${base}${guide}/">${esc(name)}</a>`}</nav>
       <h1>${esc(pg.h1)}</h1>
       <p class="docs__lead">${r(pg.lead)}</p>${pg.sections.map((s) => `
       <section id="${s.id}">
         <h2><a href="#${s.id}">${esc(s.title)}</a></h2>${s.blocks.map((b) => docBlock(b, c, r)).join('')}
       </section>`).join('')}
-      <nav class="docs__pager" aria-label="${esc(d.prev)} / ${esc(d.next)}">${prev ? `
-        <a href="${base}${prev}/"><small>← ${esc(d.prev)}</small><b>${esc(d.pages[prev].h1)}</b></a>` : ''}${next ? `
-        <a class="is-next" href="${base}${next}/"><small>${esc(d.next)} →</small><b>${esc(d.pages[next].h1)}</b></a>` : `
-        <a class="is-next" href="${base}"><small>${esc(d.next)} →</small><b>${esc(d.all)}</b></a>`}
-      </nav>
-    </article>
-  </div>
-`;
-  return frame(c, lang, `docs/${slug}/`, `${pg.h1} · ${name} — Native Shell Cloud`, plain(pg.lead), main);
+      <nav class="docs__pager" aria-label="${esc(d.prev)} / ${esc(d.next)}">${prev ? turn(prev, `← ${esc(d.prev)}`) : ''}${next ? turn(next, `${esc(d.next)} →`, ' class="is-next"') : ''}
+      </nav>`;
+  return frame(c, lang, `docs/${slug}/`, `${pg.h1} · ${name} — Native Shell Cloud`, plain(pg.lead), docFrame(c, nav, [name, pg.h1], article, pg.sections.map((s) => [s.id, s.title])));
 }
 
 // The docs of both languages must have the same sections, samples and tables.
@@ -806,8 +810,8 @@ const deployBands = (c) => `
       <h2>${esc(c.project.title)}</h2>
       <div class="pillar__grid">
         <div class="pillar__show">${codePanel('cloud.ts', CLOUD_TS, 'ts', c)}
-          <ul class="chips">${HOSTS.map(([h, ran]) => `
-            <li${ran ? '' : ' class="todo"'}><i></i>${esc(h)} <small>${esc(ran ? c.clients.ran : c.clients.notRun)}</small></li>`).join('')}
+          <ul class="chips">${HOSTS.map((h) => `
+            <li><i></i>${esc(h)} <small>${esc(c.clients.ran)}</small></li>`).join('')}
           </ul>
           <p class="note">${esc(c.clients.note)}</p>
         </div>
@@ -897,7 +901,7 @@ ${homeEcosystem(c)}
 
   <section class="band closing" id="start" data-ground>
     <div class="band__inner">
-      <h2>${esc(c.closing.title[0])}${esc(c.closing.title[1])}</h2>
+      <h2>${esc(c.closing.title)}</h2>
       <p class="lead">${esc(c.closing.body)}</p>
       <div class="closing__actions">
         <a class="button button--accent button--big" href="docs/start/">${esc(c.start)}</a>
@@ -949,6 +953,17 @@ for (const lang of ['en', 'zh-CN']) {
     process.exit(1);
   }
 }
+// Words no page shows go stale unseen, so the build notes what the templates read
+// and fails, at the end, for what is left.
+const words = new Set(), read = new Set();
+function watched(v, path) {
+  if (!v || typeof v !== 'object') return v;
+  for (const k of Object.keys(v)) if (typeof v[k] === 'string') words.add(`${path}${k}`);
+  const inner = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, watched(x, `${path}${k}.`)]));
+  return new Proxy(Array.isArray(v) ? Object.assign([], inner) : inner, { get: (o, k) => { if (typeof o[k] === 'string') read.add(`${path}${String(k)}`); return o[k]; } });
+}
+for (const lang of ['en', 'zh-CN']) copy[lang] = watched(copy[lang], '');
+
 const sectionIds = Object.fromEntries(DOC_PAGES.map((s) => [s, copy.en.docs.pages[s].sections.map((x) => x.id)]));
 
 await rm(here('dist/docs/'), { recursive: true, force: true });
@@ -984,6 +999,11 @@ for (const [lang, root] of [['en', 'dist/'], ['zh-CN', 'dist/zh-CN/']]) {
     await mkdir(here(`${root}docs/${slug}`), { recursive: true });
     await writeFile(here(`${root}docs/${slug}${slug ? '/' : ''}index.html`), docPage(copy[lang], lang, slug));
   }
+}
+const unread = [...words].filter((w) => !read.has(w));
+if (unread.length) {
+  console.error(`copy: no page shows ${unread.join(', ')}`);
+  process.exit(1);
 }
 // What the entry answers for a path the site does not have. Paths are absolute:
 // the page is served under whatever address was asked for.

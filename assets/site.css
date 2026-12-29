@@ -309,38 +309,32 @@ td strong { color: var(--citrus); font-weight: 560; }
   .timeline__legend li span:last-child { grid-column: 2 / -1; }
 }
 
-/* ---- docs: a sidebar of pages and one readable column ---- */
-.docs { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: start; width: min(1280px, calc(100% - 3rem)); margin: 0 auto; padding: 2.75rem 0 5rem; }
+/* ---- docs: a sidebar of all documents, one readable column, and what is on the page ---- */
+.docs { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 12rem; gap: clamp(2rem, 3.5vw, 4rem); align-items: start; width: min(1280px, calc(100% - 3rem)); margin: 0 auto; padding: 2.75rem 0 5rem; }
 .docs__side { position: sticky; top: calc(var(--nav-height) + 1.5rem); max-height: calc(100vh - var(--nav-height) - 3rem); overflow-y: auto; padding-inline-end: 0.5rem; }
-.docs__all { display: block; margin: 0 0 1.1rem 0.7rem; color: var(--muted-foreground); font-size: 0.85rem; text-decoration: none; }
-.docs__all:hover { color: var(--foreground); }
 .docs__nav ul { margin: 0; padding: 0; list-style: none; }
 .docs__nav a { display: block; padding: 0.32rem 0.7rem; border-radius: 8px; color: var(--muted-foreground); font-size: 0.92rem; text-decoration: none; }
 .docs__nav a:hover { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 5%, transparent); }
 .docs__nav a[aria-current] { color: var(--foreground); font-weight: 580; background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-.docs__nav ul ul { margin: 0.25rem 0 0.5rem 0.7rem; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--border); }
-.docs__nav ul ul a { padding: 0.2rem 0.6rem; font-size: 0.85rem; }
-.docs__nav ul ul a[aria-current] { position: relative; background: none; font-weight: 540; }
-.docs__nav ul ul a[aria-current]::before { content: ""; position: absolute; inset: 0.3rem auto 0.3rem calc(-0.5rem - 2px); width: 3px; border-radius: 2px; background: #93c821; }
-.docs__nav > p { margin: 0 0 0.5rem 0.7rem; color: var(--foreground); font-size: 0.98rem; font-weight: 620; }
+.docs__nav > p { margin: 1.6rem 0 0.35rem 0.7rem; color: var(--faint); font-size: 0.82rem; }
+.docs__nav > p:first-child { margin-top: 0; }
+.docs__nav ul ul { margin: 0.2rem 0 0.5rem 0.7rem; padding-inline-start: 0.4rem; border-inline-start: 1px solid var(--border); }
+.docs__nav ul ul a { padding: 0.24rem 0.6rem; font-size: 0.87rem; }
+.docs__nav .is-open > a { color: var(--foreground); }
+.docs__toc { position: sticky; top: calc(var(--nav-height) + 1.5rem); max-height: calc(100vh - var(--nav-height) - 3rem); overflow-y: auto; font-size: 0.85rem; }
+.docs__toc p { margin: 0.3rem 0 0.6rem; font-weight: 580; }
+.docs__toc ul { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.docs__toc a { color: var(--muted-foreground); text-decoration: none; }
+.docs__toc a:hover, .docs__toc a[aria-current] { color: var(--foreground); }
+.docs__toc a[aria-current] { font-weight: 540; }
 .docs__menu { display: none; margin-bottom: 2rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
 .docs__menu summary { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.7rem 0.9rem; cursor: pointer; font-size: 0.92rem; }
 .docs__menu summary span { color: var(--muted-foreground); }
 .docs__menu summary b { font-weight: 580; }
 .docs__menu .docs__nav { padding: 0 0.4rem 0.6rem; }
-.docs__menu .docs__nav > p { display: none; }
 
 .docs__main { min-width: 0; max-width: 53rem; }
 .docs__main h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 3.8vw, 3rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; }
-/* The index has no sidebar: it is the list of documents. */
-.docs--index { grid-template-columns: minmax(0, 1fr); }
-.docs--index .docs__main { max-width: none; }
-.docs--index .docs__main section { margin-top: 2.25rem; padding-top: 0; border-top: 0; }
-.docs--index .docs__main h2 { font-size: 1.25rem; }
-.docs--index .docs__lead { max-width: 53rem; }
-.docs--index .docs__index { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.8rem; }
-.docs--index .docs__index a { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0.95rem 1.05rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-.docs--index .docs__index a:hover { border-color: color-mix(in srgb, var(--citrus) 45%, var(--border)); }
 .docs__crumbs { display: flex; flex-wrap: wrap; margin-bottom: 0.9rem; color: var(--faint); font-size: 0.85rem; }
 .docs__crumbs > * + *::before { content: "/"; margin-inline: 0.5rem; color: var(--faint); }
 .docs__crumbs a { color: var(--muted-foreground); text-decoration: none; }
@@ -396,6 +390,10 @@ td strong { color: var(--citrus); font-weight: 560; }
 .docs__pager b { font-weight: 600; }
 html[lang^="zh"] .docs__main :is(h1, h2) { letter-spacing: 0; }
 
+@media (max-width: 1180px) {
+  .docs { grid-template-columns: 14rem minmax(0, 1fr); }
+  .docs__toc { display: none; }
+}
 @media (max-width: 940px) {
   .docs { grid-template-columns: minmax(0, 1fr); padding-top: 1.5rem; }
   .docs__side { display: none; }
@@ -431,7 +429,6 @@ html[lang^="zh"] .docs__main :is(h1, h2) { letter-spacing: 0; }
 }
 
 /* ---- the bar: a few section links, then Docs and Get started as two buttons ---- */
-.brand__sub { margin-inline-start: -0.5rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.9rem; text-decoration: none; }
 .site-nav__end .nav-btn { display: inline-flex; align-items: center; height: 2rem; padding: 0 0.8rem; font-size: 0.88rem; font-weight: 540; }
 .site-nav__end .lang-link { margin-inline-end: 0.35rem; }
 
@@ -476,7 +473,7 @@ html[lang^="zh"] .docs__main :is(h1, h2) { letter-spacing: 0; }
 }
 @media (max-width: 640px) {
   .footer__cols { width: calc(100% - 2rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-nav__end .icon-link, .site-nav__end .lang-link, .brand__sub { display: none; }
+  .site-nav__end .icon-link, .site-nav__end .lang-link, .site-nav__end .nav-btn--docs, .brand__sub { display: none; }
   .pillar__list--steps li { grid-template-columns: 1.6rem minmax(0, 1fr); }
   .pillar__list--steps span { grid-column: 2; }
 }
@@ -570,7 +567,7 @@ html:not(.light) .timeline { --t-ok: #c8f26d; --t-relogin: #8fbf2c; }
 .site-nav__end .nav-menu nav a.is-first { margin-top: 0.4rem; }
 @media (max-width: 860px) {
   .nav-menu { display: block; }
-  .site-nav__end .icon-link, .site-nav__end .lang-link, .site-nav__end .nav-btn--docs { display: none; }
+  .site-nav__end .icon-link, .site-nav__end .lang-link, .site-nav__end .nav-btn--docs, .brand__sub { display: none; }
 }
 
 /* The smallest phones have room for the name and the menu; the hero has the same button. */
@@ -614,8 +611,8 @@ html:not(.light) .timeline { --t-ok: #c8f26d; --t-relogin: #8fbf2c; }
 @media (prefers-reduced-motion: reduce) { .product { transition: none; } .product:hover { transform: none; } }
 
 /* ---- top navigation: entries that open a panel as wide as the page ---- */
+.brand__sub { margin-inline-start: -0.5rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.9rem; text-decoration: none; }
 .site-nav__links { align-items: stretch; align-self: stretch; gap: 0.25rem; }
-.site-nav__links > a { align-self: center; }
 .drop { display: flex; }
 .drop summary { display: inline-flex; align-items: center; gap: 0.35rem; height: 100%; padding: 0 0.65rem; color: var(--muted-foreground); font-size: 0.9rem; list-style: none; cursor: pointer; user-select: none; }
 .drop summary::-webkit-details-marker { display: none; }
@@ -630,6 +627,8 @@ html:not(.light) .timeline { --t-ok: #c8f26d; --t-relogin: #8fbf2c; }
 .site-nav__links .drop__inner a[aria-current] { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
 html[lang^="zh"] .site-nav__links .drop__inner a { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .drop summary svg { transition: none; } }
+html[lang^="zh"] .site-nav__links .drop__inner a { font-weight: 400; }
+.drop summary:focus-visible { outline-offset: -4px; }
 
 /* ---- the home hero: the headline is the promise ---- */
 .hero:not(.hero--page) .hero__inner { align-items: end; min-height: min(46rem, calc(100vh - var(--nav-height))); padding-block: clamp(3rem, 7vw, 5.5rem); }
@@ -637,9 +636,7 @@ html[lang^="zh"] .site-nav__links .drop__inner a { letter-spacing: 0; }
 html[lang="en"] .hero:not(.hero--page) h1 { font-size: clamp(2.6rem, 6.1vw, 5.5rem); }
 .hero:not(.hero--page) .hero__lead { max-width: 33rem; color: var(--muted-foreground); }
 .closing--plain { border-bottom: 0; }
-html[lang^="zh"] .site-nav__links .drop__inner a { font-weight: 400; }
 .closing--plain .band__inner { padding-bottom: clamp(4rem, 8vw, 6.5rem); }
-.drop summary:focus-visible { outline-offset: -4px; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); max-width: 60rem; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding-top: 1.75rem; border-top: 1px solid var(--line); }
 .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .facts dd { display: flex; align-items: baseline; margin: 0; font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 2.8rem); font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
@@ -677,12 +674,9 @@ html[lang^="zh"] .site-nav__links .drop__inner a { font-weight: 400; }
 .hero--page h1 { text-wrap: balance; }
 html[lang^="zh"] .hero--page h1 { word-break: normal; overflow-wrap: normal; }
 .hero__split { align-items: start; }
-/* The three product pages share one skeleton, so moving between them moves nothing:
-   room for a headline of two lines and for the tallest board. */
+/* Deploy, Farm and Watch have headings of one line. Room for the tallest board, so moving
+   between the pages moves nothing. */
 @media (min-width: 941px) {
-  .hero--product h1 { max-width: 12.5em; min-height: 2.16em; }
-  html[lang^="zh"] .hero--product h1 { max-width: 8em; }
-  .hero--product .hero__lead { min-height: 3.2em; }
   .hero__split { min-height: 23rem; }
 }
 @media (min-width: 941px) { .hero--product .facts dt { min-height: 3em; } }

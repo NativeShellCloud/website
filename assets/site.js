@@ -1,4 +1,4 @@
-// Theme switch, copy buttons, the timeline's readout, the menu and the docs sidebar. The page reads without this file.
+// Theme switch, copy buttons, the timeline's readout, the menu and the docs' lists. The page reads without this file.
 
 const root = document.documentElement;
 
@@ -119,10 +119,16 @@ for (const menu of document.querySelectorAll('[data-menu]')) {
   }
 }
 
-// The docs sidebar marks the section being read.
+// The docs: the sidebar shows where the page is, and the list of the page's
+// sections marks the one being read.
 {
   const side = document.querySelector('.docs__side');
-  const links = side ? [...side.querySelectorAll('a[href^="#"]')] : [];
+  const here = side?.querySelector('[aria-current]');
+  if (here) {
+    const box = side.getBoundingClientRect(), r = here.getBoundingClientRect();
+    if (r.bottom > box.bottom - 40) side.scrollTop = r.top - box.top - box.height / 3;
+  }
+  const links = [...document.querySelectorAll('.docs__toc a')];
   const sections = links.map((a) => document.getElementById(a.hash.slice(1)));
   let now = -1, queued = false;
   const mark = () => {
@@ -131,12 +137,7 @@ for (const menu of document.querySelectorAll('[data-menu]')) {
     const i = end ? sections.length - 1 : sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.3);
     if (i === now) return;
     links[now]?.removeAttribute('aria-current');
-    now = i;
-    const link = links[i];
-    if (!link) return;
-    link.setAttribute('aria-current', 'location');
-    const box = side.getBoundingClientRect(), r = link.getBoundingClientRect();
-    if (r.top < box.top + 40 || r.bottom > box.bottom - 40) side.scrollTop += r.top - box.top - box.height / 2;
+    links[now = i]?.setAttribute('aria-current', 'location');
   };
   if (links.length) {
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });

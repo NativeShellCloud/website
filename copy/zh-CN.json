@@ -1,14 +1,11 @@
 {
-  "title": "Native Shell Cloud — Native Shell 云平台",
-  "description": "Native Shell 云平台：用一个命令行部署后端、跑真机测试、监控线上状态，所有资源都在你自己的云账号里。",
+  "title": "Native Shell Cloud — Native Shell 的云",
+  "description": "部署 Native Shell 应用的后端，在各种设备上运行测试，检查应用是否可用。资源都在你自己的云账号里。",
   "skip": "跳到正文",
   "nav": {
     "menu": "菜单",
-    "how": "部署",
-    "migration": "迁移",
     "security": "安全",
     "status": "验证状态",
-    "roadmap": "路线",
     "nsh": "Native Shell",
     "system": "跟随系统",
     "light": "浅色",
@@ -16,18 +13,11 @@
     "theme": "主题",
     "otherLang": "English",
     "github": "GitHub",
-    "guide": "部署指南"
+    "ecosystem": "生态",
+    "record": "验证记录"
   },
   "badge": "概念验证",
-  "slogan": "Native Shell 云平台",
-  "yourAccount": "你自己的账号",
   "start": "快速开始",
-  "how": "怎么部署",
-  "stats": [
-    "个部署目标",
-    "份文件定义整个后端",
-    "行应用代码因换云而修改"
-  ],
   "timeline": {
     "bar": "Cloudflare → AWS",
     "tag": "实测",
@@ -51,12 +41,12 @@
   },
   "cmd": {
     "title": "一条命令，换一个 --target",
-    "lead": "cloud.ts 不变，--target 决定后端建在哪。nshc 创建资源、部署入口、等它应答，然后返回一个地址。不写 --target 时，首次部署会在三者中取第一个能运行 cloud.ts 所声明内容的；在项目目录里只敲 nshc，等于 nshc deploy。",
+    "lead": "--target 决定后端建在哪里，cloud.ts 不变。nshc 创建资源，部署入口，等它应答，然后打印地址。不写 --target 时，首次部署在三者中取第一个能运行你的 cloud.ts 的。",
     "rows": [
       [
         "Cloudflare",
         "Worker + D1。可绑定自定义域名，验证码经 Cloudflare Email Service 发出。",
-        "需要 API 令牌。本站即如此部署。"
+        "需要 API 令牌。本站就是这样部署的。"
       ],
       [
         "AWS",
@@ -78,8 +68,8 @@
     "more": "查看部署指南"
   },
   "project": {
-    "title": "整个后端只有一份文件",
-    "lead": "用哪朵云是命令行参数，不写进代码。账号、区域和资源名都不进仓库。",
+    "title": "一个文件声明整个后端",
+    "lead": "用哪个云写在命令行里。账号、区域和资源名都不进仓库。",
     "files": [
       [
         "App.tsx",
@@ -97,16 +87,11 @@
         "cloud.members.json",
         "成员名单，随代码一起审查和版本管理"
       ]
-    ],
-    "points": [
-      "静态解析：nshc 只解析 cloud.ts，从不执行项目代码。",
-      "纯 TypeScript 客户端：只依赖 fetch、crypto 和 nsh Storage，可运行在所有 nsh 目标上。",
-      "零改动可验证：迁移前后比对这些文件的摘要。"
     ]
   },
   "clouds": {
-    "title": "各平台的原生服务，同一套协议",
-    "lead": "应用只访问一个地址。地址后面可以是 Cloudflare 的 Worker、AWS 的 Lambda，或容器里的同一个入口程序。路由、状态码、错误码完全一致，中间没有网关。",
+    "title": "三种部署目标，同一套 API",
+    "lead": "应用只访问一个地址。在 Cloudflare 上由 Worker 应答，在 AWS 上由 Lambda 应答，在你自己的服务器上由容器里的入口程序应答。路由、状态码和错误码都相同。",
     "path": {
       "app": "你的应用",
       "appSub": "任意 nsh 构建产物",
@@ -167,165 +152,90 @@
     "more": "每项功能背后是什么"
   },
   "clients": {
-    "title": "一份客户端，所有 nsh 目标",
-    "lead": "同一份 nsh 测试：验证码登录，增删改待办，重启后会话保持，最后退出。在以下宿主上各跑一遍。",
     "ran": "3 项通过",
-    "notRun": "未运行",
-    "note": "前五个在本机连接生成的 Worker。Linux、Windows 和 Android 经 nshc farm 运行，连接的是跑在数据库文件上的入口程序。以上为开发宿主，打包后的安装包尚未测试。令牌存于 nsh Storage，不是系统钥匙串。"
+    "note": "前五个在本机连接生成的 Worker。Linux、Windows 和 Android 经 nshc farm 运行，连接的是跑在数据库文件上的入口程序。令牌存在 nsh Storage 里，不在系统钥匙串里。"
   },
   "migrate": {
-    "title": "切换前失败，自动回滚",
-    "lead": "任何时刻只有一个写端。新端就绪并开始应答之前，源端照常服务；之后才停写、复制、校验、切换。切换前任何一步失败，nshc 都会关闭新端，让源端继续接收写入。",
+    "title": "把运行中的应用搬到另一个云",
+    "lead": "新端开始应答之前，源端照常接收写入。之后停写，nshc 复制数据、比对、切换。切换前任何一步失败，nshc 都会关闭新端，重新打开源端。",
     "steps": [
       {
         "title": "Plan",
-        "body": "检查模型、成员、容量和回程限制。",
-        "fail": "不写入，不创建任何资源。"
+        "body": "检查模型、成员和数据量。"
       },
       {
         "title": "Prepare",
-        "body": "创建空目标并关闭写入。部署它的入口，确认它开始应答。",
-        "fail": "源端从未停写。"
+        "body": "创建空目标并关闭写入。部署它的入口，确认它开始应答。"
       },
       {
         "title": "Freeze",
-        "body": "在源端数据库里停写，等在途写入结束，并证明写入确实被拒。",
-        "fail": "无法证明就不复制。"
+        "body": "在源端数据库里停写，等在途写入结束，再发一次必须被拒绝的测试写入。"
       },
       {
         "title": "Copy",
-        "body": "按稳定 ID 读取，规范化后导入空目标。",
-        "fail": "同一批可以重跑。"
+        "body": "按稳定 ID 读取，规范化后导入空目标。"
       },
       {
         "title": "Verify",
-        "body": "逐字段、逐用户比对。两个探针用户在真实目标上写入，然后删除。",
-        "fail": "隔离目标，恢复源端。"
+        "body": "逐字段、逐用户比对。两个探针用户在真实目标上写入，然后删除。"
       },
       {
         "title": "Switch",
-        "body": "一次明确确认。旧端保持关闭，新端开放，地址改指向。",
-        "fail": "目标一旦接受过写入，不再自动回切。"
+        "body": "再确认一次，关闭旧端，打开新端，把地址指过去。"
       },
       {
         "title": "Retain",
-        "body": "旧端的数据保留，但不再对外提供：所有请求都返回 409 moved 和新地址。",
-        "fail": "删除前再次确认。"
+        "body": "旧端的数据保留，但不再对外提供：所有请求都返回 409 moved 和新地址。"
       }
-    ],
-    "tableTitle": "行数相同，不代表数据正确",
-    "tableLead": "两次迁移前后都是 3 行。只数行数，会漏掉已删除的记录复活、新记录丢失、状态和归属出错。所以按稳定 ID 逐字段、逐用户比对。",
-    "cols": [
-      "待办",
-      "用户",
-      "离开 Cloudflare 前",
-      "在 AWS 上使用后",
-      "迁回 Cloudflare 后"
-    ],
-    "rows": [
-      [
-        "T1　发布第一个 NSH 应用",
-        "A",
-        "待办",
-        "已完成",
-        "已完成"
-      ],
-      [
-        "T2　临时任务",
-        "A",
-        "待办",
-        "已删除",
-        "不存在"
-      ],
-      [
-        "T3　B 的采购单",
-        "B",
-        "待办",
-        "待办",
-        "仅 B 可见"
-      ],
-      [
-        "T4　检查迁回后的数据",
-        "A",
-        "不存在",
-        "待办",
-        "待办"
-      ]
     ]
   },
   "security": {
-    "title": "可以从外部验证的安全规则",
-    "lead": "验收以匿名、A、B 三种身份直接调用 API，不经过应用。管理员查询不算权限验证。",
+    "title": "安全规则，以及怎么检查",
+    "lead": "测试以三种身份直接调用 API：匿名、成员 A、成员 B。",
     "cards": [
       {
         "title": "登录",
-        "body": "6 位验证码，10 分钟有效，错 5 次作废，一个验证码只能登录一次。错误次数按每次登录单独计算，别人猜错不会让你的验证码作废；请求次数按网络和邮箱限制。验证码和令牌只存哈希。"
+        "body": "6 位验证码 10 分钟内有效，可以错 5 次，只能登录一次。错误次数按每次登录计算，别人猜错不会让你的验证码作废。索要验证码的次数按网络和邮箱限制。验证码和令牌只存哈希。"
       },
       {
-        "title": "无法探测成员",
-        "body": "请求验证码时，成员和陌生邮箱得到相同的应答，并且每次应答都至少等 1.5 秒。修复之前成员约 800 毫秒，陌生邮箱约 4 毫秒。"
+        "title": "陌生人看不出谁是成员",
+        "body": "索要验证码时，成员和陌生邮箱得到相同的应答，并且都至少等 1.5 秒。加上等待之前，成员约 800 毫秒，陌生邮箱约 4 毫秒。"
       },
       {
-        "title": "记录只属于它的主人",
-        "body": "在 AWS 上，即使以请求角色直连数据库执行 SQL，读、改、删别人的记录都是零行。移除成员后，下一次请求起就失去访问。"
+        "title": "一条记录只归一个成员",
+        "body": "用 PostgreSQL 时，以入口的角色直接执行 SQL，读、改、删别人的记录都是零行。移除成员并部署之后，他的下一个请求就会被拒绝。"
       },
       {
         "title": "只有一个写端",
-        "body": "写状态存在数据库里：open、frozen、import、probe、moved。崩溃恢复时 nshc 先读两端的实际状态，目标一旦接受过写入就绝不重开源端。"
+        "body": "每个数据库都记着自己是否接受写入：open、frozen、import、probe、moved。崩溃之后，nshc 先读两端的状态。目标接受过写入的话，它不会重新打开源端。"
       }
     ]
   },
   "status": {
     "title": "已验证与未验证",
-    "lead": "Native Shell Cloud 是概念验证，默认运行在本机替身上。左列另在真实账号上跑过，除非该条注明仅在本机。",
+    "lead": "左列在真实账号上跑过，注明只在一台机器上的除外。",
     "doneTitle": "真实环境跑过",
     "openTitle": "还没有"
   },
-  "roadmap": {
-    "title": "下一步：托管服务",
-    "lead": "现在需要自带云账号。托管形态省去账号、发信域名和证书，并保留出口：同一条命令迁回你自己的账号。目前只有设计。",
-    "phases": [
-      {
-        "title": "接缝（已完成）",
-        "body": "云已收进统一接口后面的适配器，状态也一样。nshc conformance 通过 HTTP 验证任意入口，两端入口各 36 项通过。"
-      },
-      {
-        "title": "入口路由",
-        "body": "域名始终指向一个路由。切换只是改一个指针：不改 DNS，没有空档。"
-      },
-      {
-        "title": "托管发信",
-        "body": "两端都通过同一个发信服务发验证码，不用自己接入发信域名。"
-      },
-      {
-        "title": "托管目标",
-        "body": "不需要云账号的 nshc deploy --target nsh，以及迁入和迁出。"
-      }
-    ]
-  },
   "closing": {
-    "title": [
-      "从一条命令",
-      "开始"
-    ],
-    "body": "构建 nshc，两分钟内在本机跑起一个后端。不需要任何云账号。",
+    "title": "在本机跑起一个后端",
+    "body": "构建 nshc，创建待办应用，用 nshc dev 启动。这几步不需要云账号。",
     "copy": "复制",
     "copied": "已复制",
     "failed": "请手动选中复制"
   },
   "footer": {
-    "line": "Native Shell Cloud 是面向 Native Shell 应用的概念验证。",
-    "docs": "设计、协议和验证记录在仓库的 docs 目录里。",
+    "line": "为 Native Shell 应用部署后端、测试设备、检查可用性。",
     "independent": "Native Shell Cloud 是围绕 NSH 构建的独立项目，不是 Longbridge 的产品。",
     "cols": [
-      "产品",
+      "功能",
       "文档",
-      "更多"
+      "项目"
     ]
   },
   "probe": {
-    "title": "不登录，试着闯进来",
-    "lead": "以下请求从你的浏览器发往本站后端，不带令牌，或带一个编造的令牌。每一个都应被拒绝，结果就显示在这里。",
+    "title": "不带令牌调用本站的后端",
+    "lead": "你的浏览器发出五个请求，不带令牌或带一个编造的，并把每个应答和协议规定的结果放在一起显示。",
     "run": "发送这 5 个请求",
     "again": "再发一次",
     "expect": "应为",
@@ -339,11 +249,10 @@
       "用一个从未签发过的令牌读取",
       "猜一个 id 去删别人的行"
     ],
-    "note": "同样的检查，加上登录后的另外 25 项，都在 nshc conformance 里。"
+    "note": "nshc conformance 也会检查这些，登录之后还有另外 28 项。"
   },
   "conform": {
-    "title": "协议可以从外部验证",
-    "lead": "nshc conformance 只走 HTTP，对任何入口都能跑。以下是 2026-12-27 对本站的输出，未登录。"
+    "lead": "2026-12-30 对本站运行 nshc conformance 的输出，未登录。它只走 HTTP，对任何入口都能运行。"
   },
   "tree": {
     "here": "本页在这里"
@@ -353,9 +262,7 @@
     "overview": "总览",
     "prev": "上一篇",
     "next": "下一篇",
-    "all": "全部文档",
     "crumbs": "所在位置",
-    "home": "阅读文档",
     "labels": {
       "Terminal": "Terminal",
       "Output": "输出",
@@ -363,29 +270,29 @@
       "Project": "项目文件",
       "Any error": "错误应答",
       "A record": "一条记录",
-      "A failed comparison": "比较失败时"
+      "A failed comparison": "比较失败时",
+      "Address": "地址"
     },
     "index": {
       "title": "文档 — Native Shell Cloud",
-      "description": "Native Shell Cloud 的文档，每个服务一份：Auth、Data、Storage、Hosting、API、Deploy、Migration、Farm 和 Watch。",
+      "description": "Native Shell Cloud 的文档：编写后端、部署上线、更新已安装的应用、测试和检查。",
       "h1": "文档",
-      "lead": "每个服务有自己的一份文档：它是什么、怎么上手、参考和限制。文档里的命令都实际跑过，大多是在本机替身上。只在一台机器上跑过的，或者从没在真实环境跑过的，会写明。",
-      "statusTitle": "先知道这几件事",
+      "lead": "文档按一个后端经历的顺序排列：先在本机跑起来，再编写、上线，然后测试和检查。",
+      "statusTitle": "开始之前",
       "status": [
-        "Native Shell 是框架，Native Shell Cloud 是部署它做出来的东西的地方。两者互不依赖：nsh 应用没有这个项目也能运行，这里建出的后端可以跑在三种目标的任意一种上。这个项目提供的是从应用到后端最短的那条路：在应用目录里 `nshc init`，用 `nshc dev` 在本机运行，用 `nshc` 部署。",
-        "Native Shell Cloud 是概念验证。目前没有发布好的可执行文件，`nshc` 要从仓库自己构建。",
-        "不设环境开关时，所有目标都是本机上的替身，不会碰任何云账号。真实账号怎么用，见 [Deploy](doc:deploy)。",
-        "模型只有两种字段类型：`string` 和 `boolean`；访问规则只有一条：记录归创建它的成员所有。",
-        "哪些验证过、哪些没有，列在 [Deploy 页](home:deploy/#status)。"
-      ],
-      "services": "每项功能在 Cloudflare、AWS 和容器目标上分别由哪个服务承担。"
+        "Native Shell 是写应用的框架，Native Shell Cloud 给这个应用提供后端。没有它，nsh 应用也能运行。",
+        "这是概念验证，没有发布好的可执行文件，`nshc` 要从仓库自己构建。",
+        "设置环境开关之前，所有目标都是本机上的替身。怎么用真实账号，见 [Deploy](doc:deploy)。",
+        "模型有两种字段类型：`string` 和 `boolean`；访问规则只有一条：记录归创建它的成员所有。",
+        "文档里的命令都跑过。只在一台机器上跑过，或者没在真实账号上跑过的，页面里会写明。清单在 [Deploy 页](home:deploy/#status)。"
+      ]
     },
     "categories": {
       "begin": "从这里开始",
-      "backend": "后端",
-      "operate": "部署与迁移",
-      "quality": "测试与监控",
-      "tools": "开发工具"
+      "build": "编写后端",
+      "ship": "上线与更新",
+      "check": "测试与检查",
+      "lookup": "参考"
     },
     "guides": {
       "start": [
@@ -410,7 +317,7 @@
       ],
       "protocol": [
         "API 接口",
-        "以上服务前面的 HTTP 接口，每个云上都一样。"
+        "HTTP 路由、状态码和错误码，每个云上都一样。"
       ],
       "deploy": [
         "Deploy 部署",
@@ -426,7 +333,7 @@
       ],
       "watch": [
         "Watch 可用性检查",
-        "应用不可用时告诉你。"
+        "从外部检查应用是否可用。"
       ],
       "cloud-ts": [
         "cloud.ts",
@@ -438,7 +345,11 @@
       ],
       "cli": [
         "nshc 命令行",
-        "全部命令，以及各自的文档在哪里。"
+        "全部命令的列表，以及在本机开发用的命令。"
+      ],
+      "package": [
+        "Package 应用更新",
+        "让已安装的应用不用重装就拿到新代码。"
       ]
     },
     "or": "或",
@@ -495,7 +406,7 @@
     "pages": {
       "start": {
         "h1": "快速开始",
-        "lead": "构建 `nshc`，新建一个项目，部署在自己的机器上，登录，写入一条记录。几分钟就够，不需要云账号。",
+        "lead": "构建 `nshc`，新建一个项目，部署在本机，登录，写入一条记录。不需要云账号。",
         "sections": [
           {
             "id": "need",
@@ -548,7 +459,7 @@
               ],
               [
                 "p",
-                "`--owner` 是 `cloud.members.json` 里的第一个成员。登录靠邀请：只有这个文件里的邮箱会收到验证码。"
+                "`--owner` 是 `cloud.members.json` 里的第一个成员。只有这个文件里的邮箱会收到验证码，除非应用打开了[开放注册](doc:auth/members#open)。"
               ],
               [
                 "p",
@@ -697,7 +608,7 @@
       },
       "start/services": {
         "h1": "服务与云",
-        "lead": "应用需要哪些功能，就在 `cloud.ts` 里声明哪些。不用写任何云服务的名字：每个云用它自己的服务来承担，应用代码不变。",
+        "lead": "在 `cloud.ts` 里声明应用需要的功能。每个云用自己的服务来提供，代码里不用写这些服务的名字。",
         "sections": [
           {
             "id": "map",
@@ -760,7 +671,7 @@
               [
                 "list",
                 [
-                  "函数，也就是在服务端运行你自己的代码。后端只运行 `cloud.ts` 能声明的东西。",
+                  "函数，也就是在服务端运行你自己的代码。",
                   "队列、定时任务和实时更新。",
                   "用密码、Google、Apple 或 GitHub 登录。",
                   "成员之间共享的记录或文件，以及公开的记录或文件。公开的只有网站。"
@@ -772,7 +683,7 @@
       },
       "auth": {
         "h1": "什么是 Auth",
-        "lead": "成员用邮箱收到的 6 位验证码登录。`cloud.ts` 里写一行就够了，验证码、会话和成员检查都由后端处理。",
+        "lead": "成员用邮箱收到的 6 位验证码登录。在 `cloud.ts` 里写一行来声明，验证码、会话和成员检查由后端处理。",
         "sections": [
           {
             "id": "what",
@@ -782,7 +693,7 @@
                 "list",
                 [
                   "成员用邮件里的 6 位验证码登录，没有密码要保存或找回。",
-                  "只对名单开放，`cloud.members.json` 里的邮箱才能登录。",
+                  "`cloud.members.json` 里的邮箱才能登录。在 Cloudflare 上可以[开放注册](doc:auth/members#open)，任何有邮箱的人都能登录。",
                   "登录一次在设备上保留 30 天。移除成员后立刻失效。",
                   "规则在每个云上都一样，用同一组测试检查。"
                 ]
@@ -840,7 +751,7 @@
       },
       "auth/start": {
         "h1": "快速上手",
-        "lead": "声明登录、加一个成员，然后在应用里调用。用 `nshc dev` 时不需要发邮件，也不需要云账号。",
+        "lead": "声明登录、加一个成员，然后在应用里调用。`nshc dev` 不发邮件，也不需要云账号。",
         "sections": [
           {
             "id": "declare",
@@ -852,11 +763,11 @@
               ],
               [
                 "p",
-                "`auth` 必须写，`auth.emailOTP()` 是唯一的方式，没有选项。"
+                "`auth` 必须写，`auth.emailOTP()` 是唯一的方式。"
               ],
               [
                 "p",
-                "没有开放注册。只有 `cloud.members.json` 里的邮箱能登录："
+                "`cloud.members.json` 里的邮箱可以登录。想让任何人都能登录，见[开放注册](doc:auth/members#open)。"
               ],
               [
                 "code",
@@ -890,7 +801,7 @@
       },
       "auth/members": {
         "h1": "管理成员",
-        "lead": "`cloud.members.json` 决定谁能登录。改它不会动任何目标，下一次 `nshc deploy` 才会同步。",
+        "lead": "`cloud.members.json` 决定谁能登录。改动在下一次 `nshc deploy` 时生效。",
         "sections": [
           {
             "id": "add",
@@ -921,7 +832,39 @@
             "blocks": [
               [
                 "p",
-                "把名单放在别处的文件里，用 `--members-file <path>` 指定。`gen`、`deploy`、`dev`、`migrate`、`members` 和 `watch enable` 都接受它。"
+                "把名单放在别处的文件里，用 `--members-file <path>` 指定。`gen`、`deploy`、`dev`、`migrate`、`members`、`farm` 和 `watch enable` 都接受它。"
+              ]
+            ]
+          },
+          {
+            "id": "open",
+            "title": "开放注册",
+            "blocks": [
+              [
+                "p",
+                "写上 `signup: 'open'` 之后，能收到某个邮箱来信的人都可以用它登录。第一次验证码核对通过时，这个邮箱成为成员。"
+              ],
+              [
+                "code",
+                "auth.open"
+              ],
+              [
+                "p",
+                "目前只有 Cloudflare 能运行它。对其他目标，`check`、`deploy` 和 `migrate` 在创建任何东西之前就会拒绝："
+              ],
+              [
+                "code",
+                "auth.openOut"
+              ],
+              [
+                "list",
+                [
+                  "路由和客户端调用都不变。",
+                  "成员名单仍然表示邀请了谁。不在名单里的人不会因为部署而被停用，被你停用的成员仍然进不来。",
+                  "一个网络每小时最多要 20 个验证码，邀请制的应用是 100 个。",
+                  "每天最多有 500 个验证码发给还不是成员的邮箱。超过之后 `start` 仍然返回 200，但不发邮件，入口会记一条日志。",
+                  "改回 `auth.emailOTP()` 之后，名单又是全部成员。下一次部署会先问你，再停用其他人。"
+                ]
               ]
             ]
           }
@@ -929,7 +872,7 @@
       },
       "auth/reference": {
         "h1": "参考",
-        "lead": "Auth 的全部接口：声明、客户端调用、HTTP 路由和命令。",
+        "lead": "Auth 的声明、客户端调用、HTTP 路由和命令。",
         "sections": [
           {
             "id": "cloud-ts",
@@ -944,7 +887,11 @@
                 [
                   [
                     "`auth: auth.emailOTP()`",
-                    "必须写。没有选项，是唯一的登录方式。"
+                    "必须写。`cloud.members.json` 里的邮箱可以登录。等同于 `{ signup: 'members' }`。"
+                  ],
+                  [
+                    "`auth: auth.emailOTP({ signup: 'open' })`",
+                    "能收到某个邮箱来信的人都可以用它登录。只能用在 Cloudflare 上。见[开放注册](doc:auth/members#open)。"
                   ]
                 ]
               ]
@@ -1001,7 +948,7 @@
                 ],
                 [
                   [
-                    "不管邮箱是不是成员，应答都一样。邮件只发给成员。"
+                    "不管邮箱是不是成员，应答都一样。`flow` 是客户端自己生成的随机 id，16 到 64 个字符，提交验证码时再带上。没有[开放注册](doc:auth/members#open)时，邮件只发给成员。"
                   ],
                   [
                     "令牌是 43 个 URL 安全字符。`expires_at` 在 30 天之后。"
@@ -1075,14 +1022,14 @@
                 [
                   "验证码 10 分钟内有效，只能用一次，输错 5 次作废。",
                   "错误次数按每次登录单独计算。别人拿你的邮箱乱猜，不会让你正在等的验证码作废。",
-                  "一小时内，同一网络对同一个邮箱最多要 5 封，同一个邮箱合计最多 20 封。超出返回 `429 rate_limited`，对成员和陌生人一样。",
+                  "一小时内，同一网络对同一个邮箱最多要 5 次验证码，合计最多 100 次，[开放注册](doc:auth/members#open)时合计 20 次。同一个邮箱从所有网络合计最多 20 次。超出返回 `429 rate_limited`，对成员和陌生人一样。",
                   "验证码和会话令牌只存哈希。",
                   "每个请求都检查成员身份，所以移除成员并部署之后，对方立刻失去访问权限。"
                 ]
               ],
               [
                 "p",
-                "登录成功后，发送次数重新计算。"
+                "登录成功后，这个邮箱的两项计数重新开始。"
               ]
             ]
           },
@@ -1093,7 +1040,7 @@
               [
                 "list",
                 [
-                  "开放注册。邮箱要先加进名单并部署。",
+                  "AWS 和容器上的开放注册。",
                   "用密码，或用 Google、Apple、GitHub 登录。",
                   "按角色授权。名单里至少要留一个 `owner`，除此之外角色没有作用。"
                 ]
@@ -1206,7 +1153,7 @@
       },
       "data/databases": {
         "h1": "选择数据库",
-        "lead": "Cloudflare 上是 D1，容器目标用你的 PostgreSQL。AWS 上有两种可选，`cloud.ts` 里的一条规则也可能替你决定。",
+        "lead": "Cloudflare 上是 D1，容器目标用你的 PostgreSQL。AWS 上有两种可选，除非 `cloud.ts` 里的规则需要 PostgreSQL。",
         "sections": [
           {
             "id": "aws",
@@ -1370,7 +1317,7 @@
       },
       "data/reference": {
         "h1": "参考",
-        "lead": "Data 的全部接口：`cloud.ts` 里的集合与字段、客户端调用和 HTTP 路由。",
+        "lead": "`cloud.ts` 里的集合与字段，以及 Data 的客户端调用和 HTTP 路由。",
         "sections": [
           {
             "id": "collections",
@@ -1801,7 +1748,7 @@
       },
       "storage/reference": {
         "h1": "参考",
-        "lead": "Storage 的全部接口：声明、客户端调用和 HTTP 路由。",
+        "lead": "Storage 的声明、客户端调用和 HTTP 路由。",
         "sections": [
           {
             "id": "cloud-ts",
@@ -1941,7 +1888,7 @@
       },
       "hosting": {
         "h1": "什么是 Hosting",
-        "lead": "Hosting 把一个目录里构建好的网页文件放在和 API 相同的地址上。可以放应用的 Web 版，也可以只放一个网站。",
+        "lead": "Hosting 把一个目录里构建好的网页文件放在和 API 相同的地址上：应用的 Web 版，或者单独一个网站。",
         "sections": [
           {
             "id": "what",
@@ -2626,6 +2573,7 @@
                 "list",
                 [
                   "[Migration](doc:migration)：把已部署的应用搬到另一个目标。",
+                  "[Package](doc:package)：给已安装的应用新代码。",
                   "[Watch](doc:watch)：已部署的应用不可用时告诉你。",
                   "[服务与云](doc:start/services)：每项功能背后的云服务。"
                 ]
@@ -2698,7 +2646,7 @@
       },
       "deploy/cloudflare": {
         "h1": "部署到 Cloudflare",
-        "lead": "生成的 Worker 加一个 D1 数据库。没有常驻进程，适合从这里开始。",
+        "lead": "生成的 Worker 加一个 D1 数据库。没人用的时候，没有东西在运行。",
         "sections": [
           {
             "id": "need",
@@ -2875,7 +2823,7 @@
       },
       "deploy/docker": {
         "h1": "部署到容器",
-        "lead": "给 `nshc` 不认识名字的所有地方：你自己的服务器，或任何能在 PostgreSQL 旁边跑一个容器的主机。命令里这个目标叫 `docker`：目前 nshc 通过 docker 命令构建和运行容器。Kubernetes 在计划中，还没有做。",
+        "lead": "用于你自己的服务器，或任何能在 PostgreSQL 旁边跑一个容器的主机。这个目标叫 `docker`，因为 nshc 用 docker 命令构建和运行容器。Kubernetes 在计划中，还没有做。",
         "sections": [
           {
             "id": "need",
@@ -3012,6 +2960,12 @@
                   ],
                   [
                     "见[通用约定](doc:cli#conventions)。"
+                  ],
+                  [
+                    "同时在这个地址建好更新包的存放处。见 [Package](doc:package/start)。"
+                  ],
+                  [
+                    "先部署后端，再把这个构建给已安装的应用。见 [Package](doc:package/push#release)。"
                   ]
                 ]
               ]
@@ -3169,7 +3123,7 @@
       },
       "deploy/limits": {
         "h1": "限制",
-        "lead": "这是概念验证。放真实内容之前先知道这几件事。",
+        "lead": "往目标上放真实数据之前，先看这几条。",
         "sections": [
           {
             "id": "limits",
@@ -3178,7 +3132,7 @@
               [
                 "list",
                 [
-                  "哪个云上都没有配置按 IP 的限流。",
+                  "索要验证码的请求按网络和邮箱[限制](doc:auth/limits#rules)，其他路由没有限流。",
                   "AWS 上用 PostgreSQL 时，数据库对公网开放 5432 端口，只靠密码和经过校验的 TLS 保护，连接地址放在函数的环境变量里。",
                   "RDS 实例存在期间按小时计费，试完记得撤掉。",
                   "目标列表存在执行部署的那台机器的 `.nshc/` 里，别处克隆的仓库里没有。"
@@ -3194,7 +3148,7 @@
       },
       "migration": {
         "h1": "什么是 Migration",
-        "lead": "`nshc migrate --to <类型>` 新建一个另一种类型的目标，复制成员和数据，证明复制完整，再让新目标成为写端。在证明完成之前，数据一直在源端，源端随时可以恢复写入。",
+        "lead": "`nshc migrate --to <类型>` 新建一个另一种类型的目标，复制成员和数据，把副本和源端比对，再让新目标成为写端。切换之前，数据一直在源端，源端随时可以恢复写入。",
         "sections": [
           {
             "id": "phases",
@@ -3256,7 +3210,7 @@
             "blocks": [
               [
                 "p",
-                "只数行数的话，被删掉的记录又冒出来、记录落到了别人名下，都发现不了。比较是按 id 做的：源端的每条记录都必须在目标上存在，字段、所有者、请求 id、请求哈希和两个时间戳都相同；目标上不能有源端没有的记录；用户和他们的身份也要一致。"
+                "nshc 按 id 比对：源端的每条记录都必须在目标上，字段、所有者、请求 id、请求哈希和两个时间戳都相同；目标上不能有源端没有的记录；用户和他们的身份也要一致。"
               ]
             ]
           },
@@ -3644,9 +3598,6 @@
                   ],
                   [
                     "演示用：复制时故意漏掉一条记录，让 Verify 失败并回滚。"
-                  ],
-                  [
-                    "已忽略。以前用来手动关联身份。"
                   ]
                 ]
               ]
@@ -3825,7 +3776,7 @@
       },
       "farm/aws": {
         "h1": "你的账号里会运行什么",
-        "lead": "Linux 和 Windows 各用一台机器，Android 用 AWS Device Farm 的手机，中间靠一个私有存储桶传文件。",
+        "lead": "Linux 和 Windows 各用一台 EC2 机器，Android 用 AWS Device Farm 的手机，文件放在一个私有存储桶里。",
         "sections": [
           {
             "id": "made",
@@ -3919,7 +3870,7 @@
       },
       "watch": {
         "h1": "什么是 Watch",
-        "lead": "`nshc watch` 从外部看应用是否可用。可以只看一次，可以在本机反复看，也可以让 AWS CloudWatch 日夜检查，失败时发邮件。",
+        "lead": "`nshc watch` 从外部检查应用是否可用。可以只查一次，可以在本机反复查，也可以让 AWS CloudWatch 定时检查，失败时发邮件。",
         "sections": [
           {
             "id": "checks",
@@ -4036,7 +3987,7 @@
       },
       "watch/cloudwatch": {
         "h1": "用 AWS CloudWatch 检查",
-        "lead": "同样的检查跑在你的 AWS 账号里，你的电脑关着也照常运行。应用部署在哪个云上都可以。",
+        "lead": "同样的检查跑在你的 AWS 账号里，你的电脑关着也照常运行。应用在哪个云上都可以。",
         "sections": [
           {
             "id": "enable",
@@ -4288,7 +4239,7 @@
       },
       "cloud-ts": {
         "h1": "cloud.ts 参考",
-        "lead": "`cloud.ts` 声明后端。这份文档讲语言本身，每种声明的含义在对应服务的文档里。",
+        "lead": "`cloud.ts` 声明后端。这份文档讲它的语法，每种声明的作用在对应服务的文档里。",
         "sections": [
           {
             "id": "file",
@@ -4371,7 +4322,7 @@
                 [
                   [
                     "`auth`",
-                    "`auth.emailOTP()`，不带参数。这是唯一的登录方式。见 [Auth](doc:auth/reference)。",
+                    "`auth.emailOTP()`，或 `auth.emailOTP({ signup: 'open' })`。见 [Auth](doc:auth/reference)。",
                     "必需"
                   ],
                   [
@@ -4397,7 +4348,7 @@
       },
       "cloud-ts/targets": {
         "h1": "哪些目标能运行它",
-        "lead": "不是每个云都什么都能做。`nshc check` 在创建任何东西之前告诉你，哪些云能运行你的 `cloud.ts`。",
+        "lead": "`nshc check` 在创建任何东西之前告诉你，哪些云能运行你的 `cloud.ts`。",
         "sections": [
           {
             "id": "check",
@@ -4430,6 +4381,11 @@
                     "有",
                     "有",
                     "有"
+                  ],
+                  [
+                    "有",
+                    "没有",
+                    "没有"
                   ],
                   [
                     "有",
@@ -4469,7 +4425,7 @@
       },
       "client": {
         "h1": "生成的客户端",
-        "lead": "`nshc` 根据 `cloud.ts` 生成一个 TypeScript 文件，导出 `auth`、`db` 和 `CloudError`；应用有 [storage](doc:storage) 时还有 `files`。应用只需要导入它。",
+        "lead": "`nshc` 根据 `cloud.ts` 生成一个 TypeScript 文件，导出 `auth`、`db` 和 `CloudError`；应用有 [storage](doc:storage) 时还有 `files`。",
         "sections": [
           {
             "id": "generate",
@@ -4503,7 +4459,7 @@
               ],
               [
                 "p",
-                "集合的类型按 PascalCase 命名：`todos` 对应 `Todos`，`audit_notes` 对应 `AuditNotes`。`Create` 类型里有默认值的字段（布尔字段以及 `min` 为 `0` 的字符串）是可选的（`?`），其余字符串为必填。"
+                "集合的类型按 PascalCase 命名：`todos` 对应 `Todos`，`audit_notes` 对应 `AuditNotes`。在 `Create` 类型里，布尔字段和 `min` 为 `0` 的字符串有默认值，可以不传（`?`），其余字符串必填。"
               ],
               [
                 "p",
@@ -4560,11 +4516,11 @@
             "blocks": [
               [
                 "p",
-                "同一份应用测试：验证码登录，新增、勾选、删除一条待办，重启后会话还在，然后退出。它经 HTTP 连接生成的 Worker，在无界面引擎、macOS、终端宿主、Web（无头 Chrome）和 iOS 模拟器上全部通过。"
+                "同一份应用测试：验证码登录，新增、勾选、删除一条待办，重启后会话还在，然后退出。它连接生成的 Worker，在无界面引擎、macOS、终端宿主、Web（无头 Chrome）和 iOS 模拟器上通过；又由 [Farm](doc:farm) 在 Linux、Windows 和一部 Android 手机上跑过，连接的是入口程序。"
               ],
               [
                 "p",
-                "没有跑过：Android、Windows、Linux，以及用 `nsh package` 打出的安装包。"
+                "`nsh package` 打出的安装包里，Web 和终端的能登录并显示待办；iOS 模拟器和 macOS 的只确认能启动；Android、Windows 和 Linux 的没有试过。"
               ]
             ]
           }
@@ -4665,7 +4621,8 @@
                     "按 `network` 处理。"
                   ],
                   [
-                    "最近一小时内，这个邮箱或这个网络请求验证码的次数太多。"
+                    "最近一小时内，这个邮箱或这个网络请求验证码的次数太多。",
+                    "请用户一小时后再试。"
                   ]
                 ]
               ],
@@ -4679,7 +4636,7 @@
       },
       "cli": {
         "h1": "nshc 命令行",
-        "lead": "属于某个服务的命令写在那个服务的文档里。这里是全部命令的列表，以及每个项目都会用到的那几条。",
+        "lead": "全部命令，各自属于哪份文档，以及它们共同的约定。",
         "sections": [
           {
             "id": "commands",
@@ -4764,6 +4721,11 @@
                     "[Deploy](doc:deploy/reference#entry-role)"
                   ],
                   [
+                    "`nshc package`",
+                    "把签好名的更新包放进存放处，并列出它们",
+                    "[Package](doc:package/reference)"
+                  ],
+                  [
                     "`nshc migrate`",
                     "把应用搬到另一个目标",
                     "[Migration](doc:migration)"
@@ -4802,10 +4764,10 @@
                     "在这个项目目录里运行。必须写在命令名之前。"
                   ],
                   [
-                    "从这个文件读成员名单，而不是项目里的 `cloud.members.json`。`gen`、`deploy`、`dev`、`migrate`、`members` 接受它。可以用它把真实邮箱留在仓库之外。"
+                    "从这个文件读成员名单，代替项目里的 `cloud.members.json`。`gen`、`deploy`、`dev`、`migrate`、`members`、`farm` 和 `watch enable` 接受它。可以用它把真实邮箱留在仓库之外。"
                   ],
                   [
-                    "所有确认都回答“是”。`deploy`、`migrate`、`destroy` 接受它。"
+                    "所有确认都回答“是”。`deploy`、`migrate`、`destroy` 和 `watch enable` 接受它。"
                   ],
                   [
                     "打印用法说明。"
@@ -4828,7 +4790,7 @@
       },
       "cli/local": {
         "h1": "在本机开发",
-        "lead": "写应用时每个项目都会用到的命令，都不碰云账号。",
+        "lead": "在本机开发用的命令，都不碰云账号。",
         "sections": [
           {
             "id": "init",
@@ -5057,8 +5019,296 @@
             ]
           }
         ]
+      },
+      "package": {
+        "h1": "什么是 Package",
+        "lead": "已安装的 nsh 应用不用重装，就能拿到新的 TSX、图片和字体。`nsh` 负责打包和签名，`nshc` 把更新包存放在你自己的 Cloudflare 账号里，并把你选定的构建给已安装的应用。",
+        "sections": [
+          {
+            "id": "what",
+            "title": "它做什么",
+            "blocks": [
+              [
+                "code",
+                "package.loop"
+              ],
+              [
+                "list",
+                [
+                  "存放处是一个私有 R2 存储桶和一个 Worker，名字都是 `nshc-packages`，同一个账号下的应用共用。",
+                  "推上去的构建不会到任何人手里，直到你用 `--package` 部署。",
+                  "应用从下次启动起运行新代码。新代码在头 10 秒内出现致命错误时，nsh 会退回之前的代码。",
+                  "nshc 只核对签名，不需要签名私钥。"
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "where",
+            "title": "用在哪里",
+            "blocks": [
+              [
+                "p",
+                "不管后端在哪个云上，存放处都在 Cloudflare。迁移不会动它。没有 `cloud.ts` 的应用也能用。"
+              ],
+              [
+                "p",
+                "终端和 Web 应用用不到它：`nsh package --target tui` 不带更新功能，Web 应用[重新部署](doc:hosting)就是更新。"
+              ]
+            ]
+          },
+          {
+            "id": "real",
+            "title": "哪些实测过",
+            "blocks": [
+              [
+                "list",
+                [
+                  "2026-12-30，在 macOS 上用 nsh 0.11.0 和真实的 Cloudflare 账号：20 秒建好存放处，推送并发布了两个构建，又停掉了第二个。以构建 12 打包的应用下载了构建 13，从下次启动起运行它。",
+                  "连接本机的 Worker 时，一个应用在首次运行更新的第 8 秒被停掉，随后退回了构建 12。",
+                  "没跑过：手机、Linux 和 Windows 应用，一个以上的应用，以及和真实后端一起发布。"
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "related",
+            "title": "相关服务",
+            "blocks": [
+              [
+                "list",
+                [
+                  "[Deploy](doc:deploy)：同一条命令会先让后端上线。",
+                  "[Hosting](doc:hosting)：Web 版怎么更新。"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "package/start": {
+        "h1": "初次设置",
+        "lead": "这些只做一次：生成密钥，建好存放处，发出一个会查询更新的安装包。",
+        "sections": [
+          {
+            "id": "keys",
+            "title": "生成密钥",
+            "blocks": [
+              [
+                "code",
+                "package.keys"
+              ],
+              [
+                "p",
+                "`*.secret` 文件不要放进版本库，根密钥离线保存。公钥写进 `nsh.json`："
+              ],
+              [
+                "code",
+                "package.manifest"
+              ]
+            ]
+          },
+          {
+            "id": "registry",
+            "title": "建好存放处",
+            "blocks": [
+              [
+                "code",
+                "package.origin"
+              ],
+              [
+                "p",
+                "它照常部署后端，然后创建存储桶、Worker 和域名，并写出 `cloud.package.json` 和 `updates.ts`，两个都要提交。同一账号的下一个应用用同一个地址。"
+              ],
+              [
+                "p",
+                "令牌需要这些编辑权限：Workers Scripts、Workers R2 Storage，以及该区域的 DNS。"
+              ],
+              [
+                "note",
+                "你发出的每个应用都带着这个地址，已经安装的改不了。请用你自己域名下的主机名，并且域名所在的区域要在同一个 Cloudflare 账号里。已有 Worker 应答或已有 DNS 记录的主机名，nshc 会拒绝。"
+              ]
+            ]
+          },
+          {
+            "id": "app",
+            "title": "在应用里查询更新",
+            "blocks": [
+              [
+                "p",
+                "应用启动后调用 `updates.ts` 里的 `getUpdate()`，用 `nsh package` 构建，然后发出去。只有这样构建的应用才能更新。"
+              ]
+            ]
+          }
+        ]
+      },
+      "package/push": {
+        "h1": "推送与发布构建",
+        "lead": "推送一个签好名的构建，看一眼列表，再用一次部署把它发布出去。",
+        "sections": [
+          {
+            "id": "push",
+            "title": "推送",
+            "blocks": [
+              [
+                "code",
+                "package.push"
+              ],
+              [
+                "p",
+                "上传之前 nshc 会检查下面几项。加上 `--dry-run` 就到此为止："
+              ],
+              [
+                "list",
+                [
+                  "清单的签名对得上 `publicKey`，更新包的签名对得上 `roots`。",
+                  "清单里列出的每个文件，大小和 SHA-256 都对，并且目录里没有 `*.secret`。",
+                  "`updates.ts` 访问的就是 `cloud.package.json` 里的地址。",
+                  "构建号高于给过应用的所有构建。应用只接受更新的构建。"
+                ]
+              ],
+              [
+                "p",
+                "发布之前，同一个构建可以重复推送。在 CI 里，用一个有密钥、没有 Cloudflare 令牌的任务签名，再用另一个有令牌、没有密钥的任务推送。"
+              ]
+            ]
+          },
+          {
+            "id": "release",
+            "title": "发布",
+            "blocks": [
+              [
+                "code",
+                "package.release"
+              ],
+              [
+                "steps",
+                [
+                  "nshc 检查这个构建已经在存放处，签名用的是 `nsh.json` 里的密钥，并且现在的 `cloud.ts` 仍然声明了推送时的所有集合和字段。不满足就什么都不部署。",
+                  "部署后端。失败的话，应用不会得知这个构建。",
+                  "再问一次，然后从公开地址取回文件。文件和推送时一致，才把构建给应用。"
+                ]
+              ],
+              [
+                "p",
+                "最后一步失败时，应用保持原样。再运行一次命令就能继续。"
+              ]
+            ]
+          },
+          {
+            "id": "stop",
+            "title": "停掉有问题的构建",
+            "blocks": [
+              [
+                "code",
+                "package.stop"
+              ],
+              [
+                "p",
+                "写一个以前发布过的构建。还没拿到坏构建的应用会得到这一个，或者保持在这一个上。已经拿到坏构建的应用不会变，因为 nsh 不退回更旧的构建。修好代码，提高构建号，再发布一次。"
+              ]
+            ]
+          }
+        ]
+      },
+      "package/reference": {
+        "h1": "参考",
+        "lead": "Package 的命令，以及应用查询更新的地址。",
+        "sections": [
+          {
+            "id": "commands",
+            "title": "命令",
+            "blocks": [
+              [
+                "ref",
+                "cli.package",
+                [
+                  "命令",
+                  "作用"
+                ],
+                [
+                  [
+                    "部署，并在这个地址建好存放处。写出 `cloud.package.json` 和 `updates.ts`。"
+                  ],
+                  [
+                    "检查签好名的更新包并上传。`--dry-run` 只检查。`<dist>` 由 `nsh publish` 和 `nsh update-manifest` 生成。"
+                  ],
+                  [
+                    "列出存放处里的构建，以及现在给应用的是哪一个。"
+                  ],
+                  [
+                    "先部署后端，再把这个构建给已安装的应用。"
+                  ]
+                ]
+              ],
+              [
+                "p",
+                "运行它们要设置 `NSHC_CF_REMOTE=1`、`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。"
+              ]
+            ]
+          },
+          {
+            "id": "address",
+            "title": "地址",
+            "blocks": [
+              [
+                "code",
+                "package.address"
+              ],
+              [
+                "ref",
+                "package.address",
+                [
+                  "部分",
+                  "含义"
+                ],
+                [
+                  [
+                    "哪个应用。"
+                  ],
+                  [
+                    "它现在运行的构建。"
+                  ],
+                  [
+                    "它的 nsh 版本。Worker 返回这个版本能运行的、已发布的最新构建。"
+                  ],
+                  [
+                    "0 到 99 之间的一个数，每个安装抽取一次。目前没有作用。"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "package/limits": {
+        "h1": "限制",
+        "lead": "Package 不做的事。",
+        "sections": [
+          {
+            "id": "limits",
+            "title": "限制",
+            "blocks": [
+              [
+                "list",
+                [
+                  "发布面向所有用户，不能只给一部分人。",
+                  "更新包有签名，没有加密。知道地址的人都能下载。",
+                  "同时拿到发布密钥、更新密钥和 Cloudflare 令牌的人，可以把代码放进每个已安装的应用。只有令牌的人，能扣住更新，或者发出一个更旧的、签过名的构建。",
+                  "账号下的所有应用共用一个 Worker。它没有应答时，应用继续运行手头的代码。",
+                  "查询一次更新是两个请求。Cloudflare 免费套餐每天有 100,000 个请求，由账号下的所有 Worker 共用。"
+                ]
+              ],
+              [
+                "p",
+                "完整文本见 [docs/packages.md](repo:docs/packages.md)。"
+              ]
+            ]
+          }
+        ]
       }
-    }
+    },
+    "onPage": "本页内容"
   },
   "pillar": {
     "targets": "部署目标",
@@ -5067,42 +5317,59 @@
     "rules": "规则"
   },
   "products": {
-    "nav": "产品",
-    "title": "产品",
+    "title": "功能",
     "more": "了解更多",
     "docs": "阅读文档",
     "deploy": {
       "name": "Deploy",
-      "status": "已可用",
-      "line": "把后端部署到 Cloudflare、AWS 或你自己服务器上的容器，换云不用改应用。",
+      "line": "把后端部署到 Cloudflare、AWS 或你自己服务器上的容器，也能在它们之间搬。",
       "title": "Deploy · Native Shell Cloud",
-      "description": "用一个文件把 Native Shell 应用的后端部署到 Cloudflare、AWS 或你自己服务器上的容器，换云不用改应用。",
-      "h1": "把后端部署到 Cloudflare、AWS 或容器",
-      "lead": "登录和数据只需描述一次。Deploy 把它部署到你自己账号下的 Cloudflare、AWS，或自己服务器上的容器，需求变化时还能在它们之间迁移。",
+      "description": "用一个文件把 Native Shell 应用的后端部署到 Cloudflare、AWS 或你自己服务器上的容器，并能在它们之间迁移。",
+      "h1": "部署后端",
+      "lead": "同一份 cloud.ts，部署到 Cloudflare、AWS 或容器。",
       "sections": [
         {
-          "title": "本地开发，零成本",
-          "lead": "用 nshc dev 在本机运行完整的后端。不需要云账号，也不产生费用。",
+          "title": "先在本机运行",
+          "lead": "nshc dev 在本地数据库上运行后端，不需要云账号。",
           "rows": [
             [
-              "同一份代码",
-              "与云上相同的入口，运行在本地数据库上。"
+              "入口",
+              "生成的 Worker 或入口函数，和部署到云上的是同一份代码。"
             ],
             [
-              "轻松登录",
-              "所有成员使用同一个固定验证码，仅在本机有效。"
+              "登录",
+              "所有成员的验证码都是 123456，不发邮件。"
+            ]
+          ]
+        },
+        {
+          "title": "更新已安装的应用",
+          "lead": "已安装的应用不用重装，就能拿到新的 TSX、图片和字体。签好名的更新包放在你 Cloudflare 账号里的私有 R2 存储桶，前面是一个 Worker。",
+          "rows": [
+            [
+              "签名",
+              "你用 nsh 签名。nshc 只核对签名，不需要签名私钥。"
+            ],
+            [
+              "顺序",
+              "nshc 先部署后端。后端部署失败的话，应用不会得知这个新构建。"
+            ],
+            [
+              "试过",
+              "一个 macOS 应用，配真实的 Cloudflare 账号。手机、Linux 和 Windows 应用还没有试过。"
             ]
           ]
         }
       ],
       "open": [
         "更大的库：到 DynamoDB 最多迁过 10000 条，停写约 75 秒；到 D1 最多 2000 条",
-        "队列和函数：只承诺每个目标都通过验证的能力",
+        "手机、Linux 和 Windows 上的应用更新",
+        "队列和函数",
         "Azure 和 Kubernetes"
       ],
       "cta": {
-        "title": "一次编写，多云可部署",
-        "body": "安装 nshc，在本机运行一个后端。不需要任何云账号。"
+        "title": "在本机跑起一个后端",
+        "body": "构建 nshc，然后运行 nshc init 和 nshc dev。"
       },
       "facts": [
         [
@@ -5163,21 +5430,21 @@
         "迁移过程中由 nshc 自己部署 Lambda，源端在它应答之前一直可写",
         "带文件的迁移：2000 条记录和约 40 MB 文件，从 AWS（DynamoDB、S3）到 Cloudflare（D1、R2）再迁回，内容一致",
         "会话默认不随迁移。加上 nshc migrate --keep-sessions 后，同一个登录在 Cloudflare 与 AWS 之间来回迁移后仍然有效",
-        "Web 和终端的安装包能登录并读取待办，后端仅在本机"
+        "Web 和终端的安装包能登录并读取待办，后端仅在本机",
+        "真实 Cloudflare 账号上的应用更新：已安装的 macOS 应用下载了新构建，下次启动起运行的就是它"
       ]
     },
     "farm": {
       "name": "Farm",
-      "status": "新",
       "line": "在你自己的 AWS 账号里，用 Linux、Windows 和 Android 真机运行应用的测试。",
       "title": "Farm · Native Shell Cloud",
       "description": "一条命令，在你自己 AWS 账号里的 Linux、Windows 和 Android 真机上运行 Native Shell 应用的测试。",
-      "h1": "在每种设备上测试你的应用",
-      "lead": "Farm 在你自己 AWS 账号里的 Linux、Windows 和 Android 真机上运行应用的测试。一条命令，每台设备一份结果。",
+      "h1": "多设备测试",
+      "lead": "一条命令，在 Linux、Windows 和 Android 上运行 nsh 测试。",
       "sections": [
         {
-          "title": "一条命令覆盖所有设备",
-          "lead": "直接使用你为 nsh test 写好的测试。Farm 把它们发送到每台设备并汇报结果。",
+          "title": "写出要跑的设备",
+          "lead": "每台设备跑同一批测试文件，一台接一台。",
           "rows": [
             [
               "本机",
@@ -5185,53 +5452,53 @@
             ],
             [
               "Linux 和 Windows",
-              "按需创建的 AWS EC2 虚拟机，每次运行后自动移除。"
+              "各用一台 EC2 虚拟机，跑完就删除。"
             ],
             [
               "Android",
-              "AWS Device Farm 上的真实手机。"
+              "AWS Device Farm 上的一部真机。"
             ]
           ]
         },
         {
-          "title": "每次运行都有全新的后端",
-          "lead": "每台设备拥有独立的后端，由你的 cloud.ts 和成员名单构建，不含任何数据。测试不会触碰线上数据。",
+          "title": "每台设备一个后端",
+          "lead": "Farm 用你的 cloud.ts 建出后端，带你的成员，没有记录。测试碰不到线上数据。",
           "rows": [
             [
-              "无需部署",
-              "不需要搭建或撤除任何公网入口。"
+              "地址",
+              "后端就在设备旁边监听，没有公网地址。"
             ],
             [
-              "登录简单",
-              "测试使用固定验证码登录，仅在该机器上有效。"
+              "登录",
+              "验证码是 123456，也可以用 --code 指定。"
             ],
             [
-              "不改动你的代码",
-              "Farm 在副本上运行，你的项目目录不会被修改。"
+              "你的项目",
+              "Farm 复制源码，不往你的目录里写任何东西。"
             ]
           ]
         },
         {
-          "title": "运行在你的账号里，用完自动清理",
-          "lead": "先在本机免费开始。需要手边没有的设备时，再开启 AWS。",
+          "title": "你的 AWS 账号里会运行什么",
+          "lead": "设置 NSHC_AWS_REMOTE=1 才会用 AWS 上的设备，由 AWS 向你计费。不设时，设备都在本机。",
           "rows": [
             [
-              "不共享密钥",
-              "远端机器不会拿到你的 AWS 凭据，只使用一小时后失效的链接。"
+              "凭据",
+              "远端机器拿不到任何凭据，只用四个一小时后失效的地址。"
             ],
             [
-              "不留残余",
-              "每次运行后机器都会被移除，中途取消也一样。"
+              "机器",
+              "跑完就删除，中途取消也一样。"
             ],
             [
-              "默认私有",
-              "文件保存在私有存储桶中，一天后自动过期。"
+              "文件",
+              "放在私有存储桶里，一天后过期。"
             ]
           ]
         },
         {
-          "title": "几分钟拿到结果",
-          "lead": "使用一个待办应用和三个端到端测试实测，时间包含机器启动。",
+          "title": "一次运行要多久",
+          "lead": "待办应用，三个端到端测试，2026-12-24 实测。时间包含启动机器。",
           "rows": [
             [
               "Linux",
@@ -5258,14 +5525,14 @@
         "带 Rust crate 的应用，以及没有 cloud.ts 的应用"
       ],
       "cta": {
-        "title": "运行你的第一次 Farm",
-        "body": "用 nshc farm 先在本机开始。无界面、Web 和终端运行不需要 AWS 账号。"
+        "title": "先在本机运行",
+        "body": "nshc farm 默认以无界面方式运行测试。Web 和终端也不需要 AWS 账号。"
       },
       "facts": [
         [
           "1",
           "条命令",
-          "覆盖你点名的每台设备"
+          "在你写出的设备上运行测试"
         ],
         [
           "7",
@@ -5338,16 +5605,15 @@
     },
     "watch": {
       "name": "Watch",
-      "status": "新",
-      "line": "从外部检查应用是否可用。在本机随时运行，或在你自己的 AWS 账号里日夜运行。",
+      "line": "从外部检查应用是否可用，在本机运行，或者由你账号里的 AWS CloudWatch 定时运行。",
       "title": "Watch · Native Shell Cloud",
-      "description": "检查 Native Shell 应用是否可用：在本机用一条命令检查，或在你自己的 AWS 账号里用 CloudWatch 日夜检查。",
-      "h1": "应用中断，及时知道",
-      "lead": "Watch 从外部检查你的应用：后端有应答并接受写入，没有登录的请求会被拒绝，网页能打开。先在本机运行，上线后交给你自己 AWS 账号里的 CloudWatch。",
+      "description": "检查 Native Shell 应用是否可用：在本机运行，或者由你自己 AWS 账号里的 CloudWatch 定时运行。",
+      "h1": "可用性检查",
+      "lead": "从外部发请求，手动检查，或由 AWS CloudWatch 定时检查。",
       "sections": [
         {
-          "title": "三项检查，一条命令",
-          "lead": "不用配置，也不用写测试。Watch 只发不带会话的请求，不写入任何数据。",
+          "title": "检查什么",
+          "lead": "这些请求不带会话，也不写入任何数据。",
           "rows": [
             [
               "后端",
@@ -5364,26 +5630,26 @@
           ]
         },
         {
-          "title": "在你的账号里日夜检查",
-          "lead": "一条命令把同样的检查交给 AWS CloudWatch。应用部署在哪个云上都可以。",
+          "title": "用 AWS CloudWatch 定时检查",
+          "lead": "nshc watch enable 在你的 AWS 账号里建好同样的检查。应用在哪个云上都可以。",
           "rows": [
             [
-              "先看费用",
-              "创建之前先打印区域和每月费用，得到你的确认才创建。"
+              "费用",
+              "nshc 先打印区域和每月费用，确认之后才创建。"
             ],
             [
               "告警",
-              "连续两次失败就触发告警，收件人是名单里的第一个 owner，或你指定的邮箱。"
+              "连续两次失败触发。邮件发给名单里的第一个 owner，或你指定的邮箱。"
             ],
             [
-              "轻松撤掉",
-              "一条命令全部删除。"
+              "撤掉",
+              "nshc watch disable 全部删除。"
             ]
           ]
         },
         {
-          "title": "开发时看到每个请求",
-          "lead": "在本机，GrepDash 把后端应答的请求和检查结果放在一起显示。不需要云账号。",
+          "title": "在 GrepDash 里看请求",
+          "lead": "在本机，GrepDash 把后端应答过的请求和检查结果放在一起显示。",
           "rows": [
             [
               "请求",
@@ -5394,8 +5660,8 @@
               "nshc dev --watch 运行期间每 30 秒一次。"
             ],
             [
-              "隐私",
-              "id、参数、请求体和发请求的人都不会被记录。"
+              "不记录",
+              "记录的 id、参数、请求体，以及是谁发的请求。"
             ]
           ]
         }
@@ -5407,8 +5673,8 @@
         "告警邮件的送达验证：告警触发过，邮件还没有确认收到"
       ],
       "cta": {
-        "title": "检查你的第一个应用",
-        "body": "用 nshc dev 跑起应用，再运行 nshc watch。不需要云账号。"
+        "title": "检查本机上的一个应用",
+        "body": "用 nshc dev 启动它，再在另一个终端里运行 nshc watch。"
       },
       "facts": [
         [
@@ -5422,9 +5688,9 @@
           "CloudWatch 默认的检查间隔，可设为 1 分钟到 1 小时"
         ],
         [
-          "0",
-          "行",
-          "为了被检查而改动的应用代码"
+          "2",
+          "次",
+          "连续失败后，CloudWatch 告警触发"
         ]
       ],
       "board": {
@@ -5468,35 +5734,22 @@
     },
     "about": "了解 {name}"
   },
-  "menu": {
-    "products": "产品",
-    "resources": "资源",
-    "platform": "平台能力",
-    "tools": "工具",
-    "project": "项目",
-    "multicloud": "多云部署",
-    "cli": "nshc 命令行",
-    "client": "类型化客户端",
-    "record": "验证记录",
-    "build": "构建后端",
-    "ecosystem": "生态"
-  },
   "hero": {
     "title": [
       "Native Shell",
-      "云平台"
+      "的云"
     ],
-    "lead": "用一个命令行部署后端、跑真机测试、监控线上状态。所有资源都在你自己的云账号里。"
+    "lead": "部署后端，在多种设备上测试，检查应用是否可用。都在你自己的云账号里。"
   },
   "ecosystem": {
     "title": "生态 · Native Shell Cloud",
     "description": "Native Shell Cloud 组织下的应用、库和工具：Petal、GrepDash、nsh-graph、nsh-o11y、nsh-otel、nsh-chaos 和 nsh-platform-rokid。",
     "name": "生态",
     "h1": "基于 Native Shell 的应用、库和工具",
-    "lead": "除了 nshc，Native Shell Cloud 组织还发布了两个用 Native Shell 做的应用、它们所用的库，以及测试应用、让应用跑上更多设备的工具。每个项目都有自己的仓库和版本。",
+    "lead": "Native Shell Cloud 组织还发布了两个用 Native Shell 做的应用、它们所用的库、一个测试应用的工具，以及一个让应用跑上更多设备的平台。不用 nshc 也能单独使用。",
     "home": {
       "title": "应用、库和工具",
-      "lead": "Native Shell Cloud 组织发布的其他项目。不用 nshc 也能单独使用。",
+      "lead": "Native Shell Cloud 组织的其他项目。不用 nshc 也能单独使用。",
       "more": "查看全部"
     },
     "early": "早期",
@@ -5521,7 +5774,7 @@
       ],
       "tools": [
         "工具",
-        "在用户遇到故障之前测试应用，以及让应用跑在 Native Shell 自带平台之外的设备上。",
+        "nsh-chaos 在故障下测试应用。nsh-platform-rokid 让应用跑在 Native Shell 自带平台之外的设备上。",
         "nsh-chaos 按种子注入故障来测试应用；nsh-platform-rokid 让应用跑在 Rokid 眼镜上。"
       ]
     },
@@ -5670,5 +5923,10 @@
         ]
       }
     }
+  },
+  "menu": {
+    "features": "功能",
+    "resources": "资源",
+    "project": "项目"
   }
 }
