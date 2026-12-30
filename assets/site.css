@@ -694,11 +694,37 @@ html.light { --glass: rgb(250 251 253 / 55%); --glass-line: rgb(40 48 66 / 14%);
 .button:disabled { scale: none; }
 @media (prefers-reduced-motion: reduce) { .button, .site-nav__end .nav-btn { transition: none; } :is(.button, .site-nav__end .nav-btn):active { scale: none; } }
 
-/* The ecosystem page: a group a band, a project a row of it. */
-.projects .project { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); scroll-margin-top: var(--nav-height); }
-.project h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 600; letter-spacing: -0.02em; }
-.project h3 img { border-radius: 10px; }
-.project .lead { font-size: 1rem; }
-.project .pillar__more a { display: inline-flex; align-items: baseline; gap: 0.3rem; }
-.projects { scroll-margin-top: var(--nav-height); }
-.tag--plain::before { content: none; }
+/* The ecosystem page is a map: an area a box, a category a row of tiles. */
+.site-nav__links > a { align-self: center; }
+.intro .products--two { margin-top: clamp(2rem, 4vw, 3rem); }
+.map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-block: clamp(2.5rem, 5vw, 4rem); }
+.map__area { --tone: #93c821; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--card); scroll-margin-top: calc(var(--nav-height) + 1rem); }
+.map__area--nsh-for-cloud { --tone: #2a78d6; }
+.map__area--app-tools { --tone: #eb6834; grid-column: 1 / -1; }
+.map__area header { padding: 1.1rem 1.35rem 1rem; border-top: 4px solid var(--tone); background: color-mix(in srgb, var(--tone) 9%, var(--card)); }
+.map__area h2 { font-size: 1.4rem; line-height: 1.25; }
+.map__area header p { margin: 0.2rem 0 0; color: var(--muted-foreground); font-size: 0.94rem; }
+.map__body { display: grid; flex: 1; align-content: start; gap: 1.35rem; padding: 1.25rem 1.35rem 1.35rem; }
+.map__area--app-tools .map__body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.map h3 { margin: 0 0 0.6rem; color: var(--muted-foreground); font-family: inherit; font-size: 0.86rem; font-weight: 500; letter-spacing: 0; }
+.map ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.map__area--cloud-for-nsh ul, .map__area--app-tools ul { grid-template-columns: minmax(0, 1fr); }
+.map__area .map__features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.map li { display: grid; margin: 0; scroll-margin-top: calc(var(--nav-height) + 1rem); }
+.map img, .tile__letters { flex: none; width: 44px; height: 44px; border-radius: 10px; }
+.tile__letters { display: grid; place-items: center; border: 1px dashed var(--border); color: var(--muted-foreground); font: 600 1.05rem var(--font-mono); }
+.tile svg { color: color-mix(in srgb, var(--tone) 78%, var(--foreground)); }
+.tile { display: grid; justify-items: center; align-content: center; gap: 0.2rem; min-height: 8.75rem; padding: 1rem 0.6rem; border: 1px solid var(--border); border-radius: 12px; background: var(--background); color: var(--foreground); font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
+.tile:hover, li:target .tile { border-color: var(--tone); }
+.tile b { margin-top: 0.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.tile > span { color: var(--muted-foreground); font-size: 0.86rem; line-height: 1.4; }
+.about { position: fixed; inset: 0; width: min(27rem, calc(100vw - 2rem)); height: fit-content; margin: auto; padding: 1.6rem; border: 1px solid var(--border); border-radius: 18px; background: var(--card); color: var(--foreground); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 40%); }
+.about::backdrop { background: rgb(0 0 0 / 35%); }
+.about p { margin: 0; color: var(--muted-foreground); line-height: 1.65; }
+.about .about__name { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; color: var(--foreground); }
+.about__name b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; }
+.about .about__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.15rem; }
+.about__links a { display: inline-flex; align-items: baseline; gap: 0.3rem; color: var(--foreground); font-weight: 560; text-decoration: none; }
+.about__links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 940px) { .map { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .map__area--app-tools .map__body, 
