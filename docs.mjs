@@ -171,9 +171,9 @@ export default app({
   }).owner(),
   photos: storage({ types: ['image/*'], maxSize: '20MB' }).owner(),   // Storage
   site: site.static('dist')                                           // Hosting
-})`],
+})`, true],
 
-  'build.use': ['App.tsx', 'ts', `import { auth, db, files } from './generated/cloud'`],
+  'build.use': ['App.tsx', 'ts', `import { auth, db, files } from './generated/cloud'`, true],
 
   'build.loop': ['Terminal', 'sh', `nshc check                       # which clouds can run this cloud.ts
 nshc dev                         # run it on this machine, code 123456
@@ -184,9 +184,9 @@ nshc deploy --target cf          # or aws, or docker`, true],
 export default app({
   auth: auth.emailOTP(),
   todos: collection({ title: field.string().min(1).max(200) }).owner()
-})`],
+})`, true],
 
-  'auth.open': ['cloud.ts', 'ts', `auth: auth.emailOTP({ signup: 'open' })`],
+  'auth.open': ['cloud.ts', 'ts', `auth: auth.emailOTP({ signup: 'open' })`, true],
 
   'auth.openOut': ['nshc check', 'plain', `✓ cloud.ts compiled · model eab173c46c89 · 1 collection(s)
 ✗ aws/dynamodb: missing auth.signup (auth.emailOTP({ signup: 'open' })) — adapter has not passed the contract test
@@ -203,7 +203,7 @@ await auth.start('you@example.com')                           // mails a code
 const user = await auth.verify('you@example.com', '123456')   // { email }
 
 const again = await auth.currentUser()     // on the next launch: no request
-await auth.signOut()`],
+await auth.signOut()`, true],
 
   'data.declare': ['cloud.ts', 'ts', `import { app, auth, collection, field } from 'nsh-cloud'
 
@@ -213,25 +213,25 @@ export default app({
     title: field.string().trim().min(1).max(200),
     done: field.boolean(false)
   }).owner()
-})`],
+})`, true],
 
   'data.use': ['App.tsx', 'ts', `import { db, type Todos } from './generated/cloud'
 
 const todo = await db.todos.create({ title: 'Read the docs' })
 await db.todos.update(todo.id, { done: true })
 const todos: Todos[] = await db.todos.list()     // the signed-in member's own
-await db.todos.delete(todo.id)`],
+await db.todos.delete(todo.id)`, true],
 
   'data.enforce': ['cloud.ts', 'ts', `audit_notes: collection({
   text: field.string().min(1).max(500)
-}).owner({ enforce: 'database' })`],
+}).owner({ enforce: 'database' })`, true],
 
   'storage.declare': ['cloud.ts', 'ts', `import { app, auth, storage } from 'nsh-cloud'
 
 export default app({
   auth: auth.emailOTP(),
   photos: storage({ types: ['image/*'], maxSize: '20MB' }).owner()
-})`],
+})`, true],
 
   'storage.use': ['App.tsx', 'ts', `import { Picker } from 'nsh'
 import { files } from './generated/cloud'
@@ -243,7 +243,7 @@ if (picked) {
 }
 
 const photos = await files.photos.list()
-if (photos[0]) await files.photos.delete(photos[0].id)`],
+if (photos[0]) await files.photos.delete(photos[0].id)`, true],
 
   'storage.manifest': ['nsh.json', 'plain', `"capabilities": {
   "picker": true,
@@ -255,7 +255,7 @@ if (photos[0]) await files.photos.delete(photos[0].id)`],
 export default app({
   auth: auth.emailOTP(),
   site: site.static('site')
-})`],
+})`, true],
 
   'hosting.run': ['Terminal', 'sh', `nshc init mysite --site --owner you@example.com
 cd mysite
@@ -285,7 +285,7 @@ export default app({
   audit_notes: collection({
     text: field.string().min(1).max(500)
   }).owner({ enforce: 'database' })
-})`],
+})`, true],
 
   'cloud.errors': ['nshc check', 'plain', `error: cloud.ts:2:11: unsupported syntax "=": cloud.ts allows only declarations, not code
 error: cloud.ts:2:68: unknown identifier "field": only names imported from 'nsh-cloud' are allowed
@@ -314,7 +314,7 @@ migration blocked; nothing was written`],
   tags: collection({                      // new: a collection
     name: field.string().trim().min(1).max(40)
   }).owner()
-})`],
+})`, true],
 
   'cloud.growOut': ['nshc deploy', 'plain', `Target       aws-02  PostgreSQL (local postgres:16 stand-in)  · update
 Allow        you@example.com, b@example.com
@@ -343,7 +343,7 @@ nshc gen --endpoint https://todo.example.com     # and sets the address compiled
     'http://localhost:5173'        // plain http: this machine only
   ],
   todos: collection({ title: field.string().min(1).max(200) }).owner()
-})`],
+})`, true],
 
   'client.configure': ['App.tsx', 'ts', `import { Storage } from 'nsh'
 import { auth, configure, CloudError, type SessionStorage } from './generated/cloud'
@@ -431,7 +431,7 @@ await db.todos.update(todo.id, { done: true })
 const todos: Todos[] = await db.todos.list()
 await db.todos.delete(todo.id)
 
-await auth.signOut()`],
+await auth.signOut()`, true],
 
   'client.page': ['App.tsx', 'ts', `const all: Todos[] = []
 let after: string | undefined
@@ -440,7 +440,7 @@ for (;;) {
   all.push(...page.items)
   if (!page.next) break
   after = page.next
-}`],
+}`, true],
 
   'client.errors': ['App.tsx', 'ts', `try {
   await db.todos.create({ title })
@@ -462,12 +462,12 @@ for (;;) {
     default:
       showError(e.message)
   }
-}`],
+}`, true],
 
   // ---- CLI ----
   'cli.global': ['Terminal', 'sh', `nshc -C path/to/project status      # -C goes before the command
 nshc                                # in a project: the same as nshc deploy
-nshc help`],
+nshc help`, true],
   'cli.init': ['Synopsis', 'sh', `nshc init [<dir>] [--owner <email>] [--site] [--endpoint <origin>]`],
   'cli.initAdoptOut': ['Output', 'plain', `$ cd my-nsh-app && nshc init --owner you@example.com --endpoint https://api.example.com
 ✓ Backend added to the nsh app in .: cloud.ts, cloud.members.json, nshc.lock (local files only; the app's own files are untouched)
@@ -646,9 +646,9 @@ curl -s -X DELETE $API/todos/$ID -H "$AUTH"
 # 404  {"error":"not_found_or_forbidden"}
 
 curl -s $API/todos
-# 401  {"error":"unauthenticated"}`],
+# 401  {"error":"unauthenticated"}`, true],
   'protocol.conformance': ['Terminal', 'sh', `nshc conformance https://todo.example.com                    # anonymous checks; stores nothing
-nshc -C <project> conformance https://todo.example.com --email you@example.com --write`],
+nshc -C <project> conformance https://todo.example.com --email you@example.com --write`, true],
 
   // ---- migration ----
   'migrate.run': ['Terminal', 'sh', `nshc migrate --to aws --dry-run     # Plan only
@@ -686,7 +686,7 @@ migration blocked; nothing was written`],
   'migrate.hooks': ['Terminal', 'sh', `nshc migrate --to aws \\
   --entry-cmd  ./deploy-entry.sh \\
   --entry-check https://new-entry.example.net \\
-  --switch-cmd ./repoint-hostname.sh`],
+  --switch-cmd ./repoint-hostname.sh`, true],
   'migrate.failed': ['nshc migrate --to cf --entry-cmd ...', 'plain', `Prepare cf-02 and freeze writes on aws-01? [y/N] y
 ✓ Prepared cf-02 · business writes closed (import)
 ✗ entry command: exit status 3
@@ -699,7 +699,7 @@ Compare      1 difference(s)
 Rollback     aws-01 isolated · cf-01 writable again
 migration rolled back; source is the write end`],
   'migrate.abort': ['Terminal', 'sh', `nshc status               # which phase, and what each end reports
-nshc migrate --abort`],
+nshc migrate --abort`, true],
 
   // ---- deploy ----
   'deploy.cf': ['Terminal', 'sh', `export CLOUDFLARE_API_TOKEN=...
@@ -734,7 +734,7 @@ NSHC_CF_REMOTE=1 nshc package push dist`, true],
   'package.address': ['Address', 'plain', `/v1/<app id>/<build>/<runtime>/<group>/latest.json`],
 
   // ---- farm ----
-  'farm.test': ['App.test.tsx', 'ts', FARM_TEST],
+  'farm.test': ['App.test.tsx', 'ts', FARM_TEST, true],
   'farm.local': ['Terminal', 'sh', `nshc farm                                # headless, on this machine
 nshc farm --on headless,web,tui,macos    # the devices this machine has`, true],
 

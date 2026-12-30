@@ -20,4 +20,4 @@ jobs:
       # The build itself fails when the two languages differ, or a link names a page that does not exist.
       - name: Website builds
         shell: bash
-        run: node build.mjs && test -f dist/index.html && test -f dist/zh-CN/index.html && test -f dist/404.html && test -f dist/assets/site.css && test -f dist/assets/site.js && test -f dist/assets/favicon.svg
+        run: node build.mjs && test -f dist/index.html && test -f dist/zh-CN/index.html && test -f dist/404.html && test -f dist/sitemap.xml && test -f dist/robots.txt && test -f dist/assets/site.css && test -f dist/assets/site.js && test -f dist/assets/favicon.svg && test -f dist/assets/og.png

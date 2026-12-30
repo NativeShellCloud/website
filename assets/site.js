@@ -25,18 +25,45 @@ for (const b of document.querySelectorAll('[data-theme]')) {
 }
 
 for (const b of document.querySelectorAll('[data-copy]')) {
+  const label = b.textContent;
+  let timer = 0;
   b.addEventListener('click', async () => {
     const pre = b.closest('.panel')?.querySelector('pre');
     if (!pre) return;
-    const label = b.textContent;
+    clearTimeout(timer);
     try {
-      await navigator.clipboard.writeText(pre.textContent);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(pre.textContent);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = pre.textContent;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (!ok) throw new Error('copy failed');
+      }
       b.textContent = b.dataset.done;
     } catch {
       b.textContent = b.dataset.failed;
     }
-    setTimeout(() => { b.textContent = label; }, 1400);
+    timer = setTimeout(() => { b.textContent = label; }, 1400);
   });
+}
+
+// Horizontally overflowing code blocks become keyboard-focusable so arrow keys can scroll them.
+{
+  const syncScrollable = () => {
+    for (const pre of document.querySelectorAll('pre')) {
+      if (pre.scrollWidth > pre.clientWidth + 1) pre.tabIndex = 0;
+      else pre.removeAttribute('tabindex');
+    }
+  };
+  syncScrollable();
+  addEventListener('resize', syncScrollable, { passive: true });
 }
 
 // The timeline reads as a slider: pointing at it, dragging a finger over it or
@@ -84,9 +111,10 @@ for (const t of document.querySelectorAll('[data-timeline]')) {
   });
 }
 
-// The menu of a narrow screen closes on a choice, on Escape and on a press outside it.
+// The menu of a narrow screen closes on a choice, on Escape, on focus leaving it and on a press outside it.
 for (const menu of document.querySelectorAll('[data-menu]')) {
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.open = false; });
+  menu.addEventListener('focusout', (e) => { if (menu.open && !menu.contains(e.relatedTarget)) menu.open = false; });
   document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target)) menu.open = false; });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
@@ -94,13 +122,14 @@ for (const menu of document.querySelectorAll('[data-menu]')) {
 }
 
 // A panel of the top navigation opens on a press, and on hover where there is
-// a mouse. It closes on a choice, on Escape and on a press outside it.
+// a mouse. It closes on a choice, on Escape, on focus leaving it and on a press outside it.
 {
   const drops = [...document.querySelectorAll('[data-drop]')];
   const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   let closing;
   for (const d of drops) {
     d.addEventListener('click', (e) => { if (e.target.closest('a')) d.open = false; });
+    d.addEventListener('focusout', (e) => { if (d.open && !d.contains(e.relatedTarget)) d.open = false; });
     if (!hover) continue;
     d.addEventListener('mouseenter', () => {
       clearTimeout(closing);
@@ -134,7 +163,7 @@ for (const menu of document.querySelectorAll('[data-menu]')) {
   const mark = () => {
     queued = false;
     const end = innerHeight + scrollY >= root.scrollHeight - 2;
-    const i = end ? sections.length - 1 : sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.3);
+    const i = end ? sections.length - 1 : sections.findLastIndex((s) => s && s.getBoundingClientRect().top < innerHeight * 0.3);
     if (i === now) return;
     links[now]?.removeAttribute('aria-current');
     links[now = i]?.setAttribute('aria-current', 'location');
@@ -146,13 +175,18 @@ for (const menu of document.querySelectorAll('[data-menu]')) {
 }
 
 // The path of a request: which cloud answers this very page, asked from its own backend.
-for (const path of document.querySelectorAll('[data-path]')) {
-  try {
-    const res = await fetch('/api/health');
-    const state = (await res.json()).write_state;
-    const home = res.headers.get('cf-ray') ? 'cf' : res.headers.get('x-amzn-requestid') || res.headers.get('x-amz-cf-id') ? 'aws' : null;
-    if (res.ok && state && home) path.dataset.home = home;
-  } catch {}
+// Runs without blocking the rest of the module (such as [data-probe] below).
+const paths = document.querySelectorAll('[data-path]');
+if (paths.length) {
+  (async () => {
+    try {
+      const res = await fetch('/api/health');
+      if (!res.ok) return;
+      const state = (await res.json()).write_state;
+      const home = res.headers.get('cf-ray') ? 'cf' : res.headers.get('x-amzn-requestid') || res.headers.get('x-amz-cf-id') ? 'aws' : null;
+      if (state && home) for (const path of paths) path.dataset.home = home;
+    } catch {}
+  })();
 }
 
 // The security section's check: the visitor's own browser sends the requests

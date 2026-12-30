@@ -78,7 +78,7 @@ a { color: inherit; }
 h1, h2, h3, p { margin: 0; }
 code, pre, kbd { font-family: var(--font-mono); }
 :not(pre) > code { padding: 0.1em 0.38em; border-radius: 6px; background: color-mix(in srgb, var(--foreground) 7%, transparent); font-size: 0.88em; overflow-wrap: anywhere; }
-.skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--card); z-index: 50; }
+.skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--foreground); font-size: 0.88rem; font-weight: 560; text-decoration: none; box-shadow: var(--card-shadow); z-index: 50; }
 .skip:focus { left: 8px; }
 
 /* Nav: a quiet glass bar. */
@@ -168,6 +168,7 @@ pre { --shade: rgb(20 22 30 / 13%); margin: 0; padding: 1rem 1.1rem;
   background: linear-gradient(90deg, var(--code-bg) 40%, transparent) left / 2.5rem 100% no-repeat local, linear-gradient(270deg, var(--code-bg) 40%, transparent) right / 2.5rem 100% no-repeat local,
     linear-gradient(90deg, var(--shade), transparent) left / 0.8rem 100% no-repeat, linear-gradient(270deg, var(--shade), transparent) right / 0.8rem 100% no-repeat, var(--code-bg); color: var(--code-fg); font-size: 0.875rem; line-height: 1.65; overflow-x: auto; tab-size: 2; }
 html:not(.light) pre { --shade: rgb(255 255 255 / 12%); }
+pre:focus-visible { outline-offset: -2px; border-radius: 0 0 12px 12px; }
 pre .c { color: var(--code-comment); font-style: italic; }
 pre .k { color: var(--code-keyword); }
 pre .s { color: var(--code-string); }
