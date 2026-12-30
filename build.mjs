@@ -9,7 +9,9 @@ import { AREAS, CATEGORIES_OF, ORG, PROJECTS } from './ecosystem.mjs';
 import { CATEGORIES, CODE as DOC_CODE, FARM_OUT, FARM_TEST, FEATURES, PAGES as DOC_PAGES, REF as DOC_REF, pagesOf } from './docs.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+const SITE = 'https://nativeshell.cloud';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 // Escaped words in which a flag, with the command before it and the target after it, is set
 // as code: `--target`, `nshc migrate --to aws`. It never breaks at its dashes.
@@ -151,11 +153,11 @@ function timeline(c) {
   let cells = '';
   for (let t = T0; t <= T1; t++) {
     const k = seen.get(t);
-    cells += k ? `<i tabindex="0" data-k="${k}" data-t="${t} s" data-say="${esc(c.timeline.says[k])}"></i>` : '<i></i>';
+    cells += k ? `<i data-k="${k}" data-t="${t} s" data-say="${esc(c.timeline.says[k])}"></i>` : '<i></i>';
   }
   const tick = (t) => `<span style="left:${(((t - T0 + 0.5) / n) * 100).toFixed(2)}%">${t} s</span>`;
   const legend = LEGEND.map(([k, range, code], i) => `
-            <li><i style="background:${SWATCH[k]}"></i><span>${range}</span><code>${code}</code><span>${esc(c.timeline.legend[i])}</span></li>`).join('');
+            <li><i style="background:${SWATCH[k]}" aria-hidden="true"></i><span>${range}</span><code>${code}</code><span>${esc(c.timeline.legend[i])}</span></li>`).join('');
   return `
       <figure class="panel timeline" style="margin:0" data-timeline>
         <div class="panel__bar"><b>probe.log</b><span>${esc(c.timeline.bar)}</span><span class="tag">${esc(c.timeline.tag)}</span></div>
@@ -214,7 +216,7 @@ function drop(label, cols, here = false) {
 // and Watch lead to their pages, the others to their documents.
 const MENU = [['ship', ['deploy', 'package', 'migration']], ['check', ['farm', 'watch']], ['build', ['auth', 'data', 'storage', 'hosting']]];
 
-function frame(c, lang, path, title, description, main) {
+function frame(c, lang, path, title, description, main, ld = null) {
   const zh = lang === 'zh-CN';
   const depth = path.split('/').filter(Boolean).length;
   const section = path.split('/')[0];
@@ -222,6 +224,9 @@ function frame(c, lang, path, title, description, main) {
   const home = '../'.repeat(depth) || './';
   const at = path ? home : '';
   const other = up + (zh ? '' : 'zh-CN/') + path;
+  const enUrl = `${SITE}/${path}`;
+  const zhUrl = `${SITE}/zh-CN/${path}`;
+  const canonical = zh ? zhUrl : enUrl;
   const current = (s) => (section === s ? ' aria-current="page"' : '');
   const inDocs = section === 'docs';
   const feature = (g) => (PRODUCTS.includes(g) ? [`${at}${g}/`, c.products[g].name, section === g] : [`${at}docs/${g}/`, c.docs.guides[g][0]]);
@@ -235,15 +240,31 @@ function frame(c, lang, path, title, description, main) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="theme-color" content="#0e1016" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="${canonical}">
+<link rel="alternate" hreflang="en" href="${enUrl}">
+<link rel="alternate" hreflang="zh-CN" href="${zhUrl}">
+<link rel="alternate" hreflang="x-default" href="${enUrl}">
+<meta property="og:site_name" content="Native Shell Cloud">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${canonical}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
-<link rel="alternate" hreflang="${zh ? 'en' : 'zh-CN'}" href="${other}">
+<meta property="og:locale" content="${zh ? 'zh_CN' : 'en_US'}">
+<meta property="og:locale:alternate" content="${zh ? 'en_US' : 'zh_CN'}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(c.title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${SITE}/assets/og.png">
 <link rel="icon" href="${up}assets/favicon.svg" type="image/svg+xml">
 <script>(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(!d)document.documentElement.classList.add('light')}catch(e){}})()</script>
 <link rel="preload" href="${up}assets/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${up}assets/site.css">
+<link rel="stylesheet" href="${up}assets/site.css">${ld ? `\n${jsonLd(ld)}` : ''}
 </head>
 <body>
 <a class="skip" href="#main">${esc(c.skip)}</a>
@@ -258,7 +279,7 @@ function frame(c, lang, path, title, description, main) {
       <a href="${at}ecosystem/"${current('ecosystem')}>${esc(c.nav.ecosystem)}</a>
     </nav>`}
     <div class="site-nav__end">
-      <a class="icon-link" href="${GITHUB}" aria-label="${esc(c.nav.github)}">${OCTOCAT}</a>
+      <a class="icon-link" href="${GITHUB}" rel="noopener" aria-label="${esc(c.nav.github)}">${OCTOCAT}</a>
       <a class="lang-link" href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${esc(c.nav.otherLang)}</a>
       ${inDocs ? '' : `<a class="nav-btn nav-btn--docs" href="${at}docs/">${esc(c.docs.nav)}</a>`}
       <a class="nav-btn nav-btn--primary" href="${at}docs/start/">${esc(c.start)}</a>
@@ -267,7 +288,7 @@ function frame(c, lang, path, title, description, main) {
         <nav aria-label="${esc(c.nav.menu)}">${pages}
           <a class="is-first" href="${at}docs/"${current('docs')}>${esc(c.docs.nav)}</a>
           <a href="${at}ecosystem/"${current('ecosystem')}>${esc(c.nav.ecosystem)}</a>
-          <a class="is-first" href="${GITHUB}">GitHub</a>
+          <a class="is-first" href="${GITHUB}" rel="noopener">GitHub</a>
           <a href="${other}" lang="${zh ? 'en' : 'zh-CN'}">${esc(c.nav.otherLang)}</a>
         </nav>
       </details>
@@ -295,9 +316,9 @@ function frame(c, lang, path, title, description, main) {
       <h2>${esc(c.footer.cols[2])}</h2>
       <a href="${at}deploy/#status">${esc(c.nav.status)}</a>
       <a href="${at}deploy/#security">${esc(c.nav.security)}</a>
-      <a href="${GITHUB}/blob/main/docs/verification.md">${esc(c.nav.record)}</a>
-      <a href="${GITHUB}">GitHub</a>
-      <a href="https://nsh.dev">${esc(c.nav.nsh)}</a>
+      <a href="${GITHUB}/blob/main/docs/verification.md" rel="noopener">${esc(c.nav.record)}</a>
+      <a href="${GITHUB}" rel="noopener">GitHub</a>
+      <a href="https://nsh.dev" rel="noopener">${esc(c.nav.nsh)}</a>
     </nav>
   </div>
   <div class="footer__inner">
@@ -392,9 +413,9 @@ function product(c, lang, key) {
       </div>
       </div>
       <figure class="board" aria-label="${esc(p.board.title)}">
-        <figcaption><i></i><i></i><i></i><code>${esc(p.board.title)}</code></figcaption>
+        <figcaption><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><code>${esc(p.board.title)}</code></figcaption>
         <ul>${p.board.rows.map(([state, name, detail, value]) => `
-          <li${state === 'todo' ? ' class="todo"' : ''}><i></i><b>${esc(name)}</b><span>${esc(detail)}</span><em>${esc(value)}</em></li>`).join('')}
+          <li${state === 'todo' ? ' class="todo"' : ''}><i aria-hidden="true"></i><b>${esc(name)}</b><span>${esc(detail)}</span><em>${esc(value)}</em></li>`).join('')}
         </ul>
       </figure>
       </div>${p.facts.length ? `
@@ -447,7 +468,18 @@ ${key === 'deploy' ? deployBands(c) : ''}${p.sections.map(band).join('\n')}
   const hero = `
   <script type="module" src="${lang === 'zh-CN' ? '../../' : '../'}assets/hero.js"></script>
 `;
-  return frame(c, lang, `${key}/`, p.title, p.description, main + (key === 'deploy' ? hero : ''));
+  const rootUrl = `${SITE}/${lang === 'zh-CN' ? 'zh-CN/' : ''}`;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', name: p.title, description: p.description, url: `${rootUrl}${key}/`, inLanguage: lang },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Native Shell Cloud', item: rootUrl },
+        { '@type': 'ListItem', position: 2, name: p.name, item: `${rootUrl}${key}/` },
+      ] },
+    ],
+  };
+  return frame(c, lang, `${key}/`, p.title, p.description, main + (key === 'deploy' ? hero : ''), ld);
 }
 
 // Rows of a section drawn with a bar each: how long a run took, in seconds.
@@ -501,7 +533,10 @@ function rich(s, home, docs, here) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, to) => `<a href="${href(to)}">${text}</a>`);
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, to) => {
+      const target = href(to);
+      return `<a href="${target}"${target.startsWith('https://') ? ' rel="noopener"' : ''}>${text}</a>`;
+    });
 }
 
 // The products behind a service on one cloud, in the page's language.
@@ -604,7 +639,7 @@ const docFrame = (c, nav, [name, title], article, toc) => `
     <aside class="docs__side">${nav}
     </aside>
     <article class="docs__main">
-      <details class="docs__menu">
+      <details class="docs__menu" data-menu>
         <summary><span>${esc(name)}</span><b>${esc(title)}</b></summary>${nav}
       </details>${article}
     </article>${toc.length > 1 ? `
@@ -638,7 +673,18 @@ function docPage(c, lang, slug) {
         <ul>${d.index.status.map((x) => `<li>${r(x)}</li>`).join('')}</ul>
       </section>`;
     const toc = [...CATEGORIES.map(([key]) => [key, d.categories[key]]), ['before', d.index.statusTitle]];
-    return frame(c, lang, 'docs/', d.index.title, d.index.description, docFrame(c, nav, [d.nav, d.overview], article, toc));
+    const rootUrl = `${SITE}/${lang === 'zh-CN' ? 'zh-CN/' : ''}`;
+    const ld = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'CollectionPage', name: d.index.title, description: d.index.description, url: `${rootUrl}docs/`, inLanguage: lang },
+        { '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Native Shell Cloud', item: rootUrl },
+          { '@type': 'ListItem', position: 2, name: d.nav, item: `${rootUrl}docs/` },
+        ] },
+      ],
+    };
+    return frame(c, lang, 'docs/', d.index.title, d.index.description, docFrame(c, nav, [d.nav, d.overview], article, toc), ld);
   }
   const pg = d.pages[slug];
   const name = d.guides[guide][0];
@@ -657,7 +703,23 @@ function docPage(c, lang, slug) {
       </section>`).join('')}
       <nav class="docs__pager" aria-label="${esc(d.prev)} / ${esc(d.next)}">${prev ? turn(prev, `← ${esc(d.prev)}`) : ''}${next ? turn(next, `${esc(d.next)} →`, ' class="is-next"') : ''}
       </nav>`;
-  return frame(c, lang, `docs/${slug}/`, `${pg.h1} · ${name} — Native Shell Cloud`, plain(pg.lead), docFrame(c, nav, [name, pg.h1], article, pg.sections.map((s) => [s.id, s.title])));
+  const rootUrl = `${SITE}/${lang === 'zh-CN' ? 'zh-CN/' : ''}`;
+  const pageUrl = `${rootUrl}docs/${slug}/`;
+  const crumbs = [
+    { '@type': 'ListItem', position: 1, name: 'Native Shell Cloud', item: rootUrl },
+    { '@type': 'ListItem', position: 2, name: d.nav, item: `${rootUrl}docs/` },
+    ...(slug === guide ? [] : [{ '@type': 'ListItem', position: 3, name, item: `${rootUrl}docs/${guide}/` }]),
+    { '@type': 'ListItem', position: slug === guide ? 3 : 4, name: pg.h1, item: pageUrl },
+  ];
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'TechArticle', headline: pg.h1, description: plain(pg.lead), url: pageUrl, inLanguage: lang },
+      { '@type': 'BreadcrumbList', itemListElement: crumbs },
+    ],
+  };
+  const docTitle = pg.h1 === name ? `${pg.h1} · ${d.nav} — Native Shell Cloud` : `${pg.h1} · ${name} — Native Shell Cloud`;
+  return frame(c, lang, `docs/${slug}/`, docTitle, plain(pg.lead), docFrame(c, nav, [name, pg.h1], article, pg.sections.map((s) => [s.id, s.title])), ld);
 }
 
 // The docs of both languages must have the same sections, samples and tables.
@@ -735,18 +797,20 @@ const FEATURE_ICONS = {
 
 function ecosystem(c, lang) {
   const e = c.ecosystem;
-  const up = lang === 'zh-CN' ? '../../' : '../';
-  const mark = (icon) => (icon.includes('.') ? `<img src="${up}assets/${icon}" width="44" height="44" alt="">` : `<i class="tile__letters" aria-hidden="true">${esc(icon)}</i>`);
+  const zh = lang === 'zh-CN';
+  const up = zh ? '../../' : '../';
+  const mark = (icon) => (icon.includes('.') ? `<img src="${up}assets/${icon}" width="44" height="44" loading="lazy" decoding="async" alt="">` : `<i class="tile__letters" aria-hidden="true">${esc(icon)}</i>`);
   const link = (href, label) => (/^https:/.test(href) ? `<a href="${href}" rel="noopener">${esc(label)}${OUT}</a>` : `<a href="../${href}">${esc(label)} →</a>`);
-  const project = ([key, name, version, icon, page, repo]) => {
+  const project = ([key, name, version, icon, page, repo, zhPage]) => {
     const [short, about] = e.projects[key];
+    const targetPage = zh && zhPage ? zhPage : page;
     return `
             <li id="${key}">
               <button class="tile" type="button" popovertarget="about-${key}">${mark(icon)}<b>${esc(name)}</b><span>${esc(short)}</span></button>
               <div class="about" id="about-${key}" popover role="dialog" aria-label="${esc(name)}">
                 <p class="about__name">${mark(icon)}<b>${esc(name)}</b>${ecoTag(c, version)}</p>
                 <p>${esc(about)}</p>
-                <p class="about__links">${page ? link(page, e.visit.replace('{name}', name)) : ''}${link(`${ORG}/${repo}`, 'GitHub')}</p>
+                <p class="about__links">${targetPage ? link(targetPage, e.visit.replace('{name}', name)) : ''}${link(`${ORG}/${repo}`, 'GitHub')}</p>
               </div>
             </li>`;
   };
@@ -780,7 +844,18 @@ function ecosystem(c, lang) {
     </div>
   </section>
 `;
-  return frame(c, lang, 'ecosystem/', e.title, e.description, main);
+  const rootUrl = `${SITE}/${lang === 'zh-CN' ? 'zh-CN/' : ''}`;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'CollectionPage', name: e.title, description: e.description, url: `${rootUrl}ecosystem/`, inLanguage: lang },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Native Shell Cloud', item: rootUrl },
+        { '@type': 'ListItem', position: 2, name: e.name, item: `${rootUrl}ecosystem/` },
+      ] },
+    ],
+  };
+  return frame(c, lang, 'ecosystem/', e.title, e.description, main, ld);
 }
 
 // On the home page, which is nshc's: a card for each of the other areas of the map.
@@ -805,7 +880,7 @@ const deployBands = (c) => `
     <div class="band__inner">
       <h2>${say(c.cmd.title)}</h2>
       <div class="pillar__grid">
-        <div class="pillar__show">${codePanel('Terminal', CMD, 'sh', c)}
+        <div class="pillar__show">${codePanel('Terminal', CMD, 'sh', c, true)}
           <p class="note">${esc(c.cmd.note)}</p>
         </div>
         <aside>
@@ -833,9 +908,9 @@ const deployBands = (c) => `
     <div class="band__inner">
       <h2>${esc(c.project.title)}</h2>
       <div class="pillar__grid">
-        <div class="pillar__show">${codePanel('cloud.ts', CLOUD_TS, 'ts', c)}
+        <div class="pillar__show">${codePanel('cloud.ts', CLOUD_TS, 'ts', c, true)}
           <ul class="chips">${HOSTS.map((h) => `
-            <li><i></i>${esc(h)} <small>${esc(c.clients.ran)}</small></li>`).join('')}
+            <li><i aria-hidden="true"></i>${esc(h)} <small>${esc(c.clients.ran)}</small></li>`).join('')}
           </ul>
           <p class="note">${esc(c.clients.note)}</p>
         </div>
@@ -857,7 +932,7 @@ const deployBands = (c) => `
       <div class="pillar__grid">
         <div class="pillar__show">
           <div class="measured">${timeline(c)}
-          </div>${codePanel('Terminal', MOVE_CMD, 'sh', c)}
+          </div>${codePanel('Terminal', MOVE_CMD, 'sh', c, true)}
         </div>
         <aside>
           <p class="pillar__say">${esc(c.migrate.lead)}</p>
@@ -897,7 +972,7 @@ function page(c, lang) {
   <section class="hero">
     <div class="band__inner hero__inner">
       <div>
-        <span class="badge rise"><i></i>${esc(c.badge)}</span>
+        <span class="badge rise"><i aria-hidden="true"></i>${esc(c.badge)}</span>
         <h1 class="rise" style="--i:1"><span>${esc(c.hero.title[0])}</span><span>${esc(c.hero.title[1])}</span></h1>
         <p class="hero__lead rise" style="--i:2">${esc(c.hero.lead)}</p>
         <div class="hero__actions rise" style="--i:3">
@@ -940,7 +1015,40 @@ ${homeEcosystem(c)}
     </svg>
   </section>
 `;
-  return frame(c, lang, '', c.title, c.description, main);
+  const rootUrl = `${SITE}/${zh ? 'zh-CN/' : ''}`;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE}/#org`,
+        name: 'Native Shell Cloud',
+        url: `${SITE}/`,
+        logo: `${SITE}/assets/favicon.svg`,
+        sameAs: ['https://github.com/NativeShellCloud', GITHUB],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE}/#website`,
+        name: 'Native Shell Cloud',
+        url: rootUrl,
+        inLanguage: lang,
+        description: c.description,
+        publisher: { '@id': `${SITE}/#org` },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'nshc',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'macOS, Linux, Windows',
+        url: rootUrl,
+        description: c.description,
+        codeRepository: GITHUB,
+        publisher: { '@id': `${SITE}/#org` },
+      },
+    ],
+  };
+  return frame(c, lang, '', c.title, c.description, main, ld);
 }
 
 // The two languages must hold the same keys, in the same shape.
@@ -990,8 +1098,7 @@ for (const lang of ['en', 'zh-CN']) copy[lang] = watched(copy[lang], '');
 
 const sectionIds = Object.fromEntries(DOC_PAGES.map((s) => [s, copy.en.docs.pages[s].sections.map((x) => x.id)]));
 
-await rm(here('dist/docs/'), { recursive: true, force: true });
-await rm(here('dist/zh-CN/docs/'), { recursive: true, force: true });
+await rm(here('dist/'), { recursive: true, force: true });
 await mkdir(here('dist/zh-CN/'), { recursive: true });
 await cp(here('assets/'), here('dist/assets/'), { recursive: true });
 await writeFile(here('dist/index.html'), page(copy.en, 'en'));
@@ -999,13 +1106,20 @@ await writeFile(here('dist/zh-CN/index.html'), page(copy['zh-CN'], 'zh-CN'));
 await mkdir(here('dist/guide/'), { recursive: true });
 await mkdir(here('dist/zh-CN/guide/'), { recursive: true });
 // The deploy guide was a page of its own once. Its address leads to the Deploy document.
-for (const root of ['dist/', 'dist/zh-CN/']) {
+for (const [lang, root, prefix] of [['en', 'dist/', ''], ['zh-CN', 'dist/zh-CN/', 'zh-CN/']]) {
   await writeFile(here(`${root}guide/index.html`), `<!doctype html>
+<html lang="${lang}">
+<head>
 <meta charset="utf-8">
 <title>Native Shell Cloud</title>
+<meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=../docs/deploy/">
-<link rel="canonical" href="../docs/deploy/">
-<a href="../docs/deploy/">Deploy</a>
+<link rel="canonical" href="${SITE}/${prefix}docs/deploy/">
+</head>
+<body>
+<p><a href="../docs/deploy/">Deploy</a></p>
+</body>
+</html>
 `);
 }
 for (const [lang, root] of [['en', 'dist/'], ['zh-CN', 'dist/zh-CN/']]) {
@@ -1029,6 +1143,28 @@ if (unread.length) {
   console.error(`copy: no page shows ${unread.join(', ')}`);
   process.exit(1);
 }
+// Sitemap and robots.txt for search engines.
+const routes = ['', ...PRODUCTS.map((k) => `${k}/`), 'ecosystem/', 'docs/', ...DOC_PAGES.map((s) => `docs/${s}/`)];
+const sitemapEntries = routes.flatMap((p) => {
+  const en = `${SITE}/${p}`;
+  const zh = `${SITE}/zh-CN/${p}`;
+  const alts = `    <xhtml:link rel="alternate" hreflang="en" href="${en}"/>\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zh}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${en}"/>`;
+  return [
+    `  <url>\n    <loc>${en}</loc>\n${alts}\n  </url>`,
+    `  <url>\n    <loc>${zh}</loc>\n${alts}\n  </url>`,
+  ];
+});
+await writeFile(here('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sitemapEntries.join('\n')}
+</urlset>
+`);
+await writeFile(here('dist/robots.txt'), `User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`);
+
 // What the entry answers for a path the site does not have. Paths are absolute:
 // the page is served under whatever address was asked for.
 await writeFile(here('dist/404.html'), `<!doctype html>
@@ -1037,23 +1173,28 @@ await writeFile(here('dist/404.html'), `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Not found · Native Shell Cloud</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(!d)document.documentElement.classList.add('light')}catch(e){}})()</script>
 <style>
-  html { background: #0e1016; color: #e8eaf0; font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; }
-  p { margin: 0 0 8px; }
-  .code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; color: #c8f26d; }
-  a { color: #c8f26d; }
-  @media (prefers-color-scheme: light) { html { background: #fff; color: #14161c; } .code, a { color: #4f6e0c; } }
+  html { background: #0e1016; color: #eceef1; font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; }
+  html.light { background: #fff; color: #17181c; color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
+  h1 { margin: 0 0 8px; font: 500 13px/1.4 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; color: #c8f26d; }
+  p { margin: 0 0 10px; }
+  a { color: #c8f26d; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid #7ea8ff; outline-offset: 2px; border-radius: 4px; }
+  html.light h1, html.light a { color: #4f6e0c; }
+  html.light a:focus-visible { outline-color: #3d63d1; }
 </style>
 </head>
 <body>
 <main>
-  <p class="code">404</p>
+  <h1>404</h1>
   <p>This page does not exist. 没有这个页面。</p>
-  <p><a href="/">Native Shell Cloud</a> · <a href="/zh-CN/">简体中文</a></p>
+  <p><a href="/">Native Shell Cloud</a> · <a href="/docs/">Docs</a> · <a href="/zh-CN/">简体中文</a></p>
 </main>
 </body>
 </html>
 `);
-console.log('built dist/index.html, dist/zh-CN/index.html and dist/404.html');
+console.log(`built ${sitemapEntries.length} pages, dist/sitemap.xml, dist/robots.txt and dist/404.html`);
