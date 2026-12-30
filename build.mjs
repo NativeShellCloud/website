@@ -26,7 +26,7 @@ for (const s of SERVICES) if (!DOC_PAGES.includes(FEATURES[s.name])) throw new E
 
 // ---- measured data -------------------------------------------------------
 // One write a second to the fixed address during the Cloudflare -> AWS run of
-// 2026-12-22 (docs/verification.md). [seconds since `nshc migrate` started, answer].
+// 2026-12-22. [seconds since `nshc migrate` started, answer].
 // A second with no entry is one where the previous request was still in flight.
 const PROBE = [[-3,'ok'],[-1,'ok'],[0,'ok'],[1,'ok'],[3,'ok'],[4,'ok'],[5,'ok'],[7,'ok'],[8,'ok'],[10,'ok'],[11,'ok'],[13,'ok'],[14,'ok'],[15,'ok'],[17,'ok'],[18,'ok'],[19,'ok'],[21,'ok'],[22,'ok'],[24,'ok'],[25,'ok'],[26,'ok'],[28,'ok'],[29,'frozen'],[31,'frozen'],[32,'frozen'],[33,'frozen'],[35,'frozen'],[36,'frozen'],[37,'frozen'],[39,'frozen'],[40,'frozen'],[42,'frozen'],[43,'frozen'],[44,'frozen'],[46,'moved'],[47,'moved'],[48,'moved'],[50,'gap'],[51,'gap'],[53,'relogin'],[54,'relogin'],[55,'gap'],[57,'relogin'],[58,'relogin'],[59,'relogin'],[61,'relogin'],[62,'relogin'],[63,'relogin'],[65,'relogin'],[66,'relogin'],[67,'relogin'],[69,'relogin'],[70,'relogin']];
 const T0 = -3, T1 = 70;
@@ -753,7 +753,7 @@ const flowFigure = (c) => `
       </div>`;
 
 // Farm: every test on every device. The three tests are those of the Todo app, and
-// all of them passed on these seven devices (docs/verification.md).
+// all of them passed on these seven devices.
 function matrixFigure(c) {
   const { tests, devices, here, there } = c.products.farm.matrix;
   return `
