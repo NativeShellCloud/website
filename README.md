@@ -118,6 +118,8 @@ line under it.
   no "not X, but Y". A heading names what the section shows.
 - Say once per page that something needs no cloud account or is a proof of concept.
 - A service has its English name in Chinese too, without a translation behind it: "Migration", not "Migration 迁移".
+- Chinese says what the reader sees or does, in words a Chinese developer would use. It is not a translation of the
+  English or of a name in the code: "重启后生效", not "从下次启动起运行"; "Lambda", not "入口函数".
 - English and Chinese are written together. Numbers, commands and code stay in `build.mjs`.
 - "Native Shell Cloud" is the product; `nshc` is the command, in code only.
 - Chinese headings do not end with "。". The two lines of the hero do, on purpose.

@@ -94,15 +94,15 @@
     "lead": "The app calls one address. On Cloudflare a Worker answers, on AWS a Lambda, and on your own server the entry container. Routes, status codes and error codes stay identical.",
     "path": {
       "app": "Your app",
-      "appSub": "Any nsh build",
-      "entry": "Fixed entry",
-      "entrySub": "Your domain, compiled into the app",
+      "appSub": "Desktop, mobile, web, terminal",
+      "entry": "Your domain",
+      "entrySub": "Same address on every cloud",
       "cf": "Cloudflare",
-      "cfSub": "Generated Worker · D1",
+      "cfSub": "Worker + D1",
       "aws": "AWS",
-      "awsSub": "Entry function · DynamoDB or PostgreSQL",
+      "awsSub": "Lambda + DynamoDB or PostgreSQL",
       "docker": "Container",
-      "dockerSub": "The entry in a container · your PostgreSQL"
+      "dockerSub": "Docker + your PostgreSQL"
     },
     "cols": [
       "Capability",
