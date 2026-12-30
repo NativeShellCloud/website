@@ -1,6 +1,6 @@
 {
   "title": "Native Shell Cloud — The cloud for Native Shell",
-  "description": "Deploy the backend of a Native Shell app, run its tests on devices and check that it is up. The resources are in your own cloud account.",
+  "description": "Deploy the backend of a Native Shell app, run tests on devices and monitor uptime. All resources live in your own cloud account.",
   "skip": "Skip to content",
   "nav": {
     "menu": "Menu",
@@ -22,26 +22,26 @@
     "bar": "Cloudflare → AWS",
     "tag": "Measured",
     "title": "One write a second, during a real migration",
-    "idle": "Each cell is one write sent to the app's fixed address. Point at a cell to read its answer.",
+    "idle": "Each cell is one write sent to the app's fixed address. Point at or select a cell to read its response.",
     "says": {
       "ok": "200, written. The new entry is being deployed meanwhile",
       "frozen": "409 frozen. Copying, comparing and probing the target",
       "moved": "409 moved. Switched; the address still reaches the old end",
-      "gap": "522. The address is between the two ends",
+      "gap": "522. The address is switching between the two ends",
       "relogin": "401 from AWS. The new end answers; sign in again"
     },
     "legend": [
       "Writes succeed while the AWS entry is deployed and checked",
       "Writes refused: copy, compare, probe",
-      "Switched; the old end says where the app went",
+      "Switched; the old end points callers to the new address",
       "The hostname is being repointed",
-      "AWS answers. Sessions do not move, so users sign in again"
+      "AWS answers. Sessions stay behind by default, so users sign in again"
     ],
-    "source": "2026-12-22, a Todo app with a few rows, the hostname moving from a Worker to CloudFront in front of a Lambda. Seen from one machine."
+    "source": "2026-12-22, a Todo app with a few rows, moving its hostname from a Worker to CloudFront in front of a Lambda. Observed from one machine."
   },
   "cmd": {
     "title": "One command, a different --target",
-    "lead": "--target says where the backend is built; cloud.ts stays the same. nshc creates the resources, deploys the entry, waits until it answers and prints its address. Without --target, the first deploy takes the first of the three that can run your cloud.ts.",
+    "lead": "--target sets where the backend runs; cloud.ts stays the same. It creates the resources, deploys the entry, waits until it answers and prints the address. Without --target, the first deploy picks the first of the three that can run your cloud.ts.",
     "rows": [
       [
         "Cloudflare",
@@ -50,21 +50,21 @@
       ],
       [
         "AWS",
-        "Lambda + DynamoDB + Function URL, with its role. For PostgreSQL: --target aws/postgres.",
-        "Needs aws command line credentials. 59 seconds the first time; about 5 minutes with PostgreSQL, mostly waiting for RDS."
+        "Lambda + DynamoDB + Function URL, with its IAM role. For PostgreSQL: --target aws/postgres.",
+        "Needs aws CLI credentials. 59 seconds the first time; about 5 minutes with PostgreSQL, mostly waiting for RDS."
       ],
       [
         "Container",
-        "One entry container connected to any PostgreSQL. Codes go out by SMTP.",
+        "One entry container connected to any PostgreSQL. Codes go out over SMTP.",
         "Needs the docker command and a database address."
       ],
       [
         "Migrate",
-        "nshc migrate moves users and data to another target, and switches only after every row compares equal.",
+        "nshc migrate moves users and data to another target and switches only after every row compares equal.",
         "Run for real in both directions between Cloudflare and AWS."
       ]
     ],
-    "note": "By default every target is a local stand-in and needs no account. nshc touches a real account only with NSHC_CF_REMOTE=1 or NSHC_AWS_REMOTE=1.",
+    "note": "By default every target is a local stand-in and needs no account. Real cloud accounts are touched only when NSHC_CF_REMOTE=1 or NSHC_AWS_REMOTE=1 is set.",
     "more": "Read the deploy guide"
   },
   "project": {
@@ -91,7 +91,7 @@
   },
   "clouds": {
     "title": "One API on three targets",
-    "lead": "The app calls one address. On Cloudflare a Worker answers there, on AWS a Lambda, and on your own server the entry program in a container. Routes, status codes and error codes are the same.",
+    "lead": "The app calls one address. On Cloudflare a Worker answers, on AWS a Lambda, and on your own server the entry container. Routes, status codes and error codes stay identical.",
     "path": {
       "app": "Your app",
       "appSub": "Any nsh build",
@@ -121,43 +121,53 @@
       ],
       [
         "Keep data",
-        "The Worker bound to D1",
-        "The entry function and DynamoDB, or RDS PostgreSQL",
-        "The entry and the PostgreSQL you name",
+        "Worker bound to D1",
+        "Entry function with DynamoDB or RDS PostgreSQL",
+        "Entry container with your PostgreSQL",
         "Same ids, defaults, validation and paging order"
       ],
       [
         "Keep files",
         "R2, through the Worker",
-        "S3, straight from the app at a signed address",
+        "S3, directly between the app and a signed URL",
         "A directory on the container host",
         "Size and SHA-256 of every file"
       ],
       [
         "Keep users apart",
-        "The Worker scopes every query to the owner",
-        "On DynamoDB the entry function reads only the caller's records; on PostgreSQL row-level security decides",
+        "Worker scopes every query to the owner",
+        "On DynamoDB the entry function scopes every read and write; on PostgreSQL row-level security enforces it",
         "Row-level security",
         "A, B and anonymous, through the API"
       ],
       [
         "Retry safely",
-        "A request id per create, unique per user",
-        "The same; on PostgreSQL a trigger computes the hash",
-        "The same, with the hash computed by a trigger",
+        "A request ID per create, unique per user",
+        "Same; on PostgreSQL a trigger computes the hash",
+        "Same, with the hash computed by a trigger",
         "The same id returns the same row"
       ]
     ],
-    "note": "D1 and DynamoDB have no row-level security. A project that requires the database to enforce isolation is refused there at preflight, before anything is created; on AWS it gets PostgreSQL.",
+    "note": "D1 and DynamoDB have no row-level security. A project that requires database-enforced isolation is refused there at preflight before anything is created; on AWS it uses PostgreSQL.",
     "more": "What is behind each feature"
   },
   "clients": {
     "ran": "3 passed",
-    "note": "The first five called the generated Worker on one machine. Linux, Windows and Android ran through nshc farm, against the entry program on a database file. Tokens are kept in nsh Storage, not in the system keychain."
+    "note": "The first five called the generated Worker on one machine. Linux, Windows and Android ran through nshc farm against the entry program on a local database file. Tokens are stored in nsh Storage (not the system keychain).",
+    "hosts": [
+      "Headless engine",
+      "macOS",
+      "Terminal",
+      "Web",
+      "iOS simulator",
+      "Linux",
+      "Windows",
+      "Android"
+    ]
   },
   "migrate": {
     "title": "Move a running app to another cloud",
-    "lead": "The source takes writes until the new end answers. Then writes stop while nshc copies the data, compares it and switches. If a step before the switch fails, nshc closes the new end and reopens the source.",
+    "lead": "The source takes writes until the new end answers. Then writes stop while data is copied, compared and switched. If a step before the switch fails, the new end is closed and the source reopens automatically.",
     "steps": [
       {
         "title": "Plan",
@@ -165,7 +175,7 @@
       },
       {
         "title": "Prepare",
-        "body": "Create an empty target, closed to writes. Deploy its entry and see it answer."
+        "body": "Create an empty target closed to writes, deploy its entry and wait for it to answer."
       },
       {
         "title": "Freeze",
@@ -173,7 +183,7 @@
       },
       {
         "title": "Copy",
-        "body": "Read by stable id, normalize, import into the empty target."
+        "body": "Read by stable ID, normalize and import into the empty target."
       },
       {
         "title": "Verify",
@@ -181,11 +191,11 @@
       },
       {
         "title": "Switch",
-        "body": "Ask once more, close the old end, open the new one and repoint the address."
+        "body": "Confirm once more, close the old end, open the new one and repoint the address."
       },
       {
         "title": "Retain",
-        "body": "Keep the old end's data, closed. Every request there answers 409 moved with the new address."
+        "body": "Keep the old end closed with its data intact. Every request there answers 409 moved with the new address."
       }
     ]
   },
@@ -195,25 +205,25 @@
     "cards": [
       {
         "title": "Sign-in",
-        "body": "A 6-digit code lasts 10 minutes, allows 5 attempts and signs in once. Attempts count per sign-in, so a stranger's guesses do not void your code. Requests for codes are limited per network and per mailbox. Codes and tokens are stored as hashes."
+        "body": "A 6-digit code lasts 10 minutes, allows 5 attempts and works once. Attempts count per sign-in, so someone else's guesses never void your code. Code requests are rate-limited per network and per mailbox. Codes and tokens are stored only as hashes."
       },
       {
         "title": "Strangers cannot tell who is a member",
-        "body": "A request for a code gets the same answer for a member and for a stranger, after at least 1.5 seconds. Before that wait was added, a member took about 800 ms and a stranger 4 ms."
+        "body": "A code request returns the same answer for a member and a stranger, after at least 1.5 seconds. Before that floor was added, a member took about 800 ms and a stranger 4 ms."
       },
       {
         "title": "A record belongs to one member",
-        "body": "On PostgreSQL, SQL run directly with the entry's role reads, changes and deletes zero rows of another member. Once a removal is deployed, that member's next request is refused."
+        "body": "On PostgreSQL, SQL run directly with the entry's role reads, updates and deletes zero rows of another member. Once a removal is deployed, that member's next request is refused."
       },
       {
         "title": "One writer",
-        "body": "Each database records whether it takes writes: open, frozen, import, probe or moved. After a crash nshc reads both ends first. It never reopens a source whose target took writes."
+        "body": "Each database records its write state: open, frozen, import, probe or moved. After a crash, both ends are read first; a source is never reopened once its target has accepted writes."
       }
     ]
   },
   "status": {
     "title": "Verified and not verified",
-    "lead": "The left column ran on real accounts, except where an item says one machine only.",
+    "lead": "The left column ran on real cloud accounts, except where marked one machine only.",
     "doneTitle": "Run for real",
     "openTitle": "Not yet"
   },
@@ -225,7 +235,7 @@
     "failed": "Select and copy"
   },
   "footer": {
-    "line": "Backends, device tests and uptime checks for Native Shell apps.",
+    "line": "Backends, device testing and uptime checks for Native Shell apps.",
     "independent": "Native Shell Cloud is an independent project built around NSH. It is not a Longbridge product.",
     "cols": [
       "Features",
@@ -235,7 +245,7 @@
   },
   "probe": {
     "title": "Call this site's backend without a token",
-    "lead": "Your browser sends five requests, with no token or a made-up one, and shows each answer next to the one the protocol asks for.",
+    "lead": "Your browser sends five requests, with no token or a made-up one, and compares each response against what the protocol requires.",
     "run": "Send the 5 requests",
     "again": "Send again",
     "expect": "expected",
@@ -247,12 +257,12 @@
       "Read a collection with no token",
       "Write a row with no token",
       "Read with a token nobody was issued",
-      "Delete someone’s row by guessing an id"
+      "Delete someone's row by guessing an ID"
     ],
     "note": "nshc conformance sends these too, and 28 more checks with a sign-in."
   },
   "conform": {
-    "lead": "What nshc conformance printed for this site on 2026-12-30, not signed in. It uses HTTP only and runs against any entry."
+    "lead": "Output of nshc conformance against this site on 2026-12-30, unsigned-in. It speaks HTTP only and runs against any entry."
   },
   "tree": {
     "here": "this page"
@@ -275,14 +285,14 @@
     },
     "index": {
       "title": "Documentation — Native Shell Cloud",
-      "description": "The documentation of Native Shell Cloud: build a backend, put it online, update installed apps, test and watch it.",
+      "description": "Documentation for Native Shell Cloud: build a backend, deploy it, update installed apps, test on devices and monitor uptime.",
       "h1": "Documentation",
-      "lead": "The documents are in the order a backend goes through: a first run on your machine, building it, putting it online, then testing and watching it.",
+      "lead": "Documents follow the order a backend goes through: run locally, build it, deploy and update it, then test and monitor it.",
       "statusTitle": "Before you start",
       "status": [
-        "Native Shell is the framework your app is written in. Native Shell Cloud gives that app a backend. An nsh app also runs without it.",
+        "Native Shell is the framework your app is written in; Native Shell Cloud provides its backend. An nsh app also runs without it.",
         "This is a proof of concept without a released binary: you build `nshc` from the repository.",
-        "Targets are stand-ins on your machine until you set an environment switch. [Deploy](doc:deploy) says how to use a real account.",
+        "Targets are local stand-ins until you set an environment switch. See [Deploy](doc:deploy) for real cloud accounts.",
         "A model has two field types, `string` and `boolean`, and one access rule: a record belongs to the member who created it.",
         "We ran the commands in these documents. A page says so when something ran on one machine only or never on a real account. The [Deploy page](home:deploy/#status) has the list."
       ]
@@ -325,7 +335,7 @@
       ],
       "migration": [
         "Migration",
-        "Moves a running app to another cloud, with its members, records and files."
+        "Moves a running app to another cloud with its members, records and files."
       ],
       "farm": [
         "Farm",
@@ -349,7 +359,7 @@
       ],
       "package": [
         "Package",
-        "Gives installed apps new code without a new install."
+        "Delivers new code to installed apps without reinstalling."
       ]
     },
     "or": "or",
@@ -418,7 +428,7 @@
                   "**Go 1.26 or newer** and `make`, to build `nshc`.",
                   "**Node 24 or newer**, to run the entry of a local Cloudflare target. `nshc serve` runs the generated Worker under Node.",
                   "**Docker**, only when you get to the AWS or container targets. Their stand-in databases run in containers on this machine: DynamoDB in `nshc-ddb`, PostgreSQL 16 in `nshc-pg`.",
-                  "`curl`, for the requests on this page."
+                  "`curl`, for sending the requests on this page."
                 ]
               ]
             ]
@@ -463,15 +473,15 @@
               ],
               [
                 "p",
-                "`--endpoint <origin>` is the address the app will call, `https://todo.example.com` unless you say otherwise. It is compiled into the generated client and its host goes into the allowlist of `nsh.json`. It matters when you build the app; the steps on this page do not use it."
+                "`--endpoint <origin>` is the address the app calls (`https://todo.example.com` by default). It is compiled into the generated client and added to the `nsh.json` allowlist. It matters when building the app, not for the steps below."
               ],
               [
                 "p",
-                "For a backend with pages and no app, `nshc init <dir> --owner <email> --site` writes a `cloud.ts` with `site.static('site')` and a starter page instead."
+                "For a static site with no app, run `nshc init <dir> --owner <email> --site` to write a `cloud.ts` with `site.static('site')` and a starter page instead."
               ],
               [
                 "p",
-                "`init` also works on an app you already have. Run `nshc init` in a directory that holds an `nsh.json` and it adds only the backend's files (`cloud.ts`, `cloud.members.json`, `nshc.lock`) and writes none of the app's source files; an existing `.gitignore` gets two lines. The directory defaults to the current one, and `--owner` to the address git commits with."
+                "`init` also works on an existing app. In a directory with `nsh.json`, `nshc init` adds only the backend files (`cloud.ts`, `cloud.members.json`, `nshc.lock`) and two `.gitignore` lines, leaving your app sources untouched. Directory defaults to `.`, and `--owner` to your git email."
               ]
             ]
           },
@@ -489,19 +499,19 @@
               ],
               [
                 "p",
-                "`--target cf` without a switch is a SQLite file, `.nshc/cf-01.sqlite`, standing in for a D1 database. The command checks that the target can run the model, writes `generated/`, creates the database, opens it for writes, invites the members, and proves that an anonymous request is refused before it reports Ready."
+                "Without a remote switch, `--target cf` uses a local SQLite file (`.nshc/cf-01.sqlite`) as a D1 stand-in. The command checks model compatibility, writes `generated/`, creates and opens the database, invites members, and verifies anonymous requests are refused before reporting Ready."
               ],
               [
                 "p",
-                "The first deploy asks before creating anything; `--yes` answers for you. Targets are named by kind and number: `cf-01`, `aws-01`, `docker-01`."
+                "The first deploy asks before creating anything; `--yes` confirms automatically. Targets are named by kind and number: `cf-01`, `aws-01`, `docker-01`."
               ],
               [
                 "p",
-                "`--target` may be left out. A first deploy then takes the first of `cf`, `aws` and `docker` that can run what `cloud.ts` declares, and prints which one it took. `nshc` with no command, in the project directory, is the same as `nshc deploy`."
+                "You can omit `--target`: the first deploy picks the first of `cf`, `aws` and `docker` that supports your `cloud.ts` and prints its choice. Running `nshc` alone in a project directory is equivalent to `nshc deploy`."
               ],
               [
                 "note",
-                "On a stand-in nothing listens yet: the Ready line names the command that runs its entry here."
+                "Nothing listens yet on a local stand-in; the Ready line prints the command to start its entry."
               ]
             ]
           },
@@ -519,7 +529,7 @@
               ],
               [
                 "p",
-                "`serve` runs the entry of the write end on `127.0.0.1:8787`. With `--dev-code` every sign-in code is the six digits you gave, which is what makes scripted sign-in possible. Without it the code is random and printed in this terminal, since a local run has no mail sender."
+                "`serve` runs the write end entry on `127.0.0.1:8787`. With `--dev-code`, every sign-in code is those six digits for scripted sign-in; without it, a random code is printed in this terminal because local runs send no mail."
               ],
               [
                 "note",
@@ -527,7 +537,7 @@
               ],
               [
                 "p",
-                "`nshc dev` is the short form of the last two steps: one command that keeps a stand-in of the project on this machine, up to date with `cloud.ts`, and serves it with the code `123456`. That stand-in is a target of its own, with its own data. It is not the write end you made with `deploy` above, and it is not what a later `nshc deploy` to a real account updates."
+                "`nshc dev` combines the last two steps: one command keeps a local stand-in up to date with `cloud.ts` and serves it with code `123456`. That stand-in is a separate target with its own data — not the write end from `deploy` above, and not what a later `nshc deploy` to a real account updates."
               ]
             ]
           },
@@ -563,7 +573,7 @@
               ],
               [
                 "p",
-                "The title came back trimmed because `cloud.ts` declares it `field.string().trim()`, and `done` is `false` because that is its declared default. `request_id` makes the create safe to retry: send the same request again and you get the same record, not a second one."
+                "The title was trimmed because `cloud.ts` declares `field.string().trim()`, and `done` defaulted to `false`. `request_id` makes creates safe to retry: sending the same request again returns the same record rather than creating a duplicate."
               ]
             ]
           },
@@ -656,7 +666,7 @@
             "blocks": [
               [
                 "p",
-                "`nshc migrate --to aws` moves members, records and files to the services in another column. `cloud.ts` and the app's code stay as they are. See [Migration](doc:migration)."
+                "`nshc migrate --to aws` moves members, records and files to the services in another column. `cloud.ts` and app code stay unchanged. See [Migration](doc:migration)."
               ],
               [
                 "p",
@@ -709,7 +719,7 @@
                 "auth",
                 [
                   [
-                    "Makes and checks codes",
+                    "Issues and checks codes",
                     "The Worker",
                     "The Lambda",
                     "The container"
@@ -926,7 +936,7 @@
               [
                 "list",
                 [
-                  "The session is kept in nsh `Storage` and lasts 30 days. The key is `nshc.session` for the compiled address and `nshc.session@<origin>` for one set with `configure`. `Storage` is not the system keychain.",
+                  "The session is kept in nsh `Storage` for 30 days, under `nshc.session` for the compiled address and `nshc.session@<origin>` for one set via `configure`. `Storage` is not the system keychain.",
                   "A call that needs a session and finds none fails with `unauthenticated` without sending a request.",
                   "When the backend answers 401 to a signed-in call, the client forgets the session before it raises the error. Show the sign-in screen."
                 ]
@@ -948,7 +958,7 @@
                 ],
                 [
                   [
-                    "The same answer whether or not the address is a member. `flow` is a random id of 16 to 64 characters that the client sends again with the code. Without [open sign-up](doc:auth/members#open), mail goes to members only."
+                    "The same answer whether or not the address is a member. `flow` is a random ID of 16 to 64 characters that the client sends again with the code. Without [open sign-up](doc:auth/members#open), mail goes to members only."
                   ],
                   [
                     "The token is 43 URL-safe characters. `expires_at` is 30 days ahead."
@@ -1022,7 +1032,7 @@
                 [
                   "A code lasts 10 minutes, works once, and dies after 5 wrong attempts.",
                   "Attempts are counted per sign-in. Someone else who guesses at your address does not void the code you are waiting for.",
-                  "In an hour one network gets 5 codes for one mailbox and 100 in all, or 20 in all with [open sign-up](doc:auth/members#open). One mailbox gets 20 from everywhere. Past that the answer is `429 rate_limited`, the same for members and strangers.",
+                  "Per hour, one network gets 5 codes for a single mailbox and 100 total (20 total with [open sign-up](doc:auth/members#open)). One mailbox gets 20 across all networks. Beyond that, the answer is `429 rate_limited` for members and strangers alike.",
                   "Only hashes of codes and session tokens are stored.",
                   "Membership is checked on every request, so removing a member and deploying ends their access at once."
                 ]
@@ -1063,7 +1073,7 @@
                   "A collection is declared in `cloud.ts` with its fields. The table, the routes and the typed client follow from it.",
                   "Every record belongs to the member who created it. There is no way to ask for somebody else's.",
                   "A create that got no answer can be sent again without making a second record.",
-                  "Ids, defaults, checks and order are the same on every cloud, which is what lets [Migration](doc:migration) compare the copy field by field."
+                  "IDs, defaults, checks and ordering are identical across clouds, allowing [Migration](doc:migration) to compare copies field by field."
                 ]
               ]
             ]
@@ -1077,13 +1087,13 @@
                 "collection",
                 [
                   [
-                    "nshc creates",
+                    "`nshc` creates",
                     "A D1 database for each target",
                     "A DynamoDB table for each target, billed by the request. With PostgreSQL: one RDS instance for the project, and a database on it for each target",
                     "A database on the server `NSHC_PG_URL` names"
                   ],
                   [
-                    "Keeps members apart",
+                    "Enforces isolation",
                     "The Worker, in every query",
                     "DynamoDB: the Lambda, in every read and write. PostgreSQL: row-level security",
                     "Row-level security"
@@ -1184,7 +1194,7 @@
               ],
               [
                 "p",
-                "`nshc migrate --to aws/dynamodb` or `--to aws/postgres` moves an app from one to the other."
+                "`nshc migrate --to aws/dynamodb` or `--to aws/postgres` moves an app between the two."
               ]
             ]
           },
@@ -1301,7 +1311,7 @@
               [
                 "list",
                 [
-                  "An addition cannot be taken back, so `deploy` asks before making one.",
+                  "Additions cannot be undone, so `deploy` asks before applying one.",
                   "An installed build that does not know a new field keeps working: its creates leave the field out and the entry fills in the default.",
                   "The model a target runs is read from `cloud/history/`, one file per model that was generated. Commit that directory. Without the file `deploy` cannot tell what changed and refuses.",
                   "A migration requires the write end to run the model in `cloud.ts`. Deploy a changed model first, then migrate."
@@ -1353,7 +1363,7 @@
                 [
                   [
                     "`.owner()` or `.owner({ enforce: 'app' })`",
-                    "Whatever the target has. On Cloudflare the generated Worker scopes every query to the owner. On AWS with DynamoDB the Lambda does. On PostgreSQL, on AWS or behind a container, row-level security does.",
+                    "Uses whatever the target provides: the generated Worker on Cloudflare, the Lambda on AWS with DynamoDB, and row-level security on PostgreSQL (AWS or container).",
                     "All"
                   ],
                   [
@@ -1437,7 +1447,7 @@
               ],
               [
                 "p",
-                "There are no numbers, dates, references, lists or nested objects. `field.number()` is an error: \"unknown field type; supported: string, boolean\". An app that needs one of these today keeps it in a string and parses it itself."
+                "There are no numbers, dates, references, lists or nested objects. `field.number()` fails with `unknown field type; supported: string, boolean`. Store those in a string and parse them in the app."
               ]
             ]
           },
@@ -1496,7 +1506,7 @@
               ],
               [
                 "p",
-                "`create` sends a fresh request id with every call. If the request never gets an answer, the client sends it again with the same id, twice at most, waiting 300 ms and then 600 ms. The backend returns the row it already made, so a lost answer never leaves two records. Other calls are not retried."
+                "`create` sends a fresh request ID on every call. If no answer arrives, the client retries with the same ID up to twice (after 300 ms and 600 ms). The backend returns the row it already made, so a lost response never creates two records. Other calls are not retried."
               ]
             ]
           },
@@ -1598,7 +1608,7 @@
                     "40 characters, lower case"
                   ],
                   [
-                    "A request id",
+                    "A request ID",
                     "64 characters"
                   ]
                 ]
@@ -1648,15 +1658,15 @@
                 "storage",
                 [
                   [
-                    "nshc creates",
+                    "`nshc` creates",
                     "A private bucket for each target",
                     "A private bucket for each target",
                     "`.nshc/files/<target>` in the project, mounted into the container"
                   ],
                   [
-                    "How a file travels",
+                    "File path",
                     "Through the Worker",
-                    "Straight between the app and S3, at an address the Lambda signs",
+                    "Direct between the app and S3, via a Lambda-signed URL",
                     "Through the container"
                   ],
                   [
@@ -1682,7 +1692,7 @@
               [
                 "list",
                 [
-                  "[Data](doc:data): for records with fields. Keep a file's id in a string field to tie the two together.",
+                  "[Data](doc:data): for records with fields. Store a file ID in a string field to link the two.",
                   "[Migration](doc:migration#files): moves the files with everything else.",
                   "[Hosting](doc:hosting): for files anyone may read."
                 ]
@@ -1879,7 +1889,7 @@
                   "100 MB a file. Cloudflare refuses larger requests on its Free and Pro plans.",
                   "No public files and no sharing between members.",
                   "Images are stored as they are, with no resizing.",
-                  "An upload that never finishes is not listed, but what it left behind is not cleaned up yet."
+                  "Unfinished uploads are omitted from lists, though their leftover bytes are not cleaned up yet."
                 ]
               ]
             ]
@@ -1913,7 +1923,7 @@
                 "site",
                 [
                   [
-                    "Who serves the files",
+                    "Served by",
                     "Cloudflare, without running the Worker",
                     "The Lambda, from its own package",
                     "The container, from its own image"
@@ -2025,7 +2035,7 @@
             "blocks": [
               [
                 "p",
-                "When `cloud.ts` declares `site.static()`, the entry serves that directory on every path outside `/api`, for `GET` and `HEAD` only. Everything in it is public. The rules are the ones Cloudflare applies to a Worker's static assets by default; the entry function implements the same ones."
+                "When `cloud.ts` declares `site.static()`, the entry serves that directory on every path outside `/api` for `GET` and `HEAD` only. Everything in it is public. Path matching follows Cloudflare Workers static asset defaults on every target."
               ],
               [
                 "ref",
@@ -2093,7 +2103,7 @@
       },
       "protocol": {
         "h1": "What is the API?",
-        "lead": "Every app talks to one HTTP origin, its entry. On Cloudflare the entry is the generated Worker; on AWS and in a container it is the entry function. They answer with the same routes, status codes and error codes, which is what lets one app build keep working after a migration.",
+        "lead": "Every app talks to one HTTP origin, its entry — the generated Worker on Cloudflare, or the entry function on AWS and containers. Both expose identical routes, status codes and error codes, so one app build keeps working after a migration.",
         "sections": [
           {
             "id": "routes",
@@ -2140,7 +2150,7 @@
                   "JSON in, JSON out. A request with a body carries `content-type: application/json`.",
                   "Authentication is `Authorization: Bearer <token>`. There are no cookies, so there is no cross-site request forgery surface. A browser page of another origin can call the API only if `cloud.ts` lists that origin; see [Other origins](doc:protocol/browsers).",
                   "An error is a JSON object with an `error` code, and for some codes `detail` or `location`.",
-                  "Times are UTC milliseconds. Ids are lowercase UUIDs.",
+                  "Times are UTC milliseconds. IDs are lowercase UUIDs.",
                   "The path names no tenant, account or cloud. An entry serves one app, and the hostname selects it."
                 ]
               ],
@@ -2156,7 +2166,7 @@
             "blocks": [
               [
                 "p",
-                "`GET /api/health` needs no token and answers `{\"ok\": true, \"write_state\": \"<state>\", \"mail\": {\"state\": \"ok\"}}`. It says whether the database behind the entry takes writes, and whether sign-in codes go out: `mail.state` is `ok`, `failing` (with `since`) or `not_configured`. `nshc deploy` waits on it before reporting Ready, and `nshc migrate --entry-check` reads it to confirm that a new entry is connected to the database being prepared before the source stops taking writes."
+                "`GET /api/health` needs no token and answers `{\"ok\": true, \"write_state\": \"<state>\", \"mail\": {\"state\": \"ok\"}}`. It reports whether the database accepts writes and whether sign-in mail is working (`ok`, `failing` with `since`, or `not_configured`). `nshc deploy` waits on it before reporting Ready, and `nshc migrate --entry-check` polls it to confirm the new entry is wired to the target database before freezing the source."
               ]
             ]
           }
@@ -2214,7 +2224,7 @@
                     "Print records as JSON, with `owner_id` and `request_id`."
                   ],
                   [
-                    "For `add`: the request id. Random when left out."
+                    "For `add`: the request ID. Random when left out."
                   ],
                   [
                     "Field values for `add` and `set`. A boolean takes `true` or `false`."
@@ -2507,7 +2517,7 @@
                 "table",
                 [
                   "Target",
-                  "What nshc makes",
+                  "What `nshc` creates",
                   "Document"
                 ],
                 [
@@ -2551,7 +2561,7 @@
                   "Create the database when it is new, apply the schema, open it for writes.",
                   "Bring the member list in line with the file: invite, reactivate, disable.",
                   "Prove that an anonymous request is refused. Otherwise the target is not marked ready.",
-                  "Where nshc deploys the entry (a real Cloudflare account, AWS with `NSHC_AWS_REMOTE=1`, every container target): deploy it with the site's files and wait until its `/api/health` answers five times in a row.",
+                  "Where `nshc` deploys the entry (a real Cloudflare account, AWS with `NSHC_AWS_REMOTE=1`, or any container target): deploy it with the site files and wait until `/api/health` answers five times in a row.",
                   "On a real Cloudflare account, attach the endpoint's hostname to the Worker."
                 ]
               ],
@@ -2561,7 +2571,7 @@
               ],
               [
                 "p",
-                "A target remembers whether it was made as a stand-in or in an account. `deploy` refuses to update a stand-in from a shell where its kind is real, and a real target from a shell where it is not: under either mistake the command would reach a different database under the same name."
+                "Each target records whether it is a stand-in or a real cloud resource. `deploy` refuses to update a stand-in from a shell configured for real resources, and vice versa, so the same target name never reaches the wrong database."
               ]
             ]
           },
@@ -2619,7 +2629,7 @@
               ],
               [
                 "p",
-                "Each line is one requirement: `✓` seen to be there, `✗` seen to be missing, `?` not knowable without changing something, `·` worth knowing. With a kind named it exits 1 when something is missing. The first `nshc deploy` to a real account runs the same checks and stops before creating anything if one fails."
+                "Each line checks one requirement: `✓` present, `✗` missing, `?` cannot be verified without mutating state, `·` informational. Naming a kind exits 1 if anything is missing. The first `nshc deploy` to a real account runs these checks and stops before creating anything if one fails."
               ],
               [
                 "ref",
@@ -2630,7 +2640,7 @@
                 ],
                 [
                   [
-                    "The kind to check. Without one, all three are surveyed and the exit status is 0. `aws`: the caller, the region's default VPC, every IAM action a deploy and a destroy make (asked of IAM's policy simulator), and whether SES may send as `NSHC_MAIL_FROM`; an identity that may not simulate its own policies gets `?`. `cf`: that the token is active and can read D1 and Workers; Cloudflare has no dry run, so Edit stays `?` until the first deploy. `docker`: the Docker daemon, the server of `NSHC_PG_URL` and its role's right to create databases and roles, and whether the mail server accepts a connection."
+                    "Target kind to check (omitted: surveys all three and exits 0). `aws`: caller identity, default VPC, IAM actions for deploy/destroy via IAM policy simulator (`?` if simulation is disallowed) and SES sender permission for `NSHC_MAIL_FROM`. `cf`: active token with D1/Workers read access (Edit stays `?` until first deploy because Cloudflare has no dry run). `docker`: Docker daemon, `NSHC_PG_URL` server with database/role creation rights, and SMTP reachability."
                   ],
                   [
                     "Print only what to hand whoever grants access: for `aws` an IAM policy with every action, with roles, functions and log groups narrowed to names that start with `nshc-`; for `cf` the token permissions."
@@ -2674,7 +2684,7 @@
           },
           {
             "id": "made",
-            "title": "What nshc makes",
+            "title": "Created resources",
             "blocks": [
               [
                 "list",
@@ -2689,7 +2699,7 @@
           },
           {
             "id": "remove",
-            "title": "Take it down",
+            "title": "Destroy the target",
             "blocks": [
               [
                 "p",
@@ -2746,7 +2756,7 @@
           },
           {
             "id": "made",
-            "title": "What nshc makes",
+            "title": "Created resources",
             "blocks": [
               [
                 "table",
@@ -2797,7 +2807,7 @@
           },
           {
             "id": "remove",
-            "title": "Take it down",
+            "title": "Destroy the target",
             "blocks": [
               [
                 "p",
@@ -2823,7 +2833,7 @@
       },
       "deploy/docker": {
         "h1": "Deploying to a container",
-        "lead": "For a server of your own, or any host that runs a container next to a PostgreSQL database. The target is called `docker`, because nshc builds and runs the container with the docker command. Kubernetes is planned and not built.",
+        "lead": "For your own server or any host that runs a container next to PostgreSQL. The target is named `docker` because `nshc` builds and runs the container via the `docker` CLI. Kubernetes is planned and not built.",
         "sections": [
           {
             "id": "need",
@@ -2851,7 +2861,7 @@
           },
           {
             "id": "made",
-            "title": "What nshc makes",
+            "title": "Created resources",
             "blocks": [
               [
                 "list",
@@ -2869,7 +2879,7 @@
           },
           {
             "id": "remove",
-            "title": "Take it down",
+            "title": "Destroy the target",
             "blocks": [
               [
                 "p",
@@ -2902,7 +2912,7 @@
             "blocks": [
               [
                 "p",
-                "A preview is a target of its own: a database that starts empty, its own entry, and the members of the members file (`--members-file` gives it a different list). It is never the write end, the app's public address is never pointed at it, and `migrate` does not see it. One label is one preview: deploying the label again updates it in place, under the same rule as the write end, that a model only grows."
+                "A preview is a standalone target with an empty database, its own entry and the members from the members file (override with `--members-file`). It is never the write end, never gets the public address and is invisible to `migrate`. Each label maps to one preview; redeploying the same label updates it in place under the same additive model rule."
               ],
               [
                 "code",
@@ -2916,7 +2926,7 @@
             "blocks": [
               [
                 "p",
-                "`serve --target <name>` and `api --target <name>` reach a preview by its target name. `nshc destroy <name>` removes it, and the label is then free. `status` shows each preview's age, because a preview in a real account costs what any target costs until it is destroyed."
+                "`serve --target <name>` and `api --target <name>` reach a preview by target name. `nshc destroy <name>` removes it and makes the label available again. `status` prints each preview age, since previews in real accounts incur normal cloud charges until destroyed."
               ],
               [
                 "note",
@@ -2947,16 +2957,16 @@
                 ],
                 [
                   [
-                    "The kind of the write end once there is one; naming a different kind is refused, because that is a migration. On a first deploy without it, the first of `cf`, `aws`, `docker` that can run the model: `cf` unless `cloud.ts` asks for something D1 cannot do, such as `.owner({ enforce: 'database' })`. The command prints the kind it took and why it passed over the others."
+                    "Must match the write end once one exists (switching kinds requires `migrate`). On a first deploy without it, picks the first of `cf`, `aws`, `docker` that supports the model — `cf` unless `cloud.ts` needs something D1 lacks, such as `.owner({ enforce: 'database' })` — and prints why others were skipped."
                   ],
                   [
-                    "Deploy a preview with this label, not the write end. A label is letters, digits and `. _ / -`, at most 64. Without one, the git branch; `preview` when there is no branch to name (no repository, no commit yet, a detached HEAD). An empty label, as from an unset variable in a script, is refused."
+                    "Deploy a preview under this label instead of the write end (up to 64 characters: letters, digits and `. _ / -`). Defaults to the git branch, or `preview` when no branch is available (no repo, no commits, detached HEAD). Empty labels, such as from an unset shell variable, are refused."
                   ],
                   [
                     "Skip the confirmations."
                   ],
                   [
-                    "Record the origin of an entry you deployed yourself for this target. Not needed where nshc deploys the entry."
+                    "Record the origin of an entry you deployed yourself for this target. Not needed where `nshc` deploys the entry."
                   ],
                   [
                     "See [Conventions](doc:cli#conventions)."
@@ -2999,7 +3009,7 @@
               ],
               [
                 "p",
-                "Deletes a target: its database and whatever nshc deployed for it. It lists what will be deleted, and what belongs to the target but is yours to remove, and asks."
+                "Deletes a target: its database and everything `nshc` deployed for it. Lists what will be deleted and what remains yours to remove, then asks for confirmation."
               ],
               [
                 "code",
@@ -3045,7 +3055,7 @@
               ],
               [
                 "p",
-                "For a target on PostgreSQL. Sets a new password on the database role the entry connects with, a role of that target alone, and prints the connection URL. The output contains the password: redirect it to a file outside the repository. You need it only when you deploy the entry function yourself."
+                "For a PostgreSQL target: rotates the password on that target's entry database role and prints the connection URL. Because stdout contains the password, redirect it to a file outside the repository. Only needed if you deploy the entry function yourself."
               ],
               [
                 "ref",
@@ -3085,7 +3095,7 @@
                     "The Cloudflare credentials, read when the switch above is set."
                   ],
                   [
-                    "`aws` targets are made in the AWS account through the `aws` command line and its credentials: a Lambda with a function URL and a DynamoDB table for each target, or with `aws/postgres` one RDS PostgreSQL instance for the project."
+                    "Creates `aws` targets in your AWS account via the `aws` CLI and its credentials: a Lambda with a Function URL and a DynamoDB table per target, or with `aws/postgres` one RDS PostgreSQL instance per project."
                   ],
                   [
                     "The region for those. The `aws` command line's own when left out."
@@ -3094,7 +3104,7 @@
                     "The admin URL of a PostgreSQL server. `docker` targets make their databases there instead of in the local `nshc-pg` container. With it set, a new `aws` target takes PostgreSQL too, on that server."
                   ],
                   [
-                    "The sender of sign-in codes, on a domain the platform may send from. Without it a deployed entry answers `503 mail_not_configured`."
+                    "Sender address for sign-in codes, on a domain the mail service may send from. Without it, a deployed entry answers `503 mail_not_configured`."
                   ],
                   [
                     "The region of the SES sender, when it is not the target's."
@@ -3103,10 +3113,10 @@
                     "`docker` targets: the mail server for sign-in codes, `smtp://user:password@host:587`, or `smtps://` for TLS from the first byte."
                   ],
                   [
-                    "`docker` targets: the `address:port` the container is published at. `127.0.0.1` and a free port by default."
+                    "`docker` targets: the `address:port` where the container is published. Defaults to `127.0.0.1` and an available port."
                   ],
                   [
-                    "`docker` targets: the origin where that port is reached from the machine nshc runs on."
+                    "`docker` targets: the origin where that port is reached from the machine running `nshc`."
                   ],
                   [
                     "Which Docker the `docker` target talks to, as for any docker command."
@@ -3163,7 +3173,7 @@
                 "migrate.phases",
                 [
                   "Phase",
-                  "In nshc status",
+                  "In `nshc status`",
                   "What happens",
                   "If it fails"
                 ],
@@ -3177,11 +3187,11 @@
                     "The target is isolated. The source was never frozen."
                   ],
                   [
-                    "The new entry is deployed, by `--entry-cmd` or by nshc where it knows how. With an address to check, nshc waits until the entry reports the new database.",
+                    "Deploys the new entry via `--entry-cmd` or automatically where `nshc` supports it. When given a check address, `nshc` waits until the entry reports the new database.",
                     "The target is isolated. The source was never frozen."
                   ],
                   [
-                    "The source's write state becomes `frozen`, in its database. nshc then sends a test write and requires it to be refused.",
+                    "Sets the source write state to `frozen` in its database, then sends a test write and requires it to be refused.",
                     "The source is reopened."
                   ],
                   [
@@ -3210,7 +3220,7 @@
             "blocks": [
               [
                 "p",
-                "nshc compares by id. Every record has to be on the target with the same fields, owner, request id, request hash and both timestamps. The target must hold no record the source lacks, and the users and their identities have to match."
+                "`nshc` compares by ID. Every source record must exist on the target with identical fields, owner, request ID, request hash and timestamps; no extra records may exist on the target, and users and identities must match."
               ]
             ]
           },
@@ -3322,18 +3332,18 @@
                   ],
                   [
                     "`cf` with `NSHC_CF_REMOTE=1`",
-                    "nshc deploys the Worker and waits for it.",
-                    "nshc attaches the endpoint's hostname to the Worker as a custom domain."
+                    "`nshc` deploys the Worker and waits for it.",
+                    "`nshc` attaches the endpoint hostname to the Worker as a custom domain."
                   ],
                   [
                     "`aws` with `NSHC_AWS_REMOTE=1`",
-                    "nshc deploys the Lambda and waits for it.",
+                    "`nshc` deploys the Lambda and waits for it.",
                     "Yours: `--switch-cmd`. A function URL cannot carry a hostname; CloudFront in front of it can."
                   ],
                   [
                     "`docker`",
-                    "nshc builds and runs the container and waits for it.",
-                    "Yours: `--switch-cmd`. nshc stops at an HTTP port."
+                    "`nshc` builds and runs the container and waits for it.",
+                    "Yours: `--switch-cmd`. `nshc` stops at an HTTP port."
                   ],
                   [
                     "`aws` on `NSHC_PG_URL` only",
@@ -3374,7 +3384,7 @@
                     "Its kind: `cf`, `aws` or `docker`."
                   ],
                   [
-                    "What names its database: a file path, a D1 id or a database name."
+                    "Database identifier: file path, D1 ID or database name."
                   ]
                 ]
               ]
@@ -3392,7 +3402,7 @@
             "blocks": [
               [
                 "p",
-                "A step that fails before the switch rolls back by itself: the target is marked `isolated` and closed, the source is opened again, and the command exits with status 1. Nothing has to be cleaned up before the next attempt, which makes a new target with the next number."
+                "Any failure before the switch rolls back automatically: the target is marked `isolated` and closed, the source reopens, and the command exits 1. No cleanup is needed before retrying, which creates a new target with the next number."
               ],
               [
                 "code",
@@ -3415,9 +3425,9 @@
               [
                 "list",
                 [
-                  "If the source is marked `moved` and the target then fails to open, both ends are closed. No write is accepted anywhere, which is safe. nshc stops and tells you to run `nshc migrate --abort`.",
+                  "If the source is marked `moved` and the target fails to open, both ends remain closed. No writes are accepted anywhere, keeping data safe; `nshc` stops and instructs you to run `nshc migrate --abort`.",
                   "If the sessions cannot be copied, the switch goes on. Members sign in again.",
-                  "If `--switch-cmd` fails, or nshc cannot repoint the address, the new target is the write end and the address still reaches the old one. Apps get `409 moved` until you repoint it.",
+                  "If `--switch-cmd` fails or `nshc` cannot repoint the address, the new target is already the write end while the address still hits the old one. Apps receive `409 moved` until you repoint it.",
                   "Once the target is open it may hold new writes, so nothing goes back by itself. To return, migrate the other way."
                 ]
               ]
@@ -3429,14 +3439,14 @@
             "blocks": [
               [
                 "p",
-                "`nshc migrate --abort` is for a migration that did not finish on its own terms: the process was killed, the machine slept, the network dropped. It does not trust the local state file. It reads the write state both databases report and decides from that:"
+                "`nshc migrate --abort` recovers an interrupted migration (killed process, sleeping machine, dropped network). Instead of trusting local state, it reads the write state reported by both databases and acts accordingly:"
               ],
               [
                 "table",
                 [
                   "The source says",
                   "The target says",
-                  "What --abort does"
+                  "What `--abort` does"
                 ],
                 [
                   [
@@ -3452,7 +3462,7 @@
                   [
                     "not `moved`",
                     "`open`",
-                    "Refuses to change either end: both may be accepting writes. This needs a person."
+                    "Refuses to touch either end because both may be taking writes; manual intervention required."
                   ],
                   [
                     "`moved`",
@@ -3479,7 +3489,7 @@
                 "ref",
                 "migrate.status",
                 [
-                  "In nshc status",
+                  "In `nshc status`",
                   "Meaning"
                 ],
                 [
@@ -3576,13 +3586,13 @@
                     "Copy the source's unexpired sessions to the target just before the switch. See [Sessions](doc:migration/after#sessions)."
                   ],
                   [
-                    "A shell command that deploys the new entry. It runs after Prepare and before Freeze, so the deploy costs no time without writes. If it exits non-zero the migration rolls back. Where nshc would deploy the entry itself, this command replaces that."
+                    "Shell command that deploys the new entry. Runs after Prepare and before Freeze, so deploy time does not add write downtime; a non-zero exit rolls back. Overrides automatic entry deployment where `nshc` supports it."
                   ],
                   [
-                    "An origin where the new entry answers directly, not the public address, which still points at the source. nshc asks its `/api/health` once a second and goes on when it has reported the state `import` five times in a row. After 5 minutes without that, the migration rolls back and the source was never frozen."
+                    "Origin where the new entry answers directly (not the public address, which still points to the source). `nshc` polls `/api/health` every second until it reports `import` five times in a row, or rolls back after 5 minutes without ever freezing the source."
                   ],
                   [
-                    "A shell command run right after the switch, to repoint the public address. If it fails, nshc says so and goes on: the switch is not undone."
+                    "Shell command run immediately after Switch to repoint the public address. If it fails, `nshc` reports the error and continues without undoing the switch."
                   ],
                   [
                     "Record this origin as the new target's entry, when you deploy it yourself and it is not a stand-in."
@@ -3636,7 +3646,7 @@
                     "Cloudflare to AWS with `--entry-cmd`, `--entry-check` and `--switch-cmd`: the time without writes at the fixed hostname. The Lambda was deployed in the 28 seconds before it, while writes still succeeded. The timeline on the Deploy page is this run."
                   ],
                   [
-                    "A local Cloudflare target to real AWS, with nshc creating the RDS instance and the Lambda inside the migration: the whole command, nearly all of it waiting for RDS while the source took writes."
+                    "Local Cloudflare target to real AWS, with `nshc` creating the RDS instance and Lambda during migration: total command time, nearly all spent waiting for RDS while the source kept taking writes."
                   ],
                   [
                     "AWS (DynamoDB, S3) to Cloudflare (D1, R2) with `--keep-sessions`: the whole command, for 2,007 records and 7 files of 37.9 MB together."
@@ -3709,7 +3719,7 @@
                   [
                     "`android`",
                     "This machine: a device or emulator `adb` sees",
-                    "A phone of AWS Device Farm, in `us-west-2`"
+                    "A real phone in AWS Device Farm, in `us-west-2`"
                   ]
                 ]
               ]
@@ -3776,7 +3786,7 @@
       },
       "farm/aws": {
         "h1": "What runs in your account",
-        "lead": "An EC2 machine for Linux or Windows, a phone of AWS Device Farm for Android, and a private bucket for the files.",
+        "lead": "An EC2 instance for Linux or Windows, a phone in AWS Device Farm for Android, and a private bucket for test files.",
         "sections": [
           {
             "id": "made",
@@ -3787,7 +3797,7 @@
                 [
                   "A remote machine holds no credentials of the account. It reads the bundle and the runner, and writes its log and its result, through four addresses that work for an hour.",
                   "The files are in a private bucket, `nshc-farm-<account>-<region>`, made on first use and verified with `--expected-bucket-owner`. Everything in it expires after a day.",
-                  "Remote hosts install the `nsh` release pinned in `.nsh_version` (in the project or an ancestor up to `.git`, falling back to the local `nsh --version`) directly from GitHub Releases with SHA-256 verification, and verify helper archives (`ubuntu-base`, `patchelf`, Android `cmdline-tools`) against pinned SHA-256 digests.",
+                  "Remote hosts install the `nsh` release pinned in `.nsh_version` (searched from the project up to `.git`, falling back to local `nsh --version`) directly from GitHub Releases and check its SHA-256. Helper archives (`ubuntu-base`, `patchelf`, Android `cmdline-tools`) are also verified against pinned SHA-256 digests.",
                   "The backend listens on the loopback address of the machine next to the device. A phone reaches it through `adb reverse`.",
                   "A run may take 40 minutes. A machine turns itself off a little later whatever happens to the command, and interrupting the command deletes it."
                 ]
@@ -3826,7 +3836,7 @@
                     "Let the apps show on this machine's screen. Without it a run on a development host is headless."
                   ],
                   [
-                    "The phone of the device farm, by a part of its name. When left out, the newest Android among the phones the farm keeps most of."
+                    "Select a Device Farm phone by substring of its name. Defaults to the newest Android among the most available models."
                   ],
                   [
                     "The sign-in code every member gets from the run's backend. `123456` when left out; the tests type the same one."
@@ -3911,7 +3921,7 @@
                   [
                     "For",
                     "Testing",
-                    "An app people use"
+                    "A live app"
                   ],
                   [
                     "Runs",
@@ -4108,7 +4118,7 @@
               ],
               [
                 "p",
-                "Record ids, parameters, headers, bodies, addresses and who asked are not recorded."
+                "Record IDs, parameters, headers, bodies, IP addresses and caller identity are never recorded."
               ]
             ]
           }
@@ -4172,7 +4182,7 @@
                     "Who gets the mail. When left out, the first owner in the members file."
                   ],
                   [
-                    "Stop after so many days."
+                    "Stop automatically after this many days."
                   ],
                   [
                     "Refuse when the estimate is above this many US dollars a month."
@@ -4441,7 +4451,7 @@
               ],
               [
                 "p",
-                "The client uses three things: the global `fetch`, the global `crypto`, and `Storage` from `nsh`. That is what lets one file run on every Native Shell host. It also means the file is for Native Shell apps. A plain web page calls [the HTTP protocol](doc:protocol) with `fetch`, as the security checks on this site's Deploy page do."
+                "The client depends only on global `fetch`, global `crypto`, and `Storage` from `nsh`, so one file runs on every Native Shell host. It is meant for Native Shell apps; plain web pages call [the HTTP API](doc:protocol) with `fetch`, as the security probe on this site's Deploy page does."
               ]
             ]
           },
@@ -4473,7 +4483,7 @@
             "blocks": [
               [
                 "p",
-                "The address the client calls is compiled into it. Set it with `nshc init --endpoint` or `nshc gen --endpoint`, and `nshc status` shows it. `nshc gen --endpoint \"\"` makes the client call the page's own origin, which only a web build has."
+                "The endpoint URL is compiled into the client. Set it with `nshc init --endpoint` or `nshc gen --endpoint`, and inspect it with `nshc status`. `nshc gen --endpoint \"\"` targets the page's own origin (web builds only)."
               ],
               [
                 "p",
@@ -4491,7 +4501,7 @@
             "blocks": [
               [
                 "p",
-                "`configure({ endpoint?, storage? })` points the client at another entry of the same app (for apps whose owners each run their own backend), or swaps the `SessionStorage` used for session tokens (for example a platform keychain or keystore wrapper, without adding any external dependency to `generated/cloud.ts`)."
+                "`configure({ endpoint?, storage? })` points the client at another entry of the same app (when users run their own backends) or replaces the `SessionStorage` used for session tokens (such as an OS keychain or keystore wrapper, without adding external dependencies to `generated/cloud.ts`)."
               ],
               [
                 "code",
@@ -4516,7 +4526,7 @@
             "blocks": [
               [
                 "p",
-                "One app test signs in with a code, adds, checks off and deletes a todo, restarts with the session still there, and signs out. It passed against the generated Worker on the headless engine, macOS, the terminal host, the web (headless Chrome) and the iOS simulator. [Farm](doc:farm) ran it on Linux, Windows and an Android phone, against the entry program."
+                "One end-to-end test signs in with a code, adds, checks off and deletes a todo, restarts with the session intact, and signs out. It passed against the generated Worker on the headless engine, macOS, terminal, web (headless Chrome) and iOS simulator, and via [Farm](doc:farm) on Linux, Windows and an Android phone against the entry program."
               ],
               [
                 "p",
@@ -4581,7 +4591,7 @@
                     "A bug: the app and the backend disagree on the model."
                   ],
                   [
-                    "An update or delete touched no row: the id does not exist or is not yours.",
+                    "An update or delete touched no row: the ID does not exist or belongs to someone else.",
                     "Reload the list."
                   ],
                   [
@@ -4593,8 +4603,8 @@
                     "Ask the user to update the app."
                   ],
                   [
-                    "A request id was reused with different content.",
-                    "Not reachable through `db.create`, which never reuses one."
+                    "A request ID was reused with different content.",
+                    "Not reachable through `db.create`, which never reuses an ID."
                   ],
                   [
                     "Reserved for a hosted plan limit. No entry sends it today.",
@@ -4828,7 +4838,7 @@
               ],
               [
                 "p",
-                "When the directory holds an `nsh.json` and `--site` is not given, `init` adopts the app instead of unpacking the template. It writes `cloud.ts` with sign-in and one starter collection, `cloud.members.json` and `nshc.lock`, and adds `generated/` and `.nshc/` to `.gitignore`. It does not write `App.tsx`, `nsh.json` or `tsconfig.json`. If the manifest's `capabilities.network.hosts` lacks the endpoint's host, it says so and leaves the file to you."
+                "In a directory with `nsh.json` (and without `--site`), `init` adopts the existing app instead of unpacking the template. It writes `cloud.ts` (sign-in plus one starter collection), `cloud.members.json` and `nshc.lock`, and adds `generated/` and `.nshc/` to `.gitignore`, leaving `App.tsx`, `nsh.json` and `tsconfig.json` untouched. If `capabilities.network.hosts` is missing the endpoint host, it prints a warning for you to update."
               ],
               [
                 "code",
@@ -4850,7 +4860,7 @@
               ],
               [
                 "p",
-                "The local loop in one command. It keeps a stand-in of the project on this machine, brings it up to date with `cloud.ts` and the member list, the way `deploy --yes` would, and then serves its entry as `serve` does. Stop it with Ctrl-C; run it again after changing `cloud.ts`."
+                "The local development loop in one command. It maintains a local stand-in, syncs it with `cloud.ts` and the member list like `deploy --yes`, and serves its entry like `serve`. Stop with Ctrl-C; run again after changing `cloud.ts`."
               ],
               [
                 "code",
@@ -4858,7 +4868,7 @@
               ],
               [
                 "p",
-                "The stand-in is a target of its own, shown by `status` as `dev stand-in`. It starts empty and keeps its data between runs. `dev` neither opens nor changes the write end, so trying something locally cannot reach the app's data, and the first `nshc deploy` to a real account creates its target from nothing."
+                "This stand-in is a separate target shown as `dev stand-in` in `status`. It starts empty and persists data across runs. Because `dev` never touches the write end, local experiments cannot reach live data, and your first real `nshc deploy` starts clean."
               ],
               [
                 "ref",
@@ -4965,7 +4975,7 @@
               ],
               [
                 "p",
-                "Runs a target's entry on this machine. For a local Cloudflare target that is the generated Worker under Node, on the target's SQLite file; for a target on PostgreSQL it is the entry function. A site is served from its directory as it is now. Stop it with Ctrl-C."
+                "Runs a target's entry locally: the generated Worker under Node on SQLite for a local Cloudflare target, or the entry function for PostgreSQL. Site files are served directly from their directory. Stop with Ctrl-C."
               ],
               [
                 "ref",
@@ -5038,7 +5048,7 @@
                   "The registry is a private R2 bucket and a Worker, both named `nshc-packages`. The apps of one account share it.",
                   "A pushed build reaches nobody until you deploy with `--package`.",
                   "The app runs new code from its next start. If that code hits a fatal error in its first 10 seconds, nsh goes back to the code before it.",
-                  "nshc checks signatures and never needs a signing key."
+                  "`nshc` checks signatures and never needs a signing key."
                 ]
               ]
             ]
@@ -5126,7 +5136,7 @@
               ],
               [
                 "note",
-                "Every app you ship carries this address, and you cannot change it in the ones already installed. Use a hostname under your own domain, in a zone of the same Cloudflare account. nshc refuses one that a Worker already answers on or that has DNS records."
+                "Every shipped app embeds this address and installed builds cannot change it. Use a hostname under your own domain in a zone of the same Cloudflare account; `nshc` refuses hostnames that already have a Worker or DNS records."
               ]
             ]
           },
@@ -5156,7 +5166,7 @@
               ],
               [
                 "p",
-                "nshc checks these before it uploads anything. `--dry-run` stops after them:"
+                "`nshc` verifies these checks before uploading anything (`--dry-run` stops here):"
               ],
               [
                 "list",
@@ -5184,7 +5194,7 @@
               [
                 "steps",
                 [
-                  "nshc checks that the build is in the registry and signed with the key in `nsh.json`, and that this `cloud.ts` still declares every collection and field the build was pushed with. Otherwise it deploys nothing.",
+                  "`nshc` checks that the build is in the registry, signed with the key in `nsh.json`, and compatible with every collection and field still declared in `cloud.ts`. Otherwise nothing deploys.",
                   "It deploys the backend. If that fails, no app is told of the build.",
                   "It asks once more and fetches the files from the public address. Apps are given the build when the files arrive as they were pushed."
                 ]
@@ -5205,7 +5215,7 @@
               ],
               [
                 "p",
-                "Name a build that was released before. Apps that have not taken the bad one get this one, or keep it. Apps that took the bad one keep it, because nsh does not go back to an older build. Fix the code, raise the build number and release again."
+                "Pass a previously released build number. Apps that have not fetched the bad build receive or stay on this one. Apps that already installed the bad build stay on it because `nsh` never downgrades; fix the code, bump the build number and release again."
               ]
             ]
           }
@@ -5273,7 +5283,7 @@
                     "The version of its nsh. The Worker gives it the newest released build that this version can run."
                   ],
                   [
-                    "A number from 0 to 99 that each installation draws once. It has no effect yet."
+                    "A number from 0 to 99 drawn once per installation. Reserved; no effect yet."
                   ]
                 ]
               ]
@@ -5296,7 +5306,7 @@
                   "Packages are signed, not encrypted. Whoever knows the address can download them.",
                   "Somebody with the release key, the update key and the Cloudflare token can put code into every installed app. With the token alone they can hold updates back or give out an older signed one.",
                   "One Worker answers for all apps of the account. When it does not answer, apps run on with the code they have.",
-                  "A check for updates is two requests. Cloudflare's free plan has 100,000 a day for all Workers of the account."
+                  "Each update check makes two requests. Cloudflare's Free plan allows 100,000 requests per day across all Workers in the account."
                 ]
               ],
               [
@@ -5322,9 +5332,9 @@
     "docs": "Read the docs",
     "deploy": {
       "name": "Deploy",
-      "line": "Puts the backend on Cloudflare, AWS or a container on your own server, and moves it between them.",
+      "line": "Deploys the backend to Cloudflare, AWS or a container on your own server, and moves it between them.",
       "title": "Deploy · Native Shell Cloud",
-      "description": "Deploy the backend of a Native Shell app to Cloudflare, AWS or a container on your own server from one file, and move it between them.",
+      "description": "Deploy a Native Shell app backend to Cloudflare, AWS or a container from one cloud.ts file, and migrate between them.",
       "h1": "Deploy the backend",
       "lead": "One cloud.ts, on Cloudflare, AWS or a container.",
       "sections": [
@@ -5344,19 +5354,19 @@
         },
         {
           "title": "Update installed apps",
-          "lead": "An installed app can take new TSX, images and fonts without a new install. nshc keeps the signed packages in a private R2 bucket in your Cloudflare account, with a Worker in front.",
+          "lead": "Installed apps can receive new TSX, images and fonts without reinstalling. Signed packages live in a private R2 bucket in your Cloudflare account behind a Worker.",
           "rows": [
             [
               "Signing",
-              "You sign with nsh. nshc checks the signatures and never needs a signing key."
+              "You sign with nsh. The registry checks signatures and never needs a signing key."
             ],
             [
               "Order",
-              "nshc deploys the backend first. If that fails, apps are not told of the build."
+              "The backend deploys first. If it fails, installed apps are never offered the new build."
             ],
             [
-              "Tried",
-              "One macOS app and a real Cloudflare account. No phone, Linux or Windows app yet."
+              "Verified",
+              "One macOS app against a real Cloudflare account. Phone, Linux and Windows apps have not been tried yet."
             ]
           ]
         }
@@ -5424,12 +5434,12 @@
         "Deploying the new entry before writes stop: about 28 seconds without writes",
         "This site: its pages and its notes collection, deployed by nshc deploy; the collection was added to the live D1 database later",
         "A sign-in code sent by Cloudflare Email Service from this site's Worker, received in a real mailbox",
-        "AWS in one command: nshc creates the Lambda, its function URL and a DynamoDB table or an RDS instance, and deletes them again",
-        "A container target for any machine that runs Docker: entry in a container, any PostgreSQL, codes by SMTP. Run on one machine only",
+        "AWS in one command: creates the Lambda, Function URL and DynamoDB table or RDS instance, and deletes them cleanly",
+        "Container target for any Docker host: entry in a container, any PostgreSQL, codes over SMTP (one machine only)",
         "A code mailed by the Lambda on AWS through SES arrived in a real mailbox",
-        "nshc deploys the Lambda itself during a migration, and the source takes writes until it answers",
+        "Deploys the Lambda during a migration while the source keeps accepting writes until it answers",
         "A migration with files: 2,000 records and about 40 MB of files from AWS (DynamoDB, S3) to Cloudflare (D1, R2) and back, contents identical",
-        "Sessions stay behind by default. With nshc migrate --keep-sessions, one sign-in stayed good from AWS to Cloudflare and back",
+        "Sessions stay behind by default. With nshc migrate --keep-sessions, one sign-in stayed valid from AWS to Cloudflare and back",
         "The packaged web and terminal apps sign in and read todos, with the backend on one machine only",
         "The package registry on a real Cloudflare account: an installed macOS app downloaded a new build and ran it from the next start"
       ]
@@ -5438,7 +5448,7 @@
       "name": "Farm",
       "line": "Runs the app's tests on Linux, Windows and real Android phones in your own AWS account.",
       "title": "Farm · Native Shell Cloud",
-      "description": "Run a Native Shell app's tests on Linux, Windows and real Android phones in your own AWS account, with one command.",
+      "description": "Run a Native Shell app's tests on Linux, Windows and real Android phones in your own AWS account with one command.",
       "h1": "Test on many devices",
       "lead": "One command runs your nsh tests on Linux, Windows and Android.",
       "sections": [
@@ -5456,13 +5466,13 @@
             ],
             [
               "Android",
-              "A real phone of AWS Device Farm."
+              "A real phone in AWS Device Farm."
             ]
           ]
         },
         {
           "title": "A backend for each device",
-          "lead": "Farm builds it from your cloud.ts, with your members and no records. A test cannot reach your live data.",
+          "lead": "Farm builds a fresh backend from your cloud.ts, with your members and no records. Tests cannot touch live data.",
           "rows": [
             [
               "Address",
@@ -5484,11 +5494,11 @@
           "rows": [
             [
               "Credentials",
-              "The remote machines get none. They use four addresses that expire after an hour."
+              "Remote machines receive no AWS credentials. They use four pre-signed URLs that expire after an hour."
             ],
             [
               "Machines",
-              "They are deleted after the run, also when you cancel it."
+              "Deleted after the run, including when you cancel it."
             ],
             [
               "Files",
@@ -5582,7 +5592,7 @@
       },
       "done": [
         "The same app test on the headless engine, macOS, terminal, web and the iOS simulator",
-        "The app's tests on Linux and Windows machines (EC2) and on a real Android phone (AWS Device Farm), sent there by nshc farm"
+        "The app's tests on Linux and Windows (EC2) and a real Android phone (AWS Device Farm), run via nshc farm"
       ],
       "matrix": {
         "tests": [
@@ -5635,7 +5645,7 @@
           "rows": [
             [
               "Cost",
-              "nshc prints the region and the monthly cost, then asks before it makes anything."
+              "Prints the region and estimated monthly cost, then asks before creating anything."
             ],
             [
               "Alarm",
@@ -5661,7 +5671,7 @@
             ],
             [
               "Not recorded",
-              "Record ids, parameters, bodies and who sent the request."
+              "Record IDs, parameters, bodies and caller identity."
             ]
           ]
         }
@@ -5729,7 +5739,7 @@
         ]
       },
       "done": [
-        "Checks of this site from AWS CloudWatch: an outage set off the alarm, and nshc watch disable left nothing in the account"
+        "Checks of this site from AWS CloudWatch: an outage triggered the alarm, and nshc watch disable left nothing in the account"
       ]
     },
     "about": "More about {name}"
@@ -5739,16 +5749,16 @@
       "The cloud for",
       "Native Shell"
     ],
-    "lead": "Deploy the backend, test on devices and check that the app is up, in your own cloud account."
+    "lead": "Deploy the backend, test on devices and check uptime — all in your own cloud account."
   },
   "ecosystem": {
     "title": "Ecosystem · Native Shell Cloud",
-    "description": "The projects of the Native Shell Cloud organization on one map: nshc, the cloud for NSH apps; Petal, GrepDash, nsh-graph and nsh-o11y, built with NSH for cloud work; and tools for any NSH app.",
+    "description": "Projects in the Native Shell Cloud organization: nshc for app backends, testing and monitoring; Petal, GrepDash, nsh-graph and nsh-o11y built with NSH for cloud work; and tools for any NSH app.",
     "h1": "Ecosystem",
-    "lead": "Select a project to see what it is and open its page.",
+    "lead": "Select a project to read its summary and open its page.",
     "home": {
       "title": "Ecosystem",
-      "lead": "Other projects of the Native Shell Cloud organization. You can use each without nshc.",
+      "lead": "Other projects in the Native Shell Cloud organization. Each works on its own without nshc.",
       "more": "See the map",
       "nsh-for-cloud": "Petal and GrepDash, two desktop apps, and the chart libraries they use, nsh-graph and nsh-o11y.",
       "app-tools": "nsh-otel sends OpenTelemetry spans, nsh-chaos tests under faults, nsh-platform-rokid runs apps on Rokid Glasses."
@@ -5763,7 +5773,7 @@
       ],
       "nsh-for-cloud": [
         "NSH for Cloud",
-        "Built with NSH, for the people who run cloud services."
+        "Built with NSH for people who operate cloud services."
       ],
       "app-tools": [
         "Tools for NSH apps",
@@ -5781,11 +5791,11 @@
     "projects": {
       "nshc": [
         "Deploy, test and watch an app",
-        "Deploys the backend of an NSH app to Cloudflare, AWS or a container, runs its tests on devices and checks that it is up. The resources are in your own account."
+        "Deploys an NSH app backend to Cloudflare, AWS or a container, runs its tests on devices and monitors uptime. All resources live in your own account."
       ],
       "petal": [
         "Graph database IDE",
-        "A graph database IDE for Neo4j, Memgraph, Amazon Neptune, NebulaGraph, TigerGraph, HawDB, SPARQL endpoints and more. Search by phrase, keep queries and results in a notebook, and see them as a graph or a table."
+        "A graph database IDE for Neo4j, Memgraph, Amazon Neptune, NebulaGraph, TigerGraph, HawDB, SPARQL endpoints and more. Search by phrase, keep queries and results in notebooks, and inspect them as a graph or table."
       ],
       "grepdash": [
         "GreptimeDB desktop app",
@@ -5805,11 +5815,11 @@
       ],
       "nsh-chaos": [
         "Fault testing",
-        "Runs your app headless under network faults, lifecycle changes and user actions. Each run comes from a seed, so a failure can be replayed and cut down to the faults that cause it."
+        "Runs your app headless under network faults, lifecycle changes and user actions. Each run is seeded, so failures can be replayed and shrunk to the faults that caused them."
       ],
       "nsh-platform-rokid": [
         "Rokid Glasses",
-        "Runs Native Shell apps on Rokid Glasses, as AIUI agent pages. A community project, not an official Native Shell platform."
+        "Runs Native Shell apps on Rokid Glasses as AIUI agent pages. A community project, not an official Native Shell target."
       ]
     }
   },

@@ -33,9 +33,8 @@ const T0 = -3, T1 = 70;
 const LEGEND = [['ok', '0–28 s', '200'], ['frozen', '29–44 s', '409 frozen'], ['moved', '46–48 s', '409 moved'], ['gap', '50–55 s', '522'], ['relogin', '53 s →', '401']];
 const SWATCH = { ok: 'var(--t-ok)', frozen: 'var(--t-frozen)', moved: 'var(--t-moved)', gap: 'var(--t-gap)', relogin: 'var(--t-relogin)' };
 
-// The hosts the app test passed on. The last three ran through `nshc farm`: EC2
-// machines and a Device Farm phone.
-const HOSTS = ['Headless engine', 'macOS', 'Terminal', 'Web', 'iOS simulator', 'Linux', 'Windows', 'Android'];
+// The hosts the app test passed on live in copy/<lang>.json under clients.hosts.
+// The last three ran through `nshc farm`: EC2 machines and a Device Farm phone.
 
 // ---- code ----------------------------------------------------------------
 const CMD = `nshc init todo --owner you@example.com
@@ -909,7 +908,7 @@ const deployBands = (c) => `
       <h2>${esc(c.project.title)}</h2>
       <div class="pillar__grid">
         <div class="pillar__show">${codePanel('cloud.ts', CLOUD_TS, 'ts', c, true)}
-          <ul class="chips">${HOSTS.map((h) => `
+          <ul class="chips">${c.clients.hosts.map((h) => `
             <li><i aria-hidden="true"></i>${esc(h)} <small>${esc(c.clients.ran)}</small></li>`).join('')}
           </ul>
           <p class="note">${esc(c.clients.note)}</p>
@@ -1111,13 +1110,13 @@ for (const [lang, root, prefix] of [['en', 'dist/', ''], ['zh-CN', 'dist/zh-CN/'
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
-<title>Native Shell Cloud</title>
+<title>${esc(copy[lang].docs.guides.deploy[0])} · Native Shell Cloud</title>
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=../docs/deploy/">
 <link rel="canonical" href="${SITE}/${prefix}docs/deploy/">
 </head>
 <body>
-<p><a href="../docs/deploy/">Deploy</a></p>
+<p><a href="../docs/deploy/">${esc(copy[lang].docs.guides.deploy[0])}</a></p>
 </body>
 </html>
 `);
@@ -1191,8 +1190,8 @@ await writeFile(here('dist/404.html'), `<!doctype html>
 <body>
 <main>
   <h1>404</h1>
-  <p>This page does not exist. 没有这个页面。</p>
-  <p><a href="/">Native Shell Cloud</a> · <a href="/docs/">Docs</a> · <a href="/zh-CN/">简体中文</a></p>
+  <p>This page does not exist. <span lang="zh-CN">没有这个页面。</span></p>
+  <p><a href="/">Native Shell Cloud</a> · <a href="/docs/">Docs</a> · <a href="/zh-CN/" lang="zh-CN">简体中文</a></p>
 </main>
 </body>
 </html>
