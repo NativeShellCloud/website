@@ -9,8 +9,8 @@ python3 -m http.server 4322 --directory dist        # serves http://localhost:43
 ```
 
 The site was the `website/` directory of [nshc](https://github.com/NativeShellCloud/nshc) until 2026-12-30, and its
-history up to then came with it. What the pages say about nshc is checked against that repository: `docs/` there, and
-`docs/verification.md` for what was run for real.
+history up to then came with it. What the pages say about nshc is checked against that repository, its code and its `docs/`.
+The record of the measured runs is in its history: `git show ab11a73:docs/verification.md`.
 
 | File | What |
 |---|---|
@@ -60,7 +60,7 @@ names a page or a section that does not exist. `guide/`, the deploy guide until 
   learns a new service, the build fails until `FEATURES` in `docs.mjs` names a page about it.
 
 - A command in `docs.mjs` was run on local stand-ins as written, and an output is as printed. When nshc changes,
-  run it again and paste what comes back. `docs/verification.md` says what was run.
+  run it again and paste what comes back.
 - A claim comes from the code or from `docs/` in the nshc repository. What was never verified is on the Limits page.
 - On a phone a table becomes one block a row (`data-th` labels the cells), and the sidebar becomes a menu.
 

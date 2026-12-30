@@ -3,7 +3,7 @@
 // around them are in copy/<lang>.json under "docs".
 //
 // The commands were run on local stand-ins between 2026-12-24 and 30, the ones with
-// a _REMOTE switch on real accounts (docs/verification.md), and every output is as printed, shortened only where "..." says so. When nshc
+// a _REMOTE switch on real accounts, and every output is as printed, shortened only where "..." says so. When nshc
 // changes, run them again and paste what comes back. The account check (cli.setupOut) ran against a stand-in for the aws command.
 
 // One document a service. The sidebar lists every document, in the order a backend
@@ -42,7 +42,7 @@ export const PAGES = CATEGORIES.flatMap(([, guides]) => guides).flatMap(pagesOf)
 export const FEATURES = { auth: 'auth', collection: 'data', storage: 'storage', site: 'hosting', api: 'protocol' };
 
 // key: [bar title, language, text, copy button]
-// One real run of `nshc farm` (docs/verification.md): the Todo template's three
+// One real run of `nshc farm`: the Todo template's three
 // tests on four devices. What each device printed while it ran is left out.
 export const FARM_OUT = `$ NSHC_AWS_REMOTE=1 nshc farm --on headless,linux,windows,android
 Bundle      5 KB of the app's sources, the same for every device
