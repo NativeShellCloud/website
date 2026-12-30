@@ -499,6 +499,20 @@ html.light { --hero-bg: var(--background); }
 .path--flow .path__node { padding: 1.35rem 1.5rem; }
 .path--flow .path__node b { font-family: var(--font-display); font-size: 1.15rem; }
 .path--flow .path__node span { font-size: 0.94rem; line-height: 1.5; }
+.flow__stage { display: none; }
+.flow--gl { position: relative; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.flow--gl .gl { inset: -3.5rem -1rem; width: calc(100% + 2rem); height: calc(100% + 7rem); }
+.flow--gl .path__link { display: none; }
+.flow--gl .path__node { position: relative; z-index: 1; display: grid; align-content: start; justify-items: center; padding: 0; border: 0; background: none; text-align: center; }
+.flow--gl .flow__stage { display: block; width: 100%; height: 10.5rem; }
+.flow--gl .path__node b { margin-top: 0.9rem; }
+.flow--gl .path__node span { max-width: 19rem; margin-top: 0.35rem; text-wrap: balance; }
+@media (max-width: 940px) {
+  .flow--gl { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .flow--gl .path__node { grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: 1.25rem; justify-items: start; text-align: start; }
+  .flow--gl .flow__stage { grid-row: 1 / 3; height: 8rem; }
+  .flow--gl .path__node b { align-self: end; margin-top: 0; }
+}
 .intro .path { margin-top: clamp(2rem, 4vw, 3rem); }
 /* Farm's matrix: a column a device, a row a test; on a phone the other way round. */
 .matrix { position: relative; display: grid; grid-template-columns: minmax(9rem, 1.15fr) repeat(7, minmax(0, 1fr)); gap: 0.9rem; align-items: center; margin-top: clamp(2rem, 4vw, 3rem); }

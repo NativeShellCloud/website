@@ -117,6 +117,7 @@ line under it.
 - Say what a thing does, with its number, command or file. No slogans, no "easy", "simple" or "free", no "new" tags, and
   no "not X, but Y". A heading names what the section shows.
 - Say once per page that something needs no cloud account or is a proof of concept.
+- A service has its English name in Chinese too, without a translation behind it: "Migration", not "Migration 迁移".
 - English and Chinese are written together. Numbers, commands and code stay in `build.mjs`.
 - "Native Shell Cloud" is the product; `nshc` is the command, in code only.
 - Chinese headings do not end with "。". The two lines of the hero do, on purpose.
@@ -146,13 +147,14 @@ feature has a picture of its own kind, which says how it works:
 
 - **Deploy**, `PATH`: from the app through the fixed entry to a cloud. A solid cloud is a target nshc deploys to today;
   Container is the `docker` target. The page asks its own `/api/health` which cloud answered and marks that one.
-- **Package**, plain HTML and no WebGL (`flowFigure()` in `build.mjs`): sign, push, release.
+- **Package**, `FLOW`: a signed build leaves its box, waits in the cloud until the release, then runs into the app and
+  fills it. The wait is the point: a pushed build reaches no app.
 - **Farm**, `MATRIX`: every test on every device. The keys fill device by device, because nshc farm runs one device at a
   time; when it runs them at once, let them fill at once. Seven devices and three tests are what passed.
 - **Watch**, `SCOPE`: checks along a line and three gauges. It is an illustration: the page has no live data of a
   Watch. The alarm after two failures in a row is the rule nshc watch follows.
 
-The three in WebGL take their places from the HTML, so words and columns are changed in `build.mjs`, `copy/` and `site.css`. The
+All four take their places from the HTML, so words and columns are changed in `build.mjs`, `copy/` and `site.css`. The
 plain version stays in the page for browsers without WebGL.
 
 The mark is a cloud with a command prompt in it (`LOGO` in `build.mjs`, `assets/favicon.svg`).

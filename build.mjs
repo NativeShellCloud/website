@@ -749,9 +749,9 @@ const pathFigure = (c) => `
 
 // Package: the way of a build from its signature to the installed apps.
 const flowFigure = (c) => `
-      <div class="path path--flow">${c.products.package.flow.map(([name, what], i) => `${i ? `
+      <div class="path path--flow" data-flow>${c.products.package.flow.map(([name, what], i) => `${i ? `
         <div class="path__link" aria-hidden="true"></div>` : ''}
-        <div class="path__node"><b>${esc(name)}</b><span>${esc(what)}</span></div>`).join('')}
+        <div class="path__node"><i class="flow__stage" aria-hidden="true"></i><b>${esc(name)}</b><span>${esc(what)}</span></div>`).join('')}
       </div>`;
 
 // Farm: every test on every device. The three tests are those of the Todo app, and

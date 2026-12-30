@@ -310,39 +310,39 @@
         "构建 `nshc`，在本机跑起一个应用的后端，登录并写入一条记录。"
       ],
       "auth": [
-        "Auth 登录",
+        "Auth",
         "用邮件里的验证码登录。"
       ],
       "data": [
-        "Data 数据",
+        "Data",
         "只有所有者能读写的记录。"
       ],
       "storage": [
-        "Storage 文件",
+        "Storage",
         "只有所有者能读的照片、PDF 等文件。"
       ],
       "hosting": [
-        "Hosting 网站",
+        "Hosting",
         "应用的网页文件，和 API 在同一个地址。"
       ],
       "protocol": [
-        "API 接口",
+        "API",
         "HTTP 路由、状态码和错误码，每个云上都一样。"
       ],
       "deploy": [
-        "Deploy 部署",
+        "Deploy",
         "把后端部署到 Cloudflare、AWS 或你自己服务器上的容器。"
       ],
       "migration": [
-        "Migration 迁移",
+        "Migration",
         "将运行中的应用连同成员、记录和文件迁移到另一朵云。"
       ],
       "farm": [
-        "Farm 设备测试",
+        "Farm",
         "在 Linux、Windows、Android 和本机上运行应用的测试。"
       ],
       "watch": [
-        "Watch 可用性检查",
+        "Watch",
         "从外部检查应用是否可用。"
       ],
       "cloud-ts": [
@@ -358,7 +358,7 @@
         "全部命令的列表，以及在本机开发用的命令。"
       ],
       "package": [
-        "Package 应用更新",
+        "Package",
         "无需重新安装，向已安装的应用推送新代码。"
       ]
     },
@@ -375,19 +375,19 @@
     },
     "features": {
       "auth": [
-        "Auth 登录",
+        "Auth",
         "用邮件里的验证码登录"
       ],
       "collection": [
-        "Data 数据",
+        "Data",
         "只有所有者能读写的记录"
       ],
       "storage": [
-        "Storage 文件",
+        "Storage",
         "只有所有者能读的文件"
       ],
       "site": [
-        "Hosting 网站",
+        "Hosting",
         "应用的网页文件，和 API 在同一个地址"
       ],
       "api": [
