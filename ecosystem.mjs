@@ -25,8 +25,8 @@ export const AREAS = [
   // what is built with NSH for people who run a cloud
   ['nsh-for-cloud', [
     ['apps', [
-      ['petal', 'Petal', '0.3.0', 'petal.png', `${pages}/petal-site/`, 'petal', `${pages}/petal-site/zh/`],
-      ['grepdash', 'GrepDash', '0.4.0', 'grepdash.png', `${pages}/grepdash-site/`, 'GrepDash', `${pages}/grepdash-site/zh/`],
+      ['petal', 'Petal', '0.3.0', 'petal.png', `${pages}/petal/`, 'petal', `${pages}/petal/zh/`],
+      ['grepdash', 'GrepDash', '0.4.0', 'grepdash.png', `${pages}/GrepDash/`, 'GrepDash', `${pages}/GrepDash/zh/`],
     ]],
     ['libraries', [
       ['nsh-graph', 'nsh-graph', '0.8.0', 'nsh-graph.svg', `${pages}/nsh-graph/`, 'nsh-graph'],
