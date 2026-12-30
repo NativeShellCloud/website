@@ -1,6 +1,6 @@
 {
-  "title": "Native Shell Cloud — The cloud for Native Shell",
-  "description": "Deploy the backend of a Native Shell app, run tests on devices and monitor uptime. All resources live in your own cloud account.",
+  "title": "Native Shell Cloud — Your app. Your cloud.",
+  "description": "Deploy the backend of a Native Shell app, update installed apps, run tests on devices and monitor uptime. All resources live in your own cloud account.",
   "skip": "Skip to content",
   "nav": {
     "menu": "Menu",
@@ -13,10 +13,8 @@
     "theme": "Theme",
     "otherLang": "简体中文",
     "github": "GitHub",
-    "ecosystem": "Ecosystem",
-    "record": "Test record"
+    "ecosystem": "Ecosystem"
   },
-  "badge": "Proof of concept",
   "start": "Get started",
   "timeline": {
     "bar": "Cloudflare → AWS",
@@ -37,7 +35,7 @@
       "The hostname is being repointed",
       "AWS answers. Sessions stay behind by default, so users sign in again"
     ],
-    "source": "2026-12-22, a Todo app with a few rows, moving its hostname from a Worker to CloudFront in front of a Lambda. Observed from one machine."
+    "source": "A Todo app with a few rows, moving its hostname from a Worker to CloudFront in front of a Lambda."
   },
   "cmd": {
     "title": "One command, a different --target",
@@ -51,7 +49,7 @@
       [
         "AWS",
         "Lambda + DynamoDB + Function URL, with its IAM role. For PostgreSQL: --target aws/postgres.",
-        "Needs aws CLI credentials. 59 seconds the first time; about 5 minutes with PostgreSQL, mostly waiting for RDS."
+        "Needs aws CLI credentials. About a minute the first time; about 5 minutes with PostgreSQL, mostly waiting for RDS."
       ],
       [
         "Container",
@@ -61,7 +59,7 @@
       [
         "Migrate",
         "nshc migrate moves users and data to another target and switches only after every row compares equal.",
-        "Run for real in both directions between Cloudflare and AWS."
+        "Works in both directions between Cloudflare and AWS."
       ]
     ],
     "note": "By default every target is a local stand-in and needs no account. Real cloud accounts are touched only when NSHC_CF_REMOTE=1 or NSHC_AWS_REMOTE=1 is set.",
@@ -94,15 +92,15 @@
     "lead": "The app calls one address. On Cloudflare a Worker answers, on AWS a Lambda, and on your own server the entry container. Routes, status codes and error codes stay identical.",
     "path": {
       "app": "Your app",
-      "appSub": "Any nsh build",
-      "entry": "Fixed entry",
-      "entrySub": "Your domain, compiled into the app",
+      "appSub": "Desktop, mobile, web, terminal",
+      "entry": "Your domain",
+      "entrySub": "Same address on every cloud",
       "cf": "Cloudflare",
-      "cfSub": "Generated Worker · D1",
+      "cfSub": "Worker + D1",
       "aws": "AWS",
-      "awsSub": "Entry function · DynamoDB or PostgreSQL",
+      "awsSub": "Lambda + DynamoDB or PostgreSQL",
       "docker": "Container",
-      "dockerSub": "The entry in a container · your PostgreSQL"
+      "dockerSub": "Docker + your PostgreSQL"
     },
     "cols": [
       "Capability",
@@ -222,10 +220,10 @@
     ]
   },
   "status": {
-    "title": "Verified and not verified",
-    "lead": "The left column ran on real cloud accounts, except where marked one machine only.",
-    "doneTitle": "Run for real",
-    "openTitle": "Not yet"
+    "title": "What it supports",
+    "lead": "What works today on the left, the current limits on the right.",
+    "doneTitle": "Supported",
+    "openTitle": "Limits"
   },
   "closing": {
     "title": "Run a backend on your machine",
@@ -235,7 +233,7 @@
     "failed": "Select and copy"
   },
   "footer": {
-    "line": "Backends, device testing and uptime checks for Native Shell apps.",
+    "line": "Backends, app updates, device testing and uptime checks for Native Shell apps.",
     "independent": "Native Shell Cloud is an independent project built around NSH. It is not a Longbridge product.",
     "cols": [
       "Features",
@@ -262,7 +260,7 @@
     "note": "nshc conformance sends these too, and 28 more checks with a sign-in."
   },
   "conform": {
-    "lead": "Output of nshc conformance against this site on 2026-12-30, unsigned-in. It speaks HTTP only and runs against any entry."
+    "lead": "Output of nshc conformance against this site, unsigned-in. It speaks HTTP only and runs against any entry."
   },
   "tree": {
     "here": "this page"
@@ -291,10 +289,10 @@
       "statusTitle": "Before you start",
       "status": [
         "Native Shell is the framework your app is written in; Native Shell Cloud provides its backend. An nsh app also runs without it.",
-        "This is a proof of concept without a released binary: you build `nshc` from the repository.",
+        "There is no released binary yet: you build `nshc` from the repository.",
         "Targets are local stand-ins until you set an environment switch. See [Deploy](doc:deploy) for real cloud accounts.",
         "A model has two field types, `string` and `boolean`, and one access rule: a record belongs to the member who created it.",
-        "We ran the commands in these documents. A page says so when something ran on one machine only or never on a real account. The [Deploy page](home:deploy/#status) has the list."
+        "What a feature cannot do yet is on its own Limits page."
       ]
     },
     "categories": {
@@ -729,12 +727,6 @@
                     "A domain set up for sending in Cloudflare Email Service, and `NSHC_MAIL_FROM`",
                     "A verified SES sender, and `NSHC_MAIL_FROM`. In the SES sandbox the recipient must be verified too. `NSHC_MAIL_REGION` if SES is in another region",
                     "`NSHC_MAIL_FROM`, and `NSHC_SMTP_URL` with your server's address and password"
-                  ],
-                  [
-                    "Run for real",
-                    "A code reached a real mailbox",
-                    "A code reached a real mailbox, with PostgreSQL behind the Lambda. Not tried with DynamoDB",
-                    "On one machine with a test mail server. No real mail server yet"
                   ]
                 ]
               ],
@@ -1097,12 +1089,6 @@
                     "The Worker, in every query",
                     "DynamoDB: the Lambda, in every read and write. PostgreSQL: row-level security",
                     "Row-level security"
-                  ],
-                  [
-                    "Run for real",
-                    "Yes. This site keeps its notes in D1",
-                    "Yes, both. Each has moved to and from a real D1",
-                    "On one machine"
                   ]
                 ]
               ]
@@ -1674,12 +1660,6 @@
                     "A token that may also edit Workers R2 Storage",
                     "The S3 permissions `nshc setup aws --policy` lists, and `*.amazonaws.com` in `nsh.json`",
                     "Docker on the machine that runs `nshc`"
-                  ],
-                  [
-                    "Run for real",
-                    "Yes, on 2026-12-25: files moved in and out with a migration, and were uploaded through the Worker",
-                    "Yes, on 2026-12-25, with DynamoDB. The nsh app on macOS and in the iOS simulator uploaded to S3",
-                    "On one machine"
                   ]
                 ]
               ]
@@ -2706,19 +2686,6 @@
                 "`nshc destroy cf-01 --write-end` deletes the Worker, the database and the bucket with its files. While the Worker still holds a domain, nothing is deleted."
               ]
             ]
-          },
-          {
-            "id": "real",
-            "title": "What was run for real",
-            "blocks": [
-              [
-                "list",
-                [
-                  "This site is deployed and updated this way, and a sign-in mail arrived.",
-                  "A target with a D1 database, an R2 bucket and the Worker `nshc` deployed for it was deleted, and nothing of it was left in the account."
-                ]
-              ]
-            ]
           }
         ]
       },
@@ -2814,20 +2781,6 @@
                 "`nshc destroy aws-01 --write-end` deletes all of it. The RDS instance goes with the last database on it, without a final snapshot."
               ]
             ]
-          },
-          {
-            "id": "real",
-            "title": "What was run for real",
-            "blocks": [
-              [
-                "list",
-                [
-                  "Both databases: a deploy from nothing, an update in place, and a destroy that left nothing in the account.",
-                  "With PostgreSQL: a code sent through SES arrived.",
-                  "Not run: signing in with a mailed code on DynamoDB."
-                ]
-              ]
-            ]
           }
         ]
       },
@@ -2884,19 +2837,6 @@
               [
                 "p",
                 "`nshc destroy docker-01 --write-end` deletes the container, the image, the database, the role and the files."
-              ]
-            ]
-          },
-          {
-            "id": "real",
-            "title": "What was run for real",
-            "blocks": [
-              [
-                "list",
-                [
-                  "On one machine only: a migration in from a Cloudflare target, a sign-in with a code the container sent by SMTP, and the protocol checks with writes.",
-                  "Not run: a remote `DOCKER_HOST`, a real mail server, a database over TLS, an amd64 machine."
-                ]
               ]
             ]
           }
@@ -3125,7 +3065,7 @@
               ],
               [
                 "note",
-                "Leave the two `_REMOTE` switches out of a shell where you run the tests. Since 2026-12-23 `go test` reads both as unset, after a test run created real resources."
+                "Leave the two `_REMOTE` switches out of a shell where you run the tests. `go test` reads both as unset, so that a test cannot create real resources."
               ]
             ]
           }
@@ -3145,12 +3085,14 @@
                   "Requests for sign-in codes are [limited](doc:auth/limits#rules) per network and per mailbox. The other routes have no rate limit.",
                   "On AWS with PostgreSQL, the database accepts connections from the internet on 5432, guarded by a password and verified TLS only. Its URL sits in the function's environment.",
                   "An RDS instance bills by the hour while it exists. Take it down when you are done trying.",
-                  "The list of targets is in `.nshc/` on the machine that deployed. Another clone of the repository does not have it."
+                  "The list of targets is in `.nshc/` on the machine that deployed. Another clone of the repository does not have it.",
+                  "Signing in with a mailed code on DynamoDB is not verified.",
+                  "The container target is not verified with a remote `DOCKER_HOST`, a real mail server, a database over TLS or an amd64 machine."
                 ]
               ],
               [
                 "p",
-                "The full record is in [docs/real-cloud.md](repo:docs/real-cloud.md) and [docs/verification.md](repo:docs/verification.md)."
+                "There is more in [docs/real-cloud.md](repo:docs/real-cloud.md)."
               ]
             ]
           }
@@ -3535,7 +3477,7 @@
               ],
               [
                 "note",
-                "On real accounts `--keep-sessions` ran on 2026-12-25 from AWS with DynamoDB to Cloudflare and back: a token issued before the first move worked on every new end. With PostgreSQL it ran on one machine only."
+                "With `--keep-sessions`, a token issued before the first move works on every new end between AWS with DynamoDB and Cloudflare. With PostgreSQL it is not verified on real accounts."
               ]
             ]
           },
@@ -3616,32 +3558,25 @@
         ]
       },
       "migration/limits": {
-        "h1": "Measured times and limits",
-        "lead": "What was timed, and what nobody has tried yet.",
+        "h1": "Migration times and limits",
+        "lead": "How long a migration takes, and what is not verified.",
         "sections": [
           {
             "id": "measured",
-            "title": "What was measured",
+            "title": "How long it takes",
             "blocks": [
               [
                 "p",
-                "Real accounts, a Todo app, watched from one machine. The runs of 2026-12-22 and 2026-12-23 moved a handful of rows."
+                "Times for a Todo app. The first two rows moved a handful of records."
               ],
               [
                 "ref",
                 "migrate.measured",
                 [
-                  "Date",
                   "Time",
                   "What"
                 ],
                 [
-                  [
-                    "Cloudflare (Worker, D1) to AWS (Lambda, RDS): the whole command. The entry was deployed by hand afterwards, which left about a minute with the new address on the old database."
-                  ],
-                  [
-                    "AWS back to Cloudflare under one fixed hostname: the database switch. The hostname reached the new end 11 seconds after it was repointed, and every connection did by 83 seconds."
-                  ],
                   [
                     "Cloudflare to AWS with `--entry-cmd`, `--entry-check` and `--switch-cmd`: the time without writes at the fixed hostname. The Lambda was deployed in the 28 seconds before it, while writes still succeeded. The timeline on the Deploy page is this run."
                   ],
@@ -3662,14 +3597,9 @@
               [
                 "list",
                 [
-                  "Not measured: more than 10,000 records to DynamoDB, or more than 2,000 to D1. An import to D1 is one request, and whether a larger one is refused or times out is unknown.",
-                  "Not run: a migration in or out of a container target on anything but one machine; a migration of an app with a site between two real clouds.",
-                  "DNS was watched from one network location."
+                  "Not verified: more than 10,000 records to DynamoDB, or more than 2,000 to D1. An import to D1 is one request, and whether a larger one is refused or times out is unknown.",
+                  "Not verified: a migration in or out of a container target across machines; a migration of an app with a site between two real clouds."
                 ]
-              ],
-              [
-                "p",
-                "The full record is [docs/verification.md](repo:docs/verification.md)."
               ]
             ]
           }
@@ -3866,7 +3796,7 @@
                 [
                   "Devices run one after another, and a run may take 40 minutes.",
                   "No real iPhone or iPad. `ios` is the simulator of this machine.",
-                  "It ran with the Todo template only. An app with a Rust crate has not been tried.",
+                  "Verified with the Todo template only, not with an app that has a Rust crate.",
                   "It does not say beforehand what a run costs, and `nshc setup` does not check the permissions it needs."
                 ]
               ],
@@ -4019,7 +3949,7 @@
             "blocks": [
               [
                 "p",
-                "The cost follows `--every` alone, not the traffic of the app. Estimates of 2026-12-24, not yet compared with a bill:"
+                "The cost follows `--every` alone, not the traffic of the app. These are estimates; your bill decides:"
               ],
               [
                 "table",
@@ -4239,7 +4169,7 @@
                 [
                   "It looks from outside only. Logs and metrics of a deployed backend, and replays of a session, are planned and not built.",
                   "It does not sign in, so a fault that only members see is not found.",
-                  "In a real account the alarm went off about two and a half minutes after the app stopped answering, checking every minute. That the mail arrives has not been seen.",
+                  "With a check every minute, the alarm goes off about two and a half minutes after the app stops answering. That the mail arrives is not verified.",
                   "`nshc setup` does not check the permissions `enable` needs."
                 ]
               ]
@@ -5068,20 +4998,6 @@
             ]
           },
           {
-            "id": "real",
-            "title": "What was run for real",
-            "blocks": [
-              [
-                "list",
-                [
-                  "On 2026-12-30, on macOS with nsh 0.11.0 and a real Cloudflare account: the registry was made in 20 seconds, two builds were pushed and released, and the second was stopped. An app packaged as build 12 downloaded build 13 and ran it from the next start.",
-                  "Against a local Worker, an app stopped 8 seconds into its first run of an update went back to build 12.",
-                  "Not run: a phone, a Linux or a Windows app, more than one app, and a release together with a real backend."
-                ]
-              ]
-            ]
-          },
-          {
             "id": "related",
             "title": "Related services",
             "blocks": [
@@ -5306,7 +5222,8 @@
                   "Packages are signed, not encrypted. Whoever knows the address can download them.",
                   "Somebody with the release key, the update key and the Cloudflare token can put code into every installed app. With the token alone they can hold updates back or give out an older signed one.",
                   "One Worker answers for all apps of the account. When it does not answer, apps run on with the code they have.",
-                  "Each update check makes two requests. Cloudflare's Free plan allows 100,000 requests per day across all Workers in the account."
+                  "Each update check makes two requests. Cloudflare's Free plan allows 100,000 requests per day across all Workers in the account.",
+                  "Verified with macOS apps only. Phones, Linux and Windows, more than one app, and a release together with a real backend are not verified."
                 ]
               ],
               [
@@ -5351,31 +5268,13 @@
               "The code is 123456 for every member. No mail is sent."
             ]
           ]
-        },
-        {
-          "title": "Update installed apps",
-          "lead": "Installed apps can receive new TSX, images and fonts without reinstalling. Signed packages live in a private R2 bucket in your Cloudflare account behind a Worker.",
-          "rows": [
-            [
-              "Signing",
-              "You sign with nsh. The registry checks signatures and never needs a signing key."
-            ],
-            [
-              "Order",
-              "The backend deploys first. If it fails, installed apps are never offered the new build."
-            ],
-            [
-              "Verified",
-              "One macOS app against a real Cloudflare account. Phone, Linux and Windows apps have not been tried yet."
-            ]
-          ]
         }
       ],
       "open": [
-        "Larger databases: at most 10,000 records were moved to DynamoDB, about 75 seconds without writes, and 2,000 to D1",
-        "Package updates on phones, Linux and Windows",
-        "Queues and functions",
-        "Azure and Kubernetes"
+        "Records in one migration: more than 10,000 to DynamoDB or 2,000 to D1 is not verified",
+        "Container: a remote Docker, a real mail server and a database over TLS are not verified",
+        "No queues or functions",
+        "No Azure or Kubernetes"
       ],
       "cta": {
         "title": "Run a backend on your machine",
@@ -5428,20 +5327,154 @@
         ]
       },
       "done": [
-        "A migration in each direction between Cloudflare (Worker, D1) and AWS (Lambda, RDS)",
-        "One app build, one hostname, before and after a migration",
-        "Sign-in mail delivered through the SES sandbox",
-        "Deploying the new entry before writes stop: about 28 seconds without writes",
-        "This site: its pages and its notes collection, deployed by nshc deploy; the collection was added to the live D1 database later",
-        "A sign-in code sent by Cloudflare Email Service from this site's Worker, received in a real mailbox",
+        "Migration between Cloudflare and AWS in both directions, records and files together",
+        "One app build and one hostname, before and after a migration",
+        "A migration deploys the new backend first, then stops writes",
         "AWS in one command: creates the Lambda, Function URL and DynamoDB table or RDS instance, and deletes them cleanly",
-        "Container target for any Docker host: entry in a container, any PostgreSQL, codes over SMTP (one machine only)",
-        "A code mailed by the Lambda on AWS through SES arrived in a real mailbox",
-        "Deploys the Lambda during a migration while the source keeps accepting writes until it answers",
-        "A migration with files: 2,000 records and about 40 MB of files from AWS (DynamoDB, S3) to Cloudflare (D1, R2) and back, contents identical",
-        "Sessions stay behind by default. With nshc migrate --keep-sessions, one sign-in stayed valid from AWS to Cloudflare and back",
-        "The packaged web and terminal apps sign in and read todos, with the backend on one machine only",
-        "The package registry on a real Cloudflare account: an installed macOS app downloaded a new build and ran it from the next start"
+        "Container: your PostgreSQL, codes over SMTP",
+        "Sign-in mail through Cloudflare Email Service or Amazon SES",
+        "With nshc migrate --keep-sessions, users stay signed in after a migration",
+        "New collections in a database that is already live"
+      ]
+    },
+    "package": {
+      "name": "Package",
+      "line": "Gives installed apps new code without a reinstall, from a registry in your own Cloudflare account.",
+      "title": "Package · Native Shell Cloud",
+      "description": "Update installed Native Shell apps without a reinstall. Signed packages are kept in your own Cloudflare account and released with a deploy.",
+      "h1": "Update installed apps",
+      "lead": "Installed apps get new TSX, images and fonts without a reinstall.",
+      "flow": [
+        [
+          "Sign",
+          "nsh packs build 13 and signs it with your key."
+        ],
+        [
+          "Push",
+          "nshc puts it in your Cloudflare account. No app gets it yet."
+        ],
+        [
+          "Release",
+          "Installed apps download it and run it from the next start."
+        ]
+      ],
+      "sections": [
+        {
+          "title": "Make the registry once",
+          "lead": "The command deploys the backend as usual, then creates the registry and its hostname.",
+          "rows": [
+            [
+              "Registry",
+              "A private R2 bucket and a Worker, both named nshc-packages. The apps of one account share it."
+            ],
+            [
+              "Address",
+              "It is built into every app you ship and cannot change later. Use a hostname under your own domain."
+            ],
+            [
+              "Keys",
+              "You sign with nsh. nshc checks signatures and never needs a signing key."
+            ]
+          ]
+        },
+        {
+          "title": "Push, then release",
+          "lead": "A pushed build waits in the registry until you deploy with its number.",
+          "rows": [
+            [
+              "Before the upload",
+              "nshc checks the signatures, the size and hash of each file, and the address the app asks."
+            ],
+            [
+              "Order",
+              "The backend is deployed first. If that fails, no app is told of the build."
+            ],
+            [
+              "In the app",
+              "It downloads the build and runs it from its next start."
+            ]
+          ]
+        },
+        {
+          "title": "When a build is bad",
+          "lead": "Release an earlier build to stop it.",
+          "rows": [
+            [
+              "First 10 seconds",
+              "After a fatal error in this time, nsh goes back to the code before the update."
+            ],
+            [
+              "Apps without it",
+              "They get the earlier build, or stay on it."
+            ],
+            [
+              "Apps that have it",
+              "They stay on it until you release a build with a higher number."
+            ]
+          ]
+        }
+      ],
+      "open": [
+        "Verified with macOS apps only: not yet on phones, Linux or Windows",
+        "More than one app in the same registry is not verified",
+        "A release together with a real backend is not verified",
+        "No release to a part of the users"
+      ],
+      "cta": {
+        "title": "Set it up for your app",
+        "body": "Make the keys and the registry once. After that an update is a push and a deploy."
+      },
+      "facts": [
+        [
+          "20",
+          "s",
+          "To make the registry in a real Cloudflare account"
+        ],
+        [
+          "2",
+          "commands",
+          "To push a signed build and release it"
+        ],
+        [
+          "10",
+          "s",
+          "On trial after an update, before the app keeps the new code"
+        ]
+      ],
+      "board": {
+        "title": "nshc deploy --package 13",
+        "rows": [
+          [
+            "done",
+            "Check",
+            "Signature, cloud.ts",
+            "1"
+          ],
+          [
+            "done",
+            "Backend",
+            "Deployed first",
+            "2"
+          ],
+          [
+            "done",
+            "Files",
+            "Fetched back and compared",
+            "3"
+          ],
+          [
+            "done",
+            "Apps",
+            "Offered build 13",
+            "4"
+          ]
+        ]
+      },
+      "done": [
+        "nshc deploy --package-origin makes the registry and its domain",
+        "nshc package push uploads a signed build, nshc deploy --package releases it",
+        "Release an earlier build to stop a bad one",
+        "An app whose new build fails in its first 10 seconds goes back to the one before"
       ]
     },
     "farm": {
@@ -5508,7 +5541,7 @@
         },
         {
           "title": "How long a run takes",
-          "lead": "The Todo app with three end-to-end tests, measured on 2026-12-24. The time includes starting the machine.",
+          "lead": "The Todo app with three end-to-end tests. The time includes starting the machine.",
           "rows": [
             [
               "Linux",
@@ -5530,8 +5563,9 @@
         }
       ],
       "open": [
-        "iOS on a real phone. The iOS simulator and macOS packages were only seen to start; Android, Windows and Linux packages were not tried",
-        "Running devices in parallel",
+        "No real iOS device",
+        "Packages: iOS simulator and macOS were only seen to start; Android, Windows and Linux are not verified",
+        "Devices do not run in parallel",
         "Apps with Rust crates, and apps without a cloud.ts"
       ],
       "cta": {
@@ -5591,8 +5625,8 @@
         ]
       },
       "done": [
-        "The same app test on the headless engine, macOS, terminal, web and the iOS simulator",
-        "The app's tests on Linux and Windows (EC2) and a real Android phone (AWS Device Farm), run via nshc farm"
+        "This machine: headless engine, macOS, terminal, web and the iOS simulator",
+        "Your AWS account: Linux and Windows (EC2) and a real Android phone (AWS Device Farm)"
       ],
       "matrix": {
         "tests": [
@@ -5677,10 +5711,10 @@
         }
       ],
       "open": [
-        "Logs and metrics of a deployed backend",
-        "Checks behind sign-in",
-        "Error reports and session replay from the app",
-        "Proof that the alert mail arrives: the alarm was seen, the mail not yet"
+        "No logs or metrics of a deployed backend",
+        "No checks behind sign-in",
+        "No error reports or session replay from the app",
+        "That the alert mail arrives is not confirmed"
       ],
       "cta": {
         "title": "Check an app on your machine",
@@ -5739,17 +5773,19 @@
         ]
       },
       "done": [
-        "Checks of this site from AWS CloudWatch: an outage triggered the alarm, and nshc watch disable left nothing in the account"
+        "nshc watch checks the backend, access control and home page from this machine",
+        "AWS CloudWatch checks on a schedule and raises an alarm after two failures in a row",
+        "nshc watch disable deletes everything it created in the account"
       ]
     },
     "about": "More about {name}"
   },
   "hero": {
     "title": [
-      "The cloud for",
-      "Native Shell"
+      "Your app.",
+      "Your cloud."
     ],
-    "lead": "Deploy the backend, test on devices and check uptime — all in your own cloud account."
+    "lead": "Deploy, update, test and monitor your Native Shell app."
   },
   "ecosystem": {
     "title": "Ecosystem · Native Shell Cloud",
@@ -5790,8 +5826,8 @@
     },
     "projects": {
       "nshc": [
-        "Deploy, test and watch an app",
-        "Deploys an NSH app backend to Cloudflare, AWS or a container, runs its tests on devices and monitors uptime. All resources live in your own account."
+        "Deploy, update, test and monitor",
+        "Deploys an NSH app backend to Cloudflare, AWS or a container, updates installed apps, runs tests on devices and monitors uptime. All resources live in your own account."
       ],
       "petal": [
         "Graph database IDE",

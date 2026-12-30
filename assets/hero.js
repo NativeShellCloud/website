@@ -320,7 +320,7 @@ void main(){
   gl_FragColor = cloud(col, q - uC2, q, px, abs(uHome - 2.) < .5);
 }`;
 
-// For the pictures of Farm and Watch: flat glass, and marks on beads.
+// For the pictures of Package, Farm and Watch: flat glass, and marks on beads.
 const PARTS = `
 float sdBox(vec2 r, vec2 b, float k){ vec2 v = abs(r) - b + k; return length(max(v, 0.)) + min(max(v.x, v.y), 0.) - k; }
 vec2 gBox(vec2 r, vec2 b, float k){ vec2 v = abs(r) - b + k, g = v.x > 0. && v.y > 0. ? normalize(v) : v.x > v.y ? vec2(1., 0.) : vec2(0., 1.); return g * vec2(r.x < 0. ? -1. : 1., r.y < 0. ? -1. : 1.); }
@@ -352,6 +352,91 @@ vec4 bead(vec4 col, vec2 r, float k, float mark, float glow, float px){
   return over(vec4(m * a, a), col);
 }
 `;
+
+// Package: a signed build leaves its box, waits in the cloud, and after the
+// release runs into the app and fills it. uA, uB and uC are the middles of the
+// box, the cloud and the app's window; uTurn = 1 when they stand in a column.
+const FLOW = PARTS + `
+uniform float uS, uTurn;
+uniform vec2 uA, uB, uC;
+const float ROUND = 10.;
+const vec2 BOX = vec2(42., 42.), WIN = vec2(60., 43.);
+float now(){ return mod(uT, ROUND); }
+// A pipe of glass from a to b, with a run of citrus in it from tail to head (0 to 1).
+vec4 pipe(vec4 col, vec2 q, vec2 a, vec2 b, float head, float tail, float px){
+  float d = seg(q, a, b) - TUBE;
+  if (d >= px) return col;
+  vec2 u = normalize(b - a), v = q - a, side = vec2(-u.y, u.x);
+  float along = dot(v, u), off = dot(v, side), len = length(b - a);
+  float x = clamp(abs(off) / TUBE, 0., 1.), h = sqrt(1. - x * x);
+  vec3 n = normalize(vec3(side * sign(off) * x, h + .06));
+  vec3 m = rim(glass(n, h, q), d);
+  float swing = 3. * sin(off * .35 + uT * 6.);
+  float full = ink(along - head * len + swing, px) * ink(tail * len - along + swing, px) * step(tail, head - .001);
+  m = mix(m, citrus(n, h, .12 * h, 0.), full);
+  float e = ink(d, px);
+  return over(vec4(m * e, e), col);
+}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr, q = p / uS, size = uRes / uDpr;
+  float px = 1. / (uS * uDpr), t = now();
+  // The field opens behind the shapes and stays off the words: under them, or beside them.
+  float beside = (uTurn > .5 ? smoothstep(uA.x + 96., uA.x + 58., q.x) : smoothstep(uA.y + 92., uA.y + 52., q.y)) * smoothstep(0., 60., p.x) * smoothstep(0., 60., size.x - p.x);
+  vec4 col = dots(p, uB * uS, uS, beside);
+
+  float go1 = smoothstep(1., 2.9, t), end1 = smoothstep(1.5, 3.3, t);
+  float go2 = smoothstep(5.2, 7.1, t), end2 = smoothstep(5.7, 7.5, t);
+  float fill = smoothstep(6.9, 8.2, t), out_ = smoothstep(ROUND - .8, ROUND - .1, t);
+
+  vec2 f = q - vec2(5., 12.);
+  float dSh = min(seg(f, uA, uB), seg(f, uB, uC)) - TUBE;
+  dSh = min(dSh, min(sdBox(f - uA, BOX, 16.), min(sdCloud(f - uB), sdBox(f - uC, WIN, 14.))));
+  col = shadow(col, dSh);
+  col = pipe(col, q, uA, uB, go1, end1, px);
+  col = pipe(col, q, uB, uC, go2, end2, px);
+
+  // The box.
+  vec2 r = q - uA;
+  float d = sdBox(r, BOX, 16.);
+  if (d < px) {
+    float x = 1. - clamp(-d / 14., 0., 1.), h = sqrt(1. - x * x), e = ink(d, px);
+    vec3 m = rim(glass(normalize(vec3(gBox(r, BOX, 16.) * x, h + .10)), h, q), d);
+    col = over(vec4(m * e, e), col);
+  }
+  col = cloud(col, q - uB, q, px, false);
+
+  // The app: a window, which the build fills.
+  r = q - uC;
+  d = sdBox(r, WIN, 14.);
+  float lit = fill * (1. - out_), flash = exp(-max(t - 8.1, 0.) * 2.4) * step(8.1, t);
+  float gl = exp(-max(d, 0.) / 11.) * (.12 * lit + .45 * flash) * (uDark > .5 ? 1. : .7);
+  col = over(vec4(CITRUS * gl, gl), col);
+  if (d < px) {
+    float x = 1. - clamp(-d / 14., 0., 1.), h = sqrt(1. - x * x), e = ink(d, px);
+    vec3 n = normalize(vec3(gBox(r, WIN, 14.) * x, h + .10));
+    vec3 m = rim(glass(n, h, q), d);
+    if (lit > 0.) {
+      float swing = (1. - smoothstep(.85, 1., lit)) * 3.2;
+      float top = mix(WIN.y + 5., -WIN.y - 5., lit) + swing * (sin(r.x * .085 + uT * 5.) + .5 * sin(r.x * .16 - uT * 3.4));
+      m = mix(m, citrus(n, h, flash * .35, 1.), ink(top - r.y, px));
+    }
+    // Its title bar.
+    vec3 line = mix(uDark > .5 ? vec3(.62, .66, .74) : vec3(.55, .58, .66), vec3(.16, .24, .03), lit);
+    float bar = max(abs(r.y + 22.) - .8, abs(r.x) - WIN.x + 5.);
+    float knobs = min(length(r - vec2(-46., -32.)), min(length(r - vec2(-36., -32.)), length(r - vec2(-26., -32.)))) - 3.;
+    m = mix(m, line, max(ink(bar, px) * .45, ink(knobs, px) * .8));
+    m = mix(m, vec3(.07, .09, .03), ink(sdCheck((r - vec2(0., 9.)) / 21.) * 21., px) * smoothstep(8.1, 8.5, t) * (1. - out_));
+    col = over(vec4(m * e, e), col);
+  }
+
+  // The build: made in the box, carried by the run of citrus, waiting in the cloud.
+  vec2 at = mix(mix(uA, uB + vec2(0., 2.), go1), uC, go2);
+  float wait = smoothstep(2.9, 3.3, t) * (1. - smoothstep(4.9, 5.2, t));
+  at.y += wait * 2.2 * sin((t - 3.) * 2.6);
+  float held = max(1. - smoothstep(.9, 1.2, t), wait);
+  float k = mix(1.05, 1.55, held) * smoothstep(.1, .7, t) * (1. - smoothstep(6.9, 7.3, t));
+  gl_FragColor = bead(col, q - at, k, 0., .25 * wait * (.5 + .5 * sin(uT * 2.)), px);
+}`;
 
 // Farm: a key of glass for each test on each device. They fill one after the
 // other, as nshc farm runs them: device by device, and longer on a machine in
@@ -680,6 +765,18 @@ if (path) {
     put('uEntry', ...mid(e), e.w / 2 / s, e.h / 2 / s);
     // A cloud's lobes reach a little further right and up than its middle.
     c.forEach((r, i) => { const [x, y] = mid(r); put(`uC${i}`, x - 1.5, y + 2.5); });
+  });
+}
+
+const flow = document.querySelector('[data-flow]');
+if (flow) {
+  const stages = [...flow.querySelectorAll('.flow__stage')];
+  picture(flow, 'flow--gl', false, flow, FLOW, null, [], (put, at) => {
+    const c = stages.map(at), s = c[0].h / 132;
+    put('uS', s);
+    put('uSeed', 5);
+    put('uTurn', c[1].y > c[0].y + 1 ? 1 : 0);
+    c.forEach((r, i) => put(['uA', 'uB', 'uC'][i], (r.x + r.w / 2) / s, (r.y + r.h / 2) / s));
   });
 }
 
