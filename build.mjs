@@ -273,7 +273,7 @@ function frame(c, lang, path, title, description, main, ld = null) {
     ${inDocs ? `<a class="brand__sub" href="${at}docs/">${esc(c.docs.nav)}</a>` : `<nav class="site-nav__links" aria-label="Native Shell Cloud">${drop(c.menu.features, MENU.map(([key, list]) => [c.docs.categories[key], list.map(feature)]), PRODUCTS.includes(section))}${drop(c.menu.resources, [
         [c.docs.nav, [[`${at}docs/`, c.docs.overview], doc('start'), doc('start/services')]],
         [c.docs.categories.lookup, ['cloud-ts', 'client', 'protocol', 'cli'].map(doc)],
-        [c.menu.project, [[`${at}deploy/#status`, c.nav.status], [`${GITHUB}/blob/main/docs/verification.md`, c.nav.record], [GITHUB, 'GitHub'], ['https://nsh.dev', c.nav.nsh]]],
+        [c.menu.project, [[`${at}deploy/#status`, c.nav.status], [GITHUB, 'GitHub'], ['https://nsh.dev', c.nav.nsh]]],
       ])}
       <a href="${at}ecosystem/"${current('ecosystem')}>${esc(c.nav.ecosystem)}</a>
     </nav>`}
@@ -315,13 +315,11 @@ function frame(c, lang, path, title, description, main, ld = null) {
       <h2>${esc(c.footer.cols[2])}</h2>
       <a href="${at}deploy/#status">${esc(c.nav.status)}</a>
       <a href="${at}deploy/#security">${esc(c.nav.security)}</a>
-      <a href="${GITHUB}/blob/main/docs/verification.md" rel="noopener">${esc(c.nav.record)}</a>
       <a href="${GITHUB}" rel="noopener">GitHub</a>
       <a href="https://nsh.dev" rel="noopener">${esc(c.nav.nsh)}</a>
     </nav>
   </div>
   <div class="footer__inner">
-    <span>${esc(c.badge)}</span>
     <span>${esc(c.footer.independent)}</span>
     <div class="segmented footer__end" role="group" aria-label="${esc(c.nav.theme)}">
       <button type="button" data-theme="system" aria-pressed="true">${esc(c.nav.system)}</button>
@@ -987,7 +985,6 @@ function page(c, lang) {
   <section class="hero">
     <div class="band__inner hero__inner">
       <div>
-        <span class="badge rise"><i aria-hidden="true"></i>${esc(c.badge)}</span>
         <h1 class="rise" style="--i:1"><span>${esc(c.hero.title[0])}</span><span>${esc(c.hero.title[1])}</span></h1>
         <p class="hero__lead rise" style="--i:2">${esc(c.hero.lead)}</p>
         <div class="hero__actions rise" style="--i:3">

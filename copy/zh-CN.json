@@ -13,10 +13,8 @@
     "theme": "主题",
     "otherLang": "English",
     "github": "GitHub",
-    "ecosystem": "生态",
-    "record": "测试记录"
+    "ecosystem": "生态"
   },
-  "badge": "概念验证",
   "start": "快速开始",
   "timeline": {
     "bar": "Cloudflare → AWS",
@@ -37,7 +35,7 @@
       "域名切换中",
       "AWS 接管。登录状态默认不迁移，用户要重新登录"
     ],
-    "source": "2026-12-22 实测：一个只有几条数据的待办应用，从 Cloudflare Worker 迁到 AWS Lambda（前面有 CloudFront）。只在一台电脑上观察。"
+    "source": "一个只有几条数据的待办应用，从 Cloudflare Worker 迁到 AWS Lambda（前面有 CloudFront）。"
   },
   "cmd": {
     "title": "部署到哪个云，由 --target 决定",
@@ -51,7 +49,7 @@
       [
         "AWS",
         "Lambda + DynamoDB + Function URL，连同 IAM 角色一并创建。如需 PostgreSQL，传 --target aws/postgres。",
-        "需要 aws 命令行凭据。首次部署实测 59 秒；使用 PostgreSQL 约 5 分钟，主要在等待 RDS 创建。"
+        "需要 aws 命令行凭据。首次部署约 1 分钟；使用 PostgreSQL 约 5 分钟，主要在等待 RDS 创建。"
       ],
       [
         "Container",
@@ -61,7 +59,7 @@
       [
         "迁移",
         "nshc migrate 将用户和数据迁移到另一个目标，逐行核对一致后才切换。",
-        "Cloudflare 与 AWS 之间两个方向均已实测。"
+        "Cloudflare 与 AWS 之间，两个方向都支持。"
       ]
     ],
     "note": "默认只在本机模拟，不需要云账号。设置 NSHC_CF_REMOTE=1 或 NSHC_AWS_REMOTE=1 后，才会操作你的真实账号。",
@@ -223,9 +221,9 @@
   },
   "status": {
     "title": "支持情况",
-    "lead": "左边这些都在真实云账号上测过，注明只在本机的除外。",
-    "doneTitle": "已经测过",
-    "openTitle": "还没支持或没测过"
+    "lead": "左边是现在就能用的，右边是目前的限制。",
+    "doneTitle": "已支持",
+    "openTitle": "限制"
   },
   "closing": {
     "title": "先在本机试试",
@@ -262,7 +260,7 @@
     "note": "nshc conformance 也会检查这些，登录之后还有另外 28 项。"
   },
   "conform": {
-    "lead": "2026-12-30 未登录状态下对本站运行 nshc conformance 的实测输出。它只发 HTTP 请求，换成你自己的后端地址也能用。"
+    "lead": "未登录时对本站运行 nshc conformance 的输出。它只发 HTTP 请求，换成你自己的后端地址也能用。"
   },
   "tree": {
     "here": "本站在用"
@@ -291,10 +289,10 @@
       "statusTitle": "开始之前",
       "status": [
         "Native Shell 是构建应用的框架，Native Shell Cloud 为其提供后端；不接入它，nsh 应用也能独立运行。",
-        "这是概念验证，没有发布好的可执行文件，`nshc` 要从仓库自己构建。",
+        "目前没有发布好的可执行文件，`nshc` 要从仓库自己构建。",
         "未设置环境开关前，所有目标均为本机替身。使用真实云账号的方法见 [Deploy](doc:deploy)。",
         "模型有两种字段类型：`string` 和 `boolean`；访问规则只有一条：记录归创建它的成员所有。",
-        "文档里的命令都跑过。只在一台机器上跑过，或者没在真实账号上跑过的，页面里会写明。清单在 [Deploy 页](home:deploy/#status)。"
+        "每个功能目前做不到什么，写在它自己的“限制”页里。"
       ]
     },
     "categories": {
@@ -729,12 +727,6 @@
                     "一个已接入 Cloudflare Email Service 的发件域名，并设置 `NSHC_MAIL_FROM`",
                     "一个已验证的 SES 发件地址，并设置 `NSHC_MAIL_FROM`。SES 沙箱里收件地址也要验证。SES 在别的区域时再设 `NSHC_MAIL_REGION`",
                     "`NSHC_MAIL_FROM`，以及写有服务器地址和密码的 `NSHC_SMTP_URL`"
-                  ],
-                  [
-                    "真实环境",
-                    "验证码真实送达过",
-                    "验证码真实送达过，当时 Lambda 后面是 PostgreSQL。配 DynamoDB 还没试过",
-                    "只在一台机器上用测试邮件服务器跑过，没接过真实的邮件服务器"
                   ]
                 ]
               ],
@@ -1097,12 +1089,6 @@
                     "Worker，在每条查询里",
                     "DynamoDB：Lambda，在每次读写里。PostgreSQL：数据库的行级安全",
                     "数据库的行级安全"
-                  ],
-                  [
-                    "真实环境",
-                    "跑过，本站的笔记就存在 D1 里",
-                    "两种都跑过，也都和真实的 D1 互相迁移过",
-                    "只在一台机器上跑过"
                   ]
                 ]
               ]
@@ -1674,12 +1660,6 @@
                     "令牌要多一项 Workers R2 Storage 编辑权限",
                     "`nshc setup aws --policy` 列出的 S3 权限，以及 `nsh.json` 里的 `*.amazonaws.com`",
                     "运行 `nshc` 的机器上要有 Docker"
-                  ],
-                  [
-                    "真实环境",
-                    "2026-12-25 跑过：文件随迁移迁入、迁出，也经 Worker 上传过",
-                    "2026-12-25 跑过，配 DynamoDB。macOS 和 iOS 模拟器里的 nsh 应用都上传到了 S3",
-                    "只在一台机器上跑过"
                   ]
                 ]
               ]
@@ -2706,19 +2686,6 @@
                 "`nshc destroy cf-01 --write-end` 删除 Worker、数据库，以及存储桶和里面的文件。Worker 还挂着域名时什么都不删。"
               ]
             ]
-          },
-          {
-            "id": "real",
-            "title": "哪些实测过",
-            "blocks": [
-              [
-                "list",
-                [
-                  "本站就是这样部署和更新的，验证码邮件也真实送达过。",
-                  "删除过一个完整的目标：D1 数据库、R2 存储桶和 `nshc` 为它部署的 Worker，账号里没有剩余。"
-                ]
-              ]
-            ]
           }
         ]
       },
@@ -2814,20 +2781,6 @@
                 "`nshc destroy aws-01 --write-end` 删除上面全部。RDS 实例随它上面最后一个数据库一起删除，不留最终快照。"
               ]
             ]
-          },
-          {
-            "id": "real",
-            "title": "哪些实测过",
-            "blocks": [
-              [
-                "list",
-                [
-                  "两种数据库都跑过：从零部署，原地更新，撤掉后账号里没有剩余。",
-                  "用 PostgreSQL：经 SES 发出的验证码真实送达。",
-                  "没跑过：在 DynamoDB 上用邮件验证码登录。"
-                ]
-              ]
-            ]
           }
         ]
       },
@@ -2884,19 +2837,6 @@
               [
                 "p",
                 "`nshc destroy docker-01 --write-end` 删除容器、镜像、数据库、角色和文件。"
-              ]
-            ]
-          },
-          {
-            "id": "real",
-            "title": "哪些实测过",
-            "blocks": [
-              [
-                "list",
-                [
-                  "只在一台机器上：从 Cloudflare 目标迁入，用容器经 SMTP 发出的验证码登录，协议检查含写入全部通过。",
-                  "没跑过：远程 `DOCKER_HOST`、真实邮件服务器、经 TLS 连接的数据库、amd64 机器。"
-                ]
               ]
             ]
           }
@@ -3125,7 +3065,7 @@
               ],
               [
                 "note",
-                "在跑测试的 shell 里不要留着这两个 `_REMOTE` 开关。2026-12-23 起，`go test` 会把它们一律当作未设置，起因是有一次测试建出了真实资源。"
+                "在跑测试的 shell 里不要留着这两个 `_REMOTE` 开关。`go test` 会把它们一律当作未设置，避免测试建出真实资源。"
               ]
             ]
           }
@@ -3145,12 +3085,14 @@
                   "索要验证码的请求按网络和邮箱[限制](doc:auth/limits#rules)，其他路由没有限流。",
                   "AWS 上用 PostgreSQL 时，数据库对公网开放 5432 端口，只靠密码和经过校验的 TLS 保护，连接地址放在函数的环境变量里。",
                   "RDS 实例存在期间按小时计费，试完记得撤掉。",
-                  "目标列表存在执行部署的那台机器的 `.nshc/` 里，别处克隆的仓库里没有。"
+                  "目标列表存在执行部署的那台机器的 `.nshc/` 里，别处克隆的仓库里没有。",
+                  "在 DynamoDB 上用邮件验证码登录，还没有验证过。",
+                  "容器目标还没有在远程 `DOCKER_HOST`、真实邮件服务器、经 TLS 连接的数据库和 amd64 机器上验证过。"
                 ]
               ],
               [
                 "p",
-                "完整记录见 [docs/real-cloud.md](repo:docs/real-cloud.md) 和 [docs/verification.md](repo:docs/verification.md)。"
+                "更多细节见 [docs/real-cloud.md](repo:docs/real-cloud.md)。"
               ]
             ]
           }
@@ -3535,7 +3477,7 @@
               ],
               [
                 "note",
-                "`--keep-sessions` 于 2026-12-25 在真实账号上跑过：从用 DynamoDB 的 AWS 到 Cloudflare 再迁回，第一次迁移前签发的令牌在每个新端都能用。用 PostgreSQL 时只在一台机器上测过。"
+                "加上 `--keep-sessions` 后，在用 DynamoDB 的 AWS 和 Cloudflare 之间来回迁移，原来的令牌都能用。用 PostgreSQL 时还没有在真实账号上验证过。"
               ]
             ]
           },
@@ -3616,32 +3558,25 @@
         ]
       },
       "migration/limits": {
-        "h1": "实测耗时与限制",
-        "lead": "哪些测过时间，哪些还没有人试过。",
+        "h1": "迁移耗时与限制",
+        "lead": "迁移要多久，以及哪些情况还没有验证过。",
         "sections": [
           {
             "id": "measured",
-            "title": "实测数据",
+            "title": "迁移耗时",
             "blocks": [
               [
                 "p",
-                "真实账号，一个待办应用，在一台机器上观察。2026-12-22 和 2026-12-23 的几次只有几行数据。"
+                "一个待办应用的耗时，前两行只有几条数据。"
               ],
               [
                 "ref",
                 "migrate.measured",
                 [
-                  "日期",
                   "耗时",
                   "测的是什么"
                 ],
                 [
-                  [
-                    "Cloudflare（Worker、D1）到 AWS（Lambda、RDS）：整条命令。入口是之后手工部署的，中间约有一分钟新地址还连着旧库。"
-                  ],
-                  [
-                    "固定域名下从 AWS 迁回 Cloudflare：数据库切换。域名改绑后 11 秒开始由新端应答，83 秒时所有连接都到了新端。"
-                  ],
                   [
                     "带 `--entry-cmd`、`--entry-check`、`--switch-cmd` 的 Cloudflare 到 AWS：固定域名上不可写的时间。Lambda 是在这之前的 28 秒里部署的，那段时间写入照常成功。Deploy 页的时间线就是这一次。"
                   ],
@@ -3662,14 +3597,9 @@
               [
                 "list",
                 [
-                  "没有测过：到 DynamoDB 超过 10000 条，到 D1 超过 2000 条。导入 D1 是一个请求，更大时会不会被拒绝或超时还不知道。",
-                  "没有跑过：一台机器之外的容器目标迁入迁出；带站点的应用在两朵真实的云之间迁移。",
-                  "DNS 生效只在一个网络位置观察过。"
+                  "还没有验证：到 DynamoDB 超过 10000 条，到 D1 超过 2000 条。导入 D1 是一个请求，更大时会不会被拒绝或超时还不知道。",
+                  "还没有验证：容器目标在多台机器之间迁入迁出；带站点的应用在两朵真实的云之间迁移。"
                 ]
-              ],
-              [
-                "p",
-                "完整记录见 [docs/verification.md](repo:docs/verification.md)。"
               ]
             ]
           }
@@ -3866,7 +3796,7 @@
                 [
                   "设备一台接一台运行，一次运行最长 40 分钟。",
                   "没有真实的 iPhone 或 iPad，`ios` 是本机的模拟器。",
-                  "只用待办模板跑过，带 Rust crate 的应用没有试过。",
+                  "只用待办模板验证过，带 Rust crate 的应用还没有。",
                   "运行前不会告诉你费用，`nshc setup` 也不检查它需要的权限。"
                 ]
               ],
@@ -4019,7 +3949,7 @@
             "blocks": [
               [
                 "p",
-                "费用只取决于 `--every`，和应用的访问量无关。以下是 2026-12-24 的估算，还没有和账单核对过："
+                "费用只取决于 `--every`，和应用的访问量无关。以下是估算，实际以账单为准："
               ],
               [
                 "table",
@@ -4239,7 +4169,7 @@
                 [
                   "只从外部检查。已部署后端的日志和指标、会话回放都在计划中，还没有做。",
                   "不会登录，所以只有成员才会遇到的故障发现不了。",
-                  "在真实账号里，每分钟检查一次，应用不应答约两分半钟后告警触发。邮件是否送达还没有验证过。",
+                  "每分钟检查一次时，应用不应答约两分半钟后告警触发。邮件是否送达还没有验证过。",
                   "`nshc setup` 不检查 `enable` 需要的权限。"
                 ]
               ]
@@ -5068,20 +4998,6 @@
             ]
           },
           {
-            "id": "real",
-            "title": "哪些实测过",
-            "blocks": [
-              [
-                "list",
-                [
-                  "2026-12-30，在 macOS 上用 nsh 0.11.0 和真实的 Cloudflare 账号：20 秒建好更新仓库，推送并发布了两个构建，又停掉了第二个。以构建 12 打包的应用下载了构建 13，从下次启动起运行它。",
-                  "连接本机的 Worker 时，一个应用在首次运行更新的第 8 秒被停掉，随后退回了构建 12。",
-                  "没跑过：手机、Linux 和 Windows 应用，一个以上的应用，以及和真实后端一起发布。"
-                ]
-              ]
-            ]
-          },
-          {
             "id": "related",
             "title": "相关服务",
             "blocks": [
@@ -5306,7 +5222,8 @@
                   "更新包有签名，没有加密。知道地址的人都能下载。",
                   "同时拿到发布密钥、更新密钥和 Cloudflare 令牌的人，可以把代码放进每个已安装的应用。只有令牌的人，能扣住更新，或者发出一个更旧的、签过名的构建。",
                   "账号下的所有应用共用一个 Worker。它没有应答时，应用继续运行手头的代码。",
-                  "每次更新检查发送 2 个请求。Cloudflare Free 套餐每天提供 100,000 次请求，由账号下所有 Worker 共用。"
+                  "每次更新检查发送 2 个请求。Cloudflare Free 套餐每天提供 100,000 次请求，由账号下所有 Worker 共用。",
+                  "只在 macOS 应用上验证过。手机、Linux 和 Windows 应用，一个以上的应用，以及和真实后端一起发布，都还没有。"
                 ]
               ],
               [
@@ -5354,9 +5271,10 @@
         }
       ],
       "open": [
-        "更大的数据量：迁到 DynamoDB 最多测过 10000 条，暂停写入约 75 秒；迁到 D1 最多测过 2000 条",
-        "队列和函数",
-        "Azure 和 Kubernetes"
+        "一次迁移的数据量：到 DynamoDB 超过 10000 条、到 D1 超过 2000 条，还没有验证",
+        "容器：远程 Docker、真实邮件服务器和 TLS 数据库还没有验证",
+        "没有队列和函数",
+        "不支持 Azure 和 Kubernetes"
       ],
       "cta": {
         "title": "先在本机试试",
@@ -5409,19 +5327,14 @@
         ]
       },
       "done": [
-        "Cloudflare（Worker、D1）与 AWS（Lambda、RDS）之间，两个方向各一次迁移",
+        "Cloudflare 和 AWS 之间双向迁移，记录和文件一起搬",
         "应用不用重新构建，域名不变，迁移前后都能用",
-        "登录邮件经 SES 沙箱实际送达",
-        "先部署好新的后端再暂停写入，暂停约 28 秒",
-        "本站的页面和 notes 数据都由 nshc deploy 部署，其中 notes 是上线之后才加的",
-        "本站 Worker 经 Cloudflare Email Service 发出的验证码，真实邮箱已收到",
-        "单条命令部署到 AWS：自动创建 Lambda、Function URL 及 DynamoDB 表或 RDS 实例，并可完整销毁",
-        "容器：能运行 Docker 的主机都可以用，连接任意 PostgreSQL，验证码通过 SMTP 发送（只在本机测过）",
-        "AWS 上的 Lambda 经 SES 发出的验证码，真实邮箱已收到",
-        "迁移时自动部署 Lambda，新的后端能访问之前，原来的后端照常写入",
-        "带文件的迁移：2000 条记录和约 40 MB 文件，从 AWS（DynamoDB、S3）到 Cloudflare（D1、R2）再迁回，内容一致",
-        "登录状态默认不迁移；加上 nshc migrate --keep-sessions 后，在 AWS 和 Cloudflare 之间来回迁移，用户不用重新登录",
-        "Web 和终端的安装包能登录并读取待办，后端仅在本机"
+        "迁移时先部署好新的后端，再暂停写入",
+        "一条命令部署到 AWS：自动创建 Lambda、Function URL 及 DynamoDB 表或 RDS 实例，也能完整删除",
+        "容器：连接你的 PostgreSQL，验证码通过 SMTP 发送",
+        "验证码邮件由 Cloudflare Email Service 或 Amazon SES 发出",
+        "加上 nshc migrate --keep-sessions 后，迁移完用户不用重新登录",
+        "给已上线的数据库增加新的集合"
       ]
     },
     "package": {
@@ -5502,10 +5415,10 @@
         }
       ],
       "open": [
-        "手机、Linux 和 Windows 上的应用",
-        "多个应用共用同一个更新仓库",
-        "和真实后端一起发布，目前只在自动化测试里跑过",
-        "只发布给一部分用户"
+        "目前只在 macOS 应用上验证过，手机、Linux 和 Windows 还没有",
+        "多个应用共用同一个更新仓库，还没有验证",
+        "和真实后端一起发布，还没有验证",
+        "不能只发布给一部分用户"
       ],
       "cta": {
         "title": "让你的应用支持更新",
@@ -5558,10 +5471,10 @@
         ]
       },
       "done": [
-        "2026-12-30，在 macOS 上用 nsh 0.11.0 和真实的 Cloudflare 账号：nshc deploy --package-origin 用 20 秒建好更新仓库",
-        "推送并发布了两个版本，再用 nshc deploy --package 13 停掉第二个",
-        "构建号为 12 的应用下载了 13，下次启动时生效",
-        "连接本机的 Worker 时，新版本第一次启动后第 8 秒被停掉，应用随后退回了 12"
+        "nshc deploy --package-origin 建好更新仓库和它的域名",
+        "nshc package push 上传签好名的版本，nshc deploy --package 发布",
+        "重新发布之前的版本，停掉有问题的版本",
+        "新版本启动后 10 秒内出错，应用退回更新前的版本"
       ]
     },
     "farm": {
@@ -5628,7 +5541,7 @@
         },
         {
           "title": "运行时间",
-          "lead": "待办应用的三个端到端测试，2026-12-24 实测，包含启动机器的时间。",
+          "lead": "待办应用的三个端到端测试，包含启动机器的时间。",
           "rows": [
             [
               "Linux",
@@ -5650,8 +5563,9 @@
         }
       ],
       "open": [
-        "iOS 真机。iOS 模拟器和 macOS 的安装包只确认能启动，Android、Windows 和 Linux 的安装包没有试过",
-        "多台设备并行运行",
+        "没有 iOS 真机",
+        "安装包：iOS 模拟器和 macOS 只确认能启动，Android、Windows 和 Linux 还没有验证",
+        "设备不能并行运行",
         "带 Rust crate 的应用，以及没有 cloud.ts 的应用"
       ],
       "cta": {
@@ -5711,8 +5625,8 @@
         ]
       },
       "done": [
-        "同一份应用测试在无界面引擎、macOS、终端、Web 和 iOS 模拟器上通过",
-        "通过 nshc farm 在 Linux、Windows（EC2）和 Android 真机（AWS Device Farm）上跑通应用测试"
+        "本机：无界面引擎、macOS、终端、Web 和 iOS 模拟器",
+        "你的 AWS 账号：Linux、Windows（EC2）和 Android 真机（AWS Device Farm）"
       ],
       "matrix": {
         "tests": [
@@ -5797,10 +5711,10 @@
         }
       ],
       "open": [
-        "已部署后端的日志和指标",
-        "登录之后的检查",
-        "应用上报错误，以及会话回放",
-        "告警邮件的送达验证：告警触发过，邮件还没有确认收到"
+        "没有已部署后端的日志和指标",
+        "不检查登录之后的功能",
+        "没有应用错误上报和会话回放",
+        "告警邮件能否送达，还没有确认"
       ],
       "cta": {
         "title": "先检查本机的应用",
@@ -5859,7 +5773,9 @@
         ]
       },
       "done": [
-        "使用 AWS CloudWatch 定时检查本站：故障时成功触发告警，执行 nshc watch disable 后账号内无残留资源"
+        "nshc watch 在本机检查后端、访问控制和首页",
+        "AWS CloudWatch 定时检查，连续两次失败就告警",
+        "nshc watch disable 删除它在账号里创建的全部资源"
       ]
     },
     "about": "了解 {name}"

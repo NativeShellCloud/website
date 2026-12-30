@@ -58,12 +58,10 @@ names a page or a section that does not exist. `guide/`, the deploy guide until 
   (elements, primitives, base): these are not UI.
 - The names of the features come from `services.json`, never from the copy; `docs.products` only translates them. When nshc
   learns a new service, the build fails until `FEATURES` in `docs.mjs` names a page about it.
-- The row "Run for real" and the list "What was run for real" say what ran on a real account. Take it from `docs/verification.md`.
 
 - A command in `docs.mjs` was run on local stand-ins as written, and an output is as printed. When nshc changes,
   run it again and paste what comes back. `docs/verification.md` says what was run.
-- A claim comes from the code or from `docs/` in the repository. Where something ran on one machine only, or
-  never for real, the page says so.
+- A claim comes from the code or from `docs/` in the nshc repository. What was never verified is on the Limits page.
 - On a phone a table becomes one block a row (`data-th` labels the cells), and the sidebar becomes a menu.
 
 ## Deploying
@@ -97,8 +95,8 @@ read as one family:
 - **Show the real thing.** The Deploy page has the record of a real migration: one cell for each write sent during the
   Cloudflare to AWS run of 2026-12-22, coloured by the answer it got. The data is `PROBE` in `build.mjs`, taken from
   that run's log. Replace it only with another measured run.
-- **Specifics over adjectives.** Every claim is in `docs/verification.md`. Change that file first, then the copy.
-  The "Not yet" list is part of the page; keep it honest.
+- **Specifics over adjectives.** A claim comes from the code or from what was run. The "Limits" list is part of the page;
+  keep it honest.
 - The mark is a cloud with a command prompt in it.
 
 ## The navigation
@@ -116,7 +114,9 @@ line under it.
 
 - Say what a thing does, with its number, command or file. No slogans, no "easy", "simple" or "free", no "new" tags, and
   no "not X, but Y". A heading names what the section shows.
-- Say once per page that something needs no cloud account or is a proof of concept.
+- Say once per page that something needs no cloud account.
+- The site is no test diary: no dates of a run, no "on one machine", no link to the test record. Say what works. What is
+  not verified or not built goes on the feature's Limits page and in the "Limits" list of its feature page (`open`).
 - A service has its English name in Chinese too, without a translation behind it: "Migration", not "Migration 迁移".
 - Chinese says what the reader sees or does, in words a Chinese developer would use. It is not a translation of the
   English or of a name in the code: "重启后生效", not "从下次启动起运行"; "Lambda", not "入口函数".
