@@ -15,7 +15,7 @@ const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(da
 
 // Escaped words in which a flag, with the command before it and the target after it, is set
 // as code: `--target`, `nshc migrate --to aws`. It never breaks at its dashes.
-const say = (s) => esc(s).replace(/(?:nshc [a-z]+ (?:[a-z]+-\d+ )?)?--[a-z][a-z-]*(?: (?:cf|aws(?:\/[a-z]+)?|docker)\b)?/g, '<code class="flag">$&</code>');
+const say = (s) => esc(s).replace(/(?:nshc [a-z]+ (?:[a-z]+-\d+ )?)?--[a-z][a-z-]*(?: (?:cf|aws(?:\/[a-z]+)?|docker|\d+)\b)?/g, '<code class="flag">$&</code>');
 // A line of parts keeps each dot with the part before it when it wraps.
 const dotted = (s) => esc(s).replaceAll(' · ', '&nbsp;· ');
 
@@ -351,13 +351,19 @@ const rowList = (rows) => `
 // ---- the features with a page of their own: deploy/, farm/, watch/ ---------------------------------
 // The words are c.products[key] (copy/<lang>.json). A section may have a panel
 // here, by its position: [file, code, language].
-const PRODUCTS = ['deploy', 'farm', 'watch'];
+const PRODUCTS = ['deploy', 'package', 'farm', 'watch'];
 const PRODUCT_CODE = {
   deploy: [
     ['Terminal', `nshc init todo --owner you@example.com
 cd todo
 nshc dev                       # http://127.0.0.1:8787, code 123456`, 'sh'],
-    ['Terminal', DOC_CODE['package.loop'][2], 'sh'],
+  ],
+  package: [
+    ['Terminal', DOC_CODE['package.origin'][2], 'sh'],
+    ['Terminal', `${DOC_CODE['package.push'][2]}
+
+${DOC_CODE['package.release'][2]}`, 'sh'],
+    ['Terminal', DOC_CODE['package.stop'][2], 'sh'],
   ],
   farm: [
     ['Terminal', FARM_OUT, 'log'],
@@ -375,6 +381,7 @@ nshc watch dashboard | pbcopy    # the dashboard, to paste into GrepDash`, 'sh']
 };
 const PRODUCT_LINKS = {
   deploy: [['docs/deploy/', (c) => c.products.docs], ['docs/start/', (c) => c.start]],
+  package: [['docs/package/', (c) => c.products.docs], ['docs/package/start/', (c) => c.start]],
   farm: [['docs/farm/', (c) => c.products.docs], ['docs/start/', (c) => c.start]],
   watch: [['docs/watch/', (c) => c.products.docs], ['docs/start/', (c) => c.start]],
 };
@@ -448,7 +455,7 @@ ${key === 'deploy' ? deployBands(c) : ''}${p.sections.map(band).join('\n')}
 
   <section class="band">
     <div class="band__inner">
-      <div class="products products--two">${others.map((k) => productCard(c, k, '../')).join('')}
+      <div class="products products--rest">${others.map((k) => productCard(c, k, '../')).join('')}
       </div>
     </div>
   </section>
@@ -458,7 +465,7 @@ ${key === 'deploy' ? deployBands(c) : ''}${p.sections.map(band).join('\n')}
       <h2>${esc(p.cta.title)}</h2>
       <p class="lead">${esc(p.cta.body)}</p>
       <div class="closing__actions">
-        <a class="button button--accent button--big" href="../docs/start/">${esc(c.start)}</a>
+        <a class="button button--accent button--big" href="../${PRODUCT_LINKS[key][1][0]}">${esc(c.start)}</a>
         <a class="button button--secondary button--big" href="${GITHUB}" rel="noopener">GitHub</a>
       </div>
     </div>
@@ -740,6 +747,13 @@ const pathFigure = (c) => `
           </div>
         </div>`;
 
+// Package: the way of a build from its signature to the installed apps.
+const flowFigure = (c) => `
+      <div class="path path--flow">${c.products.package.flow.map(([name, what], i) => `${i ? `
+        <div class="path__link" aria-hidden="true"></div>` : ''}
+        <div class="path__node"><b>${esc(name)}</b><span>${esc(what)}</span></div>`).join('')}
+      </div>`;
+
 // Farm: every test on every device. The three tests are those of the Todo app, and
 // all of them passed on these seven devices (docs/verification.md).
 function matrixFigure(c) {
@@ -778,8 +792,9 @@ function homeProduct(c, key, tinted, show) {
   </section>`;
 }
 const homeDeploy = (c) => homeProduct(c, 'deploy', true, pathFigure(c));
-const homeFarm = (c) => homeProduct(c, 'farm', false, matrixFigure(c));
-const homeWatch = (c) => homeProduct(c, 'watch', true, scopeFigure(c));
+const homePackage = (c) => homeProduct(c, 'package', false, flowFigure(c));
+const homeFarm = (c) => homeProduct(c, 'farm', true, matrixFigure(c));
+const homeWatch = (c) => homeProduct(c, 'watch', false, scopeFigure(c));
 
 // ---- the ecosystem: ecosystem/ ---------------------------------------------
 // The organization's projects (ecosystem.mjs) as a map: an area a box, a category a
@@ -790,6 +805,7 @@ const ecoTag = (c, version) => (!version ? '' : `<span class="tag">${esc(/^\d/.t
 const featureIcon = (d) => `<svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const FEATURE_ICONS = {
   deploy: featureIcon('M16 21V6M10 12l6-6 6 6M6 20v5h20v-5'),
+  package: featureIcon('M16 4l11 6v12l-11 6-11-6V10zM5 10l11 6 11-6M16 16v12'),
   farm: featureIcon('M4 7h16v11H4zM9 23h6M12 18v5M23 11h5v14h-5z'),
   watch: featureIcon('M3 17h6l3-9 6 17 3-8h8'),
 };
@@ -859,7 +875,7 @@ function ecosystem(c, lang) {
 
 // On the home page, which is nshc's: a card for each of the other areas of the map.
 const homeEcosystem = (c) => `
-  <section class="band intro" id="ecosystem">
+  <section class="band band--tinted intro" id="ecosystem">
     <div class="band__inner">
       <h2>${esc(c.ecosystem.home.title)}</h2>
       <p class="lead">${esc(c.ecosystem.home.lead)}</p>
@@ -987,12 +1003,13 @@ function page(c, lang) {
   <section class="band intro" id="products">
     <div class="band__inner">
       <h2>${esc(c.products.title)}</h2>
-      <div class="products">${PRODUCTS.map((k) => productCard(c, k, '')).join('')}
+      <div class="products products--four">${PRODUCTS.map((k) => productCard(c, k, '')).join('')}
       </div>
     </div>
   </section>
 
 ${homeDeploy(c)}
+${homePackage(c)}
 ${homeFarm(c)}
 ${homeWatch(c)}
 ${homeEcosystem(c)}

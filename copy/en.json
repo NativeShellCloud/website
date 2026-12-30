@@ -1,6 +1,6 @@
 {
-  "title": "Native Shell Cloud — The cloud for Native Shell",
-  "description": "Deploy the backend of a Native Shell app, run tests on devices and monitor uptime. All resources live in your own cloud account.",
+  "title": "Native Shell Cloud — Your app. Your cloud.",
+  "description": "Deploy the backend of a Native Shell app, update installed apps, run tests on devices and monitor uptime. All resources live in your own cloud account.",
   "skip": "Skip to content",
   "nav": {
     "menu": "Menu",
@@ -235,7 +235,7 @@
     "failed": "Select and copy"
   },
   "footer": {
-    "line": "Backends, device testing and uptime checks for Native Shell apps.",
+    "line": "Backends, app updates, device testing and uptime checks for Native Shell apps.",
     "independent": "Native Shell Cloud is an independent project built around NSH. It is not a Longbridge product.",
     "cols": [
       "Features",
@@ -5351,29 +5351,10 @@
               "The code is 123456 for every member. No mail is sent."
             ]
           ]
-        },
-        {
-          "title": "Update installed apps",
-          "lead": "Installed apps can receive new TSX, images and fonts without reinstalling. Signed packages live in a private R2 bucket in your Cloudflare account behind a Worker.",
-          "rows": [
-            [
-              "Signing",
-              "You sign with nsh. The registry checks signatures and never needs a signing key."
-            ],
-            [
-              "Order",
-              "The backend deploys first. If it fails, installed apps are never offered the new build."
-            ],
-            [
-              "Verified",
-              "One macOS app against a real Cloudflare account. Phone, Linux and Windows apps have not been tried yet."
-            ]
-          ]
         }
       ],
       "open": [
         "Larger databases: at most 10,000 records were moved to DynamoDB, about 75 seconds without writes, and 2,000 to D1",
-        "Package updates on phones, Linux and Windows",
         "Queues and functions",
         "Azure and Kubernetes"
       ],
@@ -5440,8 +5421,147 @@
         "Deploys the Lambda during a migration while the source keeps accepting writes until it answers",
         "A migration with files: 2,000 records and about 40 MB of files from AWS (DynamoDB, S3) to Cloudflare (D1, R2) and back, contents identical",
         "Sessions stay behind by default. With nshc migrate --keep-sessions, one sign-in stayed valid from AWS to Cloudflare and back",
-        "The packaged web and terminal apps sign in and read todos, with the backend on one machine only",
-        "The package registry on a real Cloudflare account: an installed macOS app downloaded a new build and ran it from the next start"
+        "The packaged web and terminal apps sign in and read todos, with the backend on one machine only"
+      ]
+    },
+    "package": {
+      "name": "Package",
+      "line": "Gives installed apps new code without a reinstall, from a registry in your own Cloudflare account.",
+      "title": "Package · Native Shell Cloud",
+      "description": "Update installed Native Shell apps without a reinstall. Signed packages are kept in your own Cloudflare account and released with a deploy.",
+      "h1": "Update installed apps",
+      "lead": "Installed apps get new TSX, images and fonts without a reinstall.",
+      "flow": [
+        [
+          "Sign",
+          "nsh packs build 13 and signs it with your key."
+        ],
+        [
+          "Push",
+          "nshc puts it in your Cloudflare account. No app gets it yet."
+        ],
+        [
+          "Release",
+          "Installed apps download it and run it from the next start."
+        ]
+      ],
+      "sections": [
+        {
+          "title": "Make the registry once",
+          "lead": "The command deploys the backend as usual, then creates the registry and its hostname.",
+          "rows": [
+            [
+              "Registry",
+              "A private R2 bucket and a Worker, both named nshc-packages. The apps of one account share it."
+            ],
+            [
+              "Address",
+              "It is built into every app you ship and cannot change later. Use a hostname under your own domain."
+            ],
+            [
+              "Keys",
+              "You sign with nsh. nshc checks signatures and never needs a signing key."
+            ]
+          ]
+        },
+        {
+          "title": "Push, then release",
+          "lead": "A pushed build waits in the registry until you deploy with its number.",
+          "rows": [
+            [
+              "Before the upload",
+              "nshc checks the signatures, the size and hash of each file, and the address the app asks."
+            ],
+            [
+              "Order",
+              "The backend is deployed first. If that fails, no app is told of the build."
+            ],
+            [
+              "In the app",
+              "It downloads the build and runs it from its next start."
+            ]
+          ]
+        },
+        {
+          "title": "When a build is bad",
+          "lead": "Release an earlier build to stop it.",
+          "rows": [
+            [
+              "First 10 seconds",
+              "After a fatal error in this time, nsh goes back to the code before the update."
+            ],
+            [
+              "Apps without it",
+              "They get the earlier build, or stay on it."
+            ],
+            [
+              "Apps that have it",
+              "They stay on it until you release a build with a higher number."
+            ]
+          ]
+        }
+      ],
+      "open": [
+        "Apps on phones, Linux and Windows",
+        "More than one app in the same registry",
+        "A release together with a real backend: it was run in tests only",
+        "Releasing to a part of the users"
+      ],
+      "cta": {
+        "title": "Set it up for your app",
+        "body": "Make the keys and the registry once. After that an update is a push and a deploy."
+      },
+      "facts": [
+        [
+          "20",
+          "s",
+          "To make the registry in a real Cloudflare account"
+        ],
+        [
+          "2",
+          "commands",
+          "To push a signed build and release it"
+        ],
+        [
+          "10",
+          "s",
+          "On trial after an update, before the app keeps the new code"
+        ]
+      ],
+      "board": {
+        "title": "nshc deploy --package 13",
+        "rows": [
+          [
+            "done",
+            "Check",
+            "Signature, cloud.ts",
+            "1"
+          ],
+          [
+            "done",
+            "Backend",
+            "Deployed first",
+            "2"
+          ],
+          [
+            "done",
+            "Files",
+            "Fetched back and compared",
+            "3"
+          ],
+          [
+            "done",
+            "Apps",
+            "Offered build 13",
+            "4"
+          ]
+        ]
+      },
+      "done": [
+        "2026-12-30, nsh 0.11.0 on macOS and a real Cloudflare account: nshc deploy --package-origin made the registry in 20 seconds",
+        "Two builds were pushed and released, then the second was stopped with nshc deploy --package 13",
+        "An app packaged as build 12 downloaded build 13 and ran it from the next start",
+        "Against a local Worker, an app stopped 8 seconds into its first run of an update went back to build 12"
       ]
     },
     "farm": {
@@ -5746,10 +5866,10 @@
   },
   "hero": {
     "title": [
-      "The cloud for",
-      "Native Shell"
+      "Your app.",
+      "Your cloud."
     ],
-    "lead": "Deploy the backend, test on devices and check uptime — all in your own cloud account."
+    "lead": "Deploy, update, test and monitor your Native Shell app."
   },
   "ecosystem": {
     "title": "Ecosystem · Native Shell Cloud",
@@ -5790,8 +5910,8 @@
     },
     "projects": {
       "nshc": [
-        "Deploy, test and watch an app",
-        "Deploys an NSH app backend to Cloudflare, AWS or a container, runs its tests on devices and monitors uptime. All resources live in your own account."
+        "Deploy, update, test and monitor",
+        "Deploys an NSH app backend to Cloudflare, AWS or a container, updates installed apps, runs tests on devices and monitors uptime. All resources live in your own account."
       ],
       "petal": [
         "Graph database IDE",

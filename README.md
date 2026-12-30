@@ -1,6 +1,6 @@
 # Native Shell Cloud website
 
-The home page, the feature pages (`deploy/`, `farm/`, `watch/`), the ecosystem page (`ecosystem/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
+The home page, the feature pages (`deploy/`, `package/`, `farm/`, `watch/`), the ecosystem page (`ecosystem/`) and the docs (`docs/` and the pages under it), each in English (`/`) and Chinese (`/zh-CN/`). Static output, no dependencies.
 It is served at <https://nativeshell.cloud>.
 
 ```sh
@@ -107,9 +107,9 @@ Two entries open a panel as wide as the page (`drop()` in `build.mjs`): Features
 the categories of the docs (`MENU`), so the menu and the sidebar sort things the same way. A docs page has only "Docs"
 beside the logo, as its sidebar is the navigation.
 
-Deploy, Farm and Watch are called features. They are commands of `nshc` that work in the visitor's own account, so do not
+Deploy, Package, Farm and Watch are called features. They are commands of `nshc` that work in the visitor's own account, so do not
 call them products, and do not call any of this a platform: that name is kept for a hosted service that does not exist yet.
-The code still says `PRODUCTS` for the three that have a page. Such a page opens with a heading of a few words and one
+The code still says `PRODUCTS` for the four that have a page. Such a page opens with a heading of a few words and one
 line under it.
 
 ## Writing
@@ -119,7 +119,7 @@ line under it.
 - Say once per page that something needs no cloud account or is a proof of concept.
 - English and Chinese are written together. Numbers, commands and code stay in `build.mjs`.
 - "Native Shell Cloud" is the product; `nshc` is the command, in code only.
-- Chinese headings do not end with "。".
+- Chinese headings do not end with "。". The two lines of the hero do, on purpose.
 - The hosted service is described as a design until it exists.
 
 ## The site's own backend
@@ -135,8 +135,8 @@ the path of a request asks it which cloud answers, and the security section send
 
 ## The hero
 
-The hero is for the whole project, not for one feature. Its words say what nshc does, and its picture is the mark, which
-no new feature changes. A new feature goes into the sections under it.
+The hero is for the whole project, not for one feature. Its heading says that everything runs in the visitor's own account,
+the line under it what nshc does, and its picture is the mark, which no new feature changes. A new feature goes into the sections under it.
 
 `assets/hero.js` draws the mark as liquid glass: the same shape as `LOGO`, the dot field bent through it, a few drops that
 leave it and come back, and a cursor that blinks. When `LOGO` changes, change `sdBody()` and `sdPrompt()` with it.
@@ -146,12 +146,13 @@ feature has a picture of its own kind, which says how it works:
 
 - **Deploy**, `PATH`: from the app through the fixed entry to a cloud. A solid cloud is a target nshc deploys to today;
   Container is the `docker` target. The page asks its own `/api/health` which cloud answered and marks that one.
+- **Package**, plain HTML and no WebGL (`flowFigure()` in `build.mjs`): sign, push, release.
 - **Farm**, `MATRIX`: every test on every device. The keys fill device by device, because nshc farm runs one device at a
   time; when it runs them at once, let them fill at once. Seven devices and three tests are what passed.
 - **Watch**, `SCOPE`: checks along a line and three gauges. It is an illustration: the page has no live data of a
   Watch. The alarm after two failures in a row is the rule nshc watch follows.
 
-All three take their places from the HTML, so words and columns are changed in `build.mjs`, `copy/` and `site.css`. The
+The three in WebGL take their places from the HTML, so words and columns are changed in `build.mjs`, `copy/` and `site.css`. The
 plain version stays in the page for browsers without WebGL.
 
 The mark is a cloud with a command prompt in it (`LOGO` in `build.mjs`, `assets/favicon.svg`).
@@ -172,7 +173,7 @@ A migration that fails before the switch is rolled back by nshc; after the new e
 
 `ecosystem/` is a map of the NativeShellCloud organization, after the CNCF landscape, in three areas:
 
-- **Cloud for NSH**: nshc, and its features that have a page: Deploy, Farm and Watch.
+- **Cloud for NSH**: nshc, and its features that have a page: Deploy, Package, Farm and Watch.
 - **NSH for Cloud**: what is built with NSH for cloud work. The apps Petal and GrepDash, the libraries nsh-graph and nsh-o11y.
 - **Tools for NSH apps**: nsh-otel, nsh-chaos and nsh-platform-rokid, which help to develop any NSH app.
 
